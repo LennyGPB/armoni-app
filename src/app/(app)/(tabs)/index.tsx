@@ -6,6 +6,7 @@ import { BriefCard } from "@/home/brief-card";
 import { DayProgram } from "@/home/day-program";
 import { BRIEF_KEY, HOME_KEY, useHome, useHomeT } from "@/home/model";
 import { useT } from "@/i18n";
+import { useReviewT } from "@/i18n/review-messages";
 import { useAuth } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/theme/theme";
@@ -42,6 +43,27 @@ function CheckinCta() {
       <Button
         label={t.checkin.start}
         onPress={() => router.push("/checkin")}
+        trailing={<ArrowRightIcon size={18} color={colors.onAccent} />}
+      />
+    </View>
+  );
+}
+
+/** Dimanche soir → lundi : le bilan de la semaine attend. */
+function ReviewCta() {
+  const t = useReviewT();
+  const { colors } = useTheme();
+  return (
+    <View className="gap-4 rounded-4xl border border-fg/12 p-5">
+      <View className="gap-0.5">
+        <Text className="font-display text-xl text-fg">
+          {t.review.card.title}
+        </Text>
+        <Text className="text-sm text-muted">{t.review.card.body}</Text>
+      </View>
+      <Button
+        label={t.review.card.open}
+        onPress={() => router.push("/review")}
         trailing={<ArrowRightIcon size={18} color={colors.onAccent} />}
       />
     </View>
@@ -89,6 +111,12 @@ export default function HomeScreen() {
       {home.data?.showCheckin ? (
         <Animated.View entering={FadeInDown.delay(60).duration(350)}>
           <CheckinCta />
+        </Animated.View>
+      ) : null}
+
+      {home.data?.reviewWeek && !home.data.showCheckin ? (
+        <Animated.View entering={FadeInDown.delay(60).duration(350)}>
+          <ReviewCta />
         </Animated.View>
       ) : null}
 

@@ -36,6 +36,8 @@ export type HomeData = {
   firstName: string | null;
   modules: ModuleKey[];
   showCheckin: boolean;
+  /** Lundi de la semaine dont le bilan attend (dimanche soir → lundi). */
+  reviewWeek: string | null;
   checkin: { done: boolean; steps: CheckinStep[] };
   tasks: HomeTask[];
   overdue: (HomeTask & { day: string })[];
