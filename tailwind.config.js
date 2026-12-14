@@ -22,6 +22,8 @@ module.exports = {
         semibold: ['Inter_600SemiBold'],
       },
       borderRadius: { '4xl': '32px' },
+      // Opacités hors de l'échelle par défaut de Tailwind (sinon `bg-fg/12` n'est pas généré).
+      opacity: { 6: '0.06', 8: '0.08', 12: '0.12' },
     },
   },
   plugins: [],
