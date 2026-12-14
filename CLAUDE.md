@@ -25,6 +25,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - Actions serveur : `rpc()` / `rpcOk()` (src/lib/rpc.ts) → `POST /rpc/:ns/:action` ; lectures : `GET /views/...` avec React Query. Après une écriture, invalider la clé du module + `["home"]` + `["cards"]`.
 - `src/modules/<module>` (routines, reading, budget, sport, food, travel) : modèle (types, requêtes) + feuilles/composants ; écrans dans `(app)/<module>/`. Cartes de l'onglet Modules : src/modules/cards.tsx.
 - `src/review` + `(app)/review.tsx` : revue de la semaine (une étape par écran) ; carte d'accueil quand `home.reviewWeek`.
+- `src/brain` : Mon cerveau (onglet : question, recherche instantanée, propositions, conversations ; `(app)/brain/[conversationId]` : le chat, « new » + `?q=` pour une nouvelle question ; une action proposée ouvre `/dump?text=`). `(app)/dumps.tsx` : historique.
 - Briques communes : `ui/page.tsx` (écran empilé avec retour et pied flottant), `ui/tone-block.tsx`, `ui/check-row.tsx`.
 - Textes repris de fluid-web : `src/i18n/<nom>-messages.ts`, générés par un script à partir de ../fluid-web/messages (ne pas modifier à la main).
 - Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux.
