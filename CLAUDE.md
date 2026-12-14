@@ -21,6 +21,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - `src/i18n` : textes FR/EN (`useT()`).
 - `src/onboarding` : modèle (étapes, modules, questions ; miroir de ../armoni-api/src/modules/registry.ts), écrans et champs. Textes : src/i18n/onboarding-messages.ts (repris de fluid-web).
 - `src/dump` : le dump (types, champs modifiables par outil, cartes, feuille de correction, offres de module) ; écran `(app)/dump.tsx`. Aucune copie des schémas : une action corrigée est revalidée par `POST /dump/check`. Textes : src/i18n/dump-messages.ts (ICU, formaté par src/lib/icu.ts).
+- `src/home` : accueil (requêtes `/home` et `/home/brief`, mises à jour optimistes, carte du brief, programme du jour) ; écrans `(app)/(tabs)/index.tsx` et `(app)/checkin.tsx` (check-in du soir, une question par écran ; dépenses + texte libre → `/dump?text=&checkin=`, rangé tout de suite puis relié au check-in). Textes : src/i18n/home-messages.ts (repris de fluid-web).
 - Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux.
 - `BlurView`, `LinearGradient`, `Svg` n'acceptent pas `className` : style direct. Un `<Svg>` en calque doit avoir width/height explicites.
 - Animations : Reanimated uniquement (`.get()` / `.set()`, règle du React Compiler).

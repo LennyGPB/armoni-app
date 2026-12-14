@@ -34,10 +34,22 @@ export default function AppLayout() {
       </Stack.Protected>
       <Stack.Protected guard={me.onboarded}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="profile" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen
+          name="profile"
+          options={{ animation: "slide_from_right" }}
+        />
         {/* Le dump : feuille qui monte du bas (verre dépoli sur iOS). */}
         <Stack.Screen
           name="dump"
+          options={{
+            presentation: "formSheet",
+            sheetAllowedDetents: [0.92],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 32,
+          }}
+        />
+        <Stack.Screen
+          name="checkin"
           options={{
             presentation: "formSheet",
             sheetAllowedDetents: [0.92],

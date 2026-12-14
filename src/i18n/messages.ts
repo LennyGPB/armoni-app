@@ -16,7 +16,6 @@ export const fr = {
     signUp: "Créer mon compte",
     toSignUp: "Pas de compte ? Inscris-toi",
     toSignIn: "Déjà un compte ? Connecte-toi",
-    soon: "Bientôt disponible.",
     errors: {
       invalid_credentials: "Email ou mot de passe incorrect.",
       email_taken: "Cet email a déjà un compte.",
@@ -41,7 +40,6 @@ export const fr = {
     afternoon: "Bon après-midi",
     evening: "Bonsoir",
     today: "Aujourd’hui",
-    soon: "Ton programme du jour arrive ici.",
   },
   profile: { title: "Profil", signOut: "Se déconnecter" },
   placeholder: "Bientôt dans Armoni.",
@@ -66,7 +64,6 @@ export const en: Messages = {
     signUp: "Create my account",
     toSignUp: "No account? Sign up",
     toSignIn: "Already have an account? Sign in",
-    soon: "Coming soon.",
     errors: {
       invalid_credentials: "Wrong email or password.",
       email_taken: "This email already has an account.",
@@ -91,7 +88,6 @@ export const en: Messages = {
     afternoon: "Good afternoon",
     evening: "Good evening",
     today: "Today",
-    soon: "Your plan for today shows up here.",
   },
   profile: { title: "Profile", signOut: "Sign out" },
   placeholder: "Coming soon to Armoni.",

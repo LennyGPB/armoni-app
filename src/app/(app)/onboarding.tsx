@@ -26,7 +26,12 @@ export default function OnboardingScreen() {
       <View className="flex-1 items-center justify-center gap-6 bg-bg px-8">
         <Backdrop />
         <Entity size="md" />
-        <Button label={t.common.retry} variant="secondary" loading={isRefetching} onPress={() => void refetch()} />
+        <Button
+          label={t.common.retry}
+          variant="secondary"
+          loading={isRefetching}
+          onPress={() => void refetch()}
+        />
       </View>
     );
   }

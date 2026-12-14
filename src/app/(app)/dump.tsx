@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -54,7 +54,9 @@ export default function DumpSheet() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
-  const [text, setText] = useState("");
+  // Depuis le check-in du soir : texte déjà écrit, rangé tout de suite, puis relié au check-in.
+  const params = useLocalSearchParams<{ text?: string; checkin?: string }>();
+  const [text, setText] = useState(params.text ?? "");
   const [phase, setPhase] = useState<Phase>({ kind: "compose" });
   const [editing, setEditing] = useState<DumpAction | null>(null);
 
@@ -77,7 +79,12 @@ export default function DumpSheet() {
         body: { text: value, timeZone: deviceTimeZone },
         timeout: AI_TIMEOUT,
       }),
-    onSuccess: (result) =>
+    onSuccess: (result) => {
+      if (params.checkin)
+        void api(`/checkin/${params.checkin}/dump`, {
+          method: "POST",
+          body: { dumpId: result.dumpId },
+        }).catch(() => {});
       setPhase(
         result.actions.length > 0
           ? {
@@ -88,7 +95,8 @@ export default function DumpSheet() {
               modules: result.moduleSuggestions,
             }
           : { kind: "empty", modules: result.moduleSuggestions },
-      ),
+      );
+    },
   });
 
   const confirm = useMutation({
@@ -113,6 +121,11 @@ export default function DumpSheet() {
       setTimeout(() => router.back(), 1400);
     },
   });
+
+  useEffect(() => {
+    if (params.text?.trim()) analyze.mutate(params.text.trim());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l’ouverture
+  }, []);
 
   const trimmed = text.trim();
   const busy = analyze.isPending || confirm.isPending;
