@@ -1,19 +1,96 @@
 import "@/global.css";
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import "@/theme/interop";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+} from "@expo-google-fonts/inter";
+import { Outfit_600SemiBold, Outfit_700Bold } from "@expo-google-fonts/outfit";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
-SplashScreen.preventAutoHideAsync();
+import { ApiError } from "@/lib/api";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { ThemeRoot, useTheme } from "@/theme/theme";
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+void SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Outfit_600SemiBold,
+    Outfit_700Bold,
+  });
+  // Cache partagé : données affichées tout de suite, rafraîchies en arrière-plan.
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30_000,
+            gcTime: 10 * 60_000,
+            // On ne réessaie pas une erreur d'accès ou de validation : seulement le réseau / le serveur.
+            retry: (count, error) =>
+              count < 2 &&
+              (!(error instanceof ApiError) ||
+                error.status === 0 ||
+                error.status >= 500),
+          },
+        },
+      }),
+  );
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeRoot>
+            <AuthProvider>
+              <RootStack ready={fontsLoaded} />
+            </AuthProvider>
+          </ThemeRoot>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function RootStack({ ready }: { ready: boolean }) {
+  const { status } = useAuth();
+  const { scheme, colors } = useTheme();
+  const loaded = ready && status !== "loading";
+
+  useEffect(() => {
+    if (loaded) void SplashScreen.hideAsync();
+  }, [loaded]);
+
+  if (!loaded) return null;
+  return (
+    <>
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          animation: "fade",
+        }}
+      >
+        <Stack.Protected guard={status === "signedIn"}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={status === "signedOut"}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }

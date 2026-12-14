@@ -2,12 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Palette Armoni (triplets RGB pour les opacités : bg-fg/10). Miroir de src/theme/palette.ts. */
 :root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --bg: 255 255 255;
+  --surface: 244 244 244;
+  --fg: 10 10 10;
+  --soft: 58 58 58;
+  --muted: 107 107 107;
+  --accent: 46 122 83;
+  --on-accent: 255 255 255;
+  --danger: 168 67 79;
+  --read: 90 79 168;
+  --food: 163 95 53;
+  --trip: 46 102 144;
+  --sport: 168 67 79;
+  --routine: 35 112 122;
+  --budget: 130 101 30;
+  --entity-pearl: 227 238 231;
+  --entity-tint: 157 211 178;
+  --entity-deep: 63 106 90;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 0 0 0;
+    --surface: 17 17 17;
+    --fg: 245 245 245;
+    --soft: 201 201 201;
+    --muted: 143 143 143;
+    --accent: 143 212 169;
+    --on-accent: 10 10 10;
+    --danger: 222 154 162;
+    --read: 185 177 230;
+    --food: 221 170 133;
+    --trip: 143 184 220;
+    --sport: 222 154 162;
+    --routine: 131 198 207;
+    --budget: 216 189 124;
+    --entity-pearl: 238 246 241;
+    --entity-tint: 157 211 178;
+    --entity-deep: 79 125 108;
+  }
 }
