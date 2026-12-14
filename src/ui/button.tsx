@@ -35,6 +35,7 @@ export function Button({
   loading = false,
   disabled = false,
   icon,
+  trailing,
   className,
 }: {
   label: string;
@@ -43,6 +44,8 @@ export function Button({
   loading?: boolean;
   disabled?: boolean;
   icon?: ReactNode;
+  /** Élément après le libellé (ex. flèche). */
+  trailing?: ReactNode;
   className?: string;
 }) {
   const { colors } = useTheme();
@@ -81,6 +84,7 @@ export function Button({
           <Text className={`font-semibold text-base ${LABEL[variant]}`}>
             {label}
           </Text>
+          {trailing}
         </View>
       )}
     </AnimatedPressable>

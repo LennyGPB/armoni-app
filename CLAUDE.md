@@ -19,6 +19,9 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - `src/lib/api.ts` : client HTTP (jeton d'accès en mémoire, refresh dans SecureStore, rafraîchissement unique sur 401, timeout).
 - `src/lib/auth.tsx` : session, `useAuth()` ; React Query pour toutes les données serveur.
 - `src/i18n` : textes FR/EN (`useT()`).
+- `src/onboarding` : modèle (étapes, modules, questions ; miroir de ../armoni-api/src/modules/registry.ts), écrans et champs. Textes : src/i18n/onboarding-messages.ts (repris de fluid-web).
+- Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux.
+- `BlurView`, `LinearGradient`, `Svg` n'acceptent pas `className` : style direct. Un `<Svg>` en calque doit avoir width/height explicites.
 - Animations : Reanimated uniquement (`.get()` / `.set()`, règle du React Compiler).
 - Chaque écran qui charge affiche un Skeleton, jamais un écran vide.
 

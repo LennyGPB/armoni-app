@@ -108,3 +108,95 @@ export const GoogleLogo = ({ size = 20 }: { size?: number }) => (
     />
   </Svg>
 );
+
+// ─── Modules, tons, onboarding ───────────────────────────────
+
+export type IconComponent = (p: IconProps) => React.JSX.Element;
+
+export const BookIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M12 6.5C10.2 5 7.6 4.5 4.5 4.8v13c3.1-.3 5.7.2 7.5 1.7 1.8-1.5 4.4-2 7.5-1.7v-13c-3.1-.3-5.7.2-7.5 1.7zM12 6.5v13" />
+  </Base>
+);
+export const FoodIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M7 4v7a2 2 0 0 0 2 2v7M11 4v7a2 2 0 0 1-2 2M9 4v5M16.5 20V4c-2 1.2-3 3.6-3 6.5 0 2 1 3 3 3" />
+  </Base>
+);
+export const PlaneIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M10.5 13.5 4 12l-1-1.5 1.5-.5 7 .5L15 6.5a2 2 0 0 1 3 3L14.5 13l.5 7-.5 1.5L13 20.5l-1.5-6.5M7 17l-2.5 2.5" />
+  </Base>
+);
+export const DumbbellIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M6.5 7.5v9M4 9.5v5M17.5 7.5v9M20 9.5v5M6.5 12h11" />
+  </Base>
+);
+export const RepeatIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M17 3.5 20 6.5l-3 3M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5H20M7 20.5 4 17.5l3-3M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5H4" />
+  </Base>
+);
+export const WalletIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H6.5A2.5 2.5 0 0 1 4 7.5zM16 13.75h.01" />
+  </Base>
+);
+export const SmileIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Circle cx="12" cy="12" r="8.5" />
+    <Path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2M9.5 9.5h.01M14.5 9.5h.01" />
+  </Base>
+);
+export const BoltIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />
+  </Base>
+);
+export const LeafIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7" />
+  </Base>
+);
+export const ListIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M9 6.5h10M9 12h10M9 17.5h10M5 6.5h.01M5 12h.01M5 17.5h.01" />
+  </Base>
+);
+export const SunIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Circle cx="12" cy="12" r="4" />
+    <Path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+  </Base>
+);
+export const MoonIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" />
+  </Base>
+);
+export const CheckIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Base>
+);
+export const ArrowLeftIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M19 12H5M11 6l-6 6 6 6" />
+  </Base>
+);
+export const PlusIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M12 5v14M5 12h14" />
+  </Base>
+);
+export const MinusIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M5 12h14" />
+  </Base>
+);
+export const CloseIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M6 6l12 12M18 6 6 18" />
+  </Base>
+);

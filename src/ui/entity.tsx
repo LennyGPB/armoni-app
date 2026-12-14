@@ -22,16 +22,20 @@ const SIZES = { xs: 28, sm: 40, tab: 56, md: 80, lg: 128, xl: 192 } as const;
 export function Entity({
   size = "md",
   lively = false,
+  gradient,
   children,
   style,
 }: {
-  size?: keyof typeof SIZES;
+  /** Taille nommée, ou en points. */
+  size?: keyof typeof SIZES | number;
   lively?: boolean;
+  /** Matière : nacre → teinte → profondeur (par défaut, le vert de l'entité). */
+  gradient?: readonly [string, string, string];
   children?: ReactNode;
   style?: ViewStyle;
 }) {
   const { colors } = useTheme();
-  const px = SIZES[size];
+  const px = typeof size === "number" ? size : SIZES[size];
   const morph = useSharedValue(0);
   const float = useSharedValue(0);
 
@@ -84,7 +88,9 @@ export function Entity({
         style={[{ width: px, height: px, overflow: "hidden" }, body]}
       >
         <LinearGradient
-          colors={[colors.entityPearl, colors.entityTint, colors.entityDeep]}
+          colors={
+            gradient ?? [colors.entityPearl, colors.entityTint, colors.entityDeep]
+          }
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           style={{ flex: 1 }}

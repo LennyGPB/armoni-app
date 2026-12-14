@@ -67,10 +67,10 @@ export async function getRefreshToken() {
 
 async function rawFetch(
   path: string,
-  init: RequestInit & { auth?: boolean } = {},
+  init: RequestInit & { auth?: boolean; timeout?: number } = {},
 ) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), init.timeout ?? TIMEOUT_MS);
   const headers: Record<string, string> = { Accept: "application/json" };
   if (init.body) headers["Content-Type"] = "application/json";
   if (init.auth !== false && accessToken)
@@ -126,12 +126,15 @@ export async function api<T>(
     method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
     body?: unknown;
     auth?: boolean;
+    /** Délai max (ms) : plus long pour les appels IA. */
+    timeout?: number;
   } = {},
 ): Promise<T> {
   const init = {
     method: options.method ?? "GET",
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     auth: options.auth,
+    timeout: options.timeout,
   };
   // Pas encore de jeton d'accès (démarrage) : on en obtient un avant la requête.
   if (options.auth !== false && !accessToken) await refreshSession();
