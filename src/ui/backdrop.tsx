@@ -16,7 +16,13 @@ export function Backdrop({ tall = false }: { tall?: boolean }) {
       pointerEvents="none"
       colors={[alpha(0), alpha(tall ? 0.07 : 0.06), alpha(tall ? 0.24 : 0.18)]}
       locations={[0, 0.6, 1]}
-      style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: height * (tall ? 0.75 : 0.35) }}
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: height * (tall ? 0.75 : 0.35),
+      }}
     />
   );
 }

@@ -17,7 +17,10 @@ const STEP_MS = 2000;
 export function WelcomeEntity() {
   const [index, setIndex] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setIndex((i) => (i + 1) % ICONS.length), STEP_MS);
+    const timer = setInterval(
+      () => setIndex((i) => (i + 1) % ICONS.length),
+      STEP_MS,
+    );
     return () => clearInterval(timer);
   }, []);
   const Icon = ICONS[index];

@@ -1,7 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -83,8 +89,12 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const [tone, setTone] = useState(initial.tone);
   const [modules, setModules] = useState(initial.modules);
   const [moduleAnswers, setModuleAnswers] = useState(initial.moduleAnswers);
-  const [generated, setGenerated] = useState<Generated | null>(initial.generated);
-  const [keptHabits, setKeptHabits] = useState(initial.generated?.suggestedHabits ?? []);
+  const [generated, setGenerated] = useState<Generated | null>(
+    initial.generated,
+  );
+  const [keptHabits, setKeptHabits] = useState(
+    initial.generated?.suggestedHabits ?? [],
+  );
 
   const [step, setStep] = useState<OnboardingStep>(initial.step);
   const [direction, setDirection] = useState<"next" | "back">("next");
@@ -108,7 +118,10 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
     setError(null);
     setGenerating(true);
     try {
-      const result = await api<Generated>("/onboarding/generate", { method: "POST", timeout: 60_000 });
+      const result = await api<Generated>("/onboarding/generate", {
+        method: "POST",
+        timeout: 60_000,
+      });
       setGenerated(result);
       setKeptHabits(result.suggestedHabits);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -128,7 +141,8 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
 
   function canContinue(): boolean {
     if (step === "aspirations") return aspirations.length > 0;
-    if (step === "rhythm") return rhythm.chronotype !== null && rhythm.dailyTime !== null;
+    if (step === "rhythm")
+      return rhythm.chronotype !== null && rhythm.dailyTime !== null;
     if (step === "modules") return modules.length > 0;
     return true;
   }
@@ -181,10 +195,17 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
     setPending(true);
     try {
       if (step === "reveal") {
-        await api("/onboarding/finish", { method: "POST", body: { keptHabits } });
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        await api("/onboarding/finish", {
+          method: "POST",
+          body: { keptHabits },
+        });
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Success,
+        );
         // Le garde de navigation bascule tout seul vers l'accueil.
-        queryClient.setQueryData<Me>(ME_KEY, (me) => (me ? { ...me, onboarded: true } : me));
+        queryClient.setQueryData<Me>(ME_KEY, (me) =>
+          me ? { ...me, onboarded: true } : me,
+        );
         void queryClient.invalidateQueries({ queryKey: ME_KEY });
         queryClient.removeQueries({ queryKey: ONBOARDING_KEY });
         return;
@@ -198,7 +219,9 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
       setDirection("next");
       setStep(nextStep);
     } catch (e) {
-      setError(e instanceof ApiError && e.code === "invalid" ? "invalid" : "save");
+      setError(
+        e instanceof ApiError && e.code === "invalid" ? "invalid" : "save",
+      );
     } finally {
       setPending(false);
     }
@@ -209,11 +232,15 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
     if (!previous || pending) return;
     setError(null);
     // On ne revient jamais sur l'écran de génération : on saute à l'écran d'avant.
-    const target = previous === "generate" ? (steps[index - 2] ?? previous) : previous;
+    const target =
+      previous === "generate" ? (steps[index - 2] ?? previous) : previous;
     generationStarted.current = false;
     setDirection("back");
     setStep(target);
-    void api("/onboarding/goto", { method: "POST", body: { step: target } }).catch(() => undefined);
+    void api("/onboarding/goto", {
+      method: "POST",
+      body: { step: target },
+    }).catch(() => undefined);
   }
 
   const moduleName = (key: string) => lookup(t.registry, `${key}.name`) ?? key;
@@ -253,8 +280,16 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const welcome = step === "welcome";
   const centered = welcome || step === "generate";
   const skippable = isSkippable();
-  const cta = welcome ? o.welcome.cta : step === "reveal" ? o.finish : skippable ? o.skip : o.continue;
-  const entering = (direction === "next" ? FadeInRight : FadeInLeft).duration(320);
+  const cta = welcome
+    ? o.welcome.cta
+    : step === "reveal"
+      ? o.finish
+      : skippable
+        ? o.skip
+        : o.continue;
+  const entering = (direction === "next" ? FadeInRight : FadeInLeft).duration(
+    320,
+  );
   const rise = (i: number) => FadeInDown.delay(90 + i * 70).duration(380);
 
   return (
@@ -265,7 +300,13 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
       {welcome ? (
         <View
           pointerEvents="none"
-          style={{ position: "absolute", left: 0, right: 0, top: insets.top + 56, alignItems: "center" }}
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: insets.top + 56,
+            alignItems: "center",
+          }}
         >
           <Animated.View entering={ZoomIn.springify().damping(14)}>
             <WelcomeEntity />
@@ -273,7 +314,10 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
         </View>
       ) : null}
 
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         {/* Barre du haut : retour, progression liquide, compteur (masquée sur l'accueil). */}
         <View style={{ paddingTop: insets.top + 8 }} className="px-5">
           {!welcome ? (
@@ -293,7 +337,10 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                 <View className="w-11" />
               )}
               <ProgressBar value={index} max={steps.length - 1} />
-              <Text className="w-11 text-right text-xs text-muted" style={{ fontVariant: ["tabular-nums"] }}>
+              <Text
+                className="w-11 text-right text-xs text-muted"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
                 {format(o.counter, { current: index + 1, total: steps.length })}
               </Text>
             </View>
@@ -312,9 +359,16 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
             justifyContent: centered ? "center" : "flex-start",
           }}
         >
-          <Animated.View key={step} entering={entering} className={`gap-8 ${centered ? "items-center" : ""}`}>
+          <Animated.View
+            key={step}
+            entering={entering}
+            className={`gap-8 ${centered ? "items-center" : ""}`}
+          >
             {step === "generate" ? (
-              <Animated.View entering={ZoomIn.springify().damping(14)} className="my-4">
+              <Animated.View
+                entering={ZoomIn.springify().damping(14)}
+                className="my-4"
+              >
                 <Entity size="xl" lively />
               </Animated.View>
             ) : null}
@@ -329,7 +383,10 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                 screen={moduleStep.screen}
               />
             ) : (
-              <Animated.View entering={rise(0)} className={`gap-3 ${centered ? "items-center" : ""}`}>
+              <Animated.View
+                entering={rise(0)}
+                className={`gap-3 ${centered ? "items-center" : ""}`}
+              >
                 <Text
                   accessibilityRole="header"
                   className={`font-display text-fg ${centered ? "text-center text-[40px] leading-[44px]" : "text-[36px] leading-[40px]"}`}
@@ -337,13 +394,20 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                   {header.title}
                 </Text>
                 {header.hint ? (
-                  <Text className={`text-soft ${centered ? "text-center text-lg" : "text-base"}`}>{header.hint}</Text>
+                  <Text
+                    className={`text-soft ${centered ? "text-center text-lg" : "text-base"}`}
+                  >
+                    {header.hint}
+                  </Text>
                 ) : null}
               </Animated.View>
             )}
 
             {error ? (
-              <Animated.View entering={FadeIn} className="rounded-2xl bg-danger/10 px-4 py-3">
+              <Animated.View
+                entering={FadeIn}
+                className="rounded-2xl bg-danger/10 px-4 py-3"
+              >
                 <Text accessibilityRole="alert" className="text-sm text-danger">
                   {o.errors[error]}
                 </Text>
@@ -351,26 +415,56 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
             ) : null}
 
             <Animated.View entering={rise(1)} className="gap-8 self-stretch">
-              {step === "identity" ? <IdentityField value={identity} onChange={setIdentity} /> : null}
-              {step === "identityDetail" ? <IdentityDetailField value={identity} onChange={setIdentity} /> : null}
-              {step === "aspirations" ? <AspirationsField value={aspirations} onChange={setAspirations} /> : null}
-              {step === "interests" ? <InterestsField value={interests} onChange={setInterests} /> : null}
-              {step === "rhythm" ? <RhythmField value={rhythm} onChange={setRhythm} /> : null}
-              {step === "tone" ? <ToneField value={tone} onChange={setTone} /> : null}
-              {step === "modules" ? <ModulesField value={modules} onChange={setModules} /> : null}
+              {step === "identity" ? (
+                <IdentityField value={identity} onChange={setIdentity} />
+              ) : null}
+              {step === "identityDetail" ? (
+                <IdentityDetailField value={identity} onChange={setIdentity} />
+              ) : null}
+              {step === "aspirations" ? (
+                <AspirationsField
+                  value={aspirations}
+                  onChange={setAspirations}
+                />
+              ) : null}
+              {step === "interests" ? (
+                <InterestsField value={interests} onChange={setInterests} />
+              ) : null}
+              {step === "rhythm" ? (
+                <RhythmField value={rhythm} onChange={setRhythm} />
+              ) : null}
+              {step === "tone" ? (
+                <ToneField value={tone} onChange={setTone} />
+              ) : null}
+              {step === "modules" ? (
+                <ModulesField value={modules} onChange={setModules} />
+              ) : null}
               {moduleStep ? (
                 <ModuleQuestions
                   moduleKey={moduleStep.key}
                   screen={moduleStep.screen}
                   answers={moduleAnswers[moduleStep.key] ?? {}}
-                  onChange={(answers) => setModuleAnswers({ ...moduleAnswers, [moduleStep.key]: answers })}
+                  onChange={(answers) =>
+                    setModuleAnswers({
+                      ...moduleAnswers,
+                      [moduleStep.key]: answers,
+                    })
+                  }
                 />
               ) : null}
               {step === "generate" ? (
-                <GeneratingStatus active={generating} failed={error === "generate"} onRetry={runGeneration} />
+                <GeneratingStatus
+                  active={generating}
+                  failed={error === "generate"}
+                  onRetry={runGeneration}
+                />
               ) : null}
               {step === "reveal" && generated ? (
-                <Reveal generated={generated} keptHabits={keptHabits} onHabitsChange={setKeptHabits} />
+                <Reveal
+                  generated={generated}
+                  keptHabits={keptHabits}
+                  onHabitsChange={setKeptHabits}
+                />
               ) : null}
             </Animated.View>
           </Animated.View>
@@ -384,7 +478,12 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
               onPress={() => void next()}
               disabled={!canContinue()}
               loading={pending}
-              trailing={<ArrowRightIcon size={20} color={skippable ? colors.fg : colors.onAccent} />}
+              trailing={
+                <ArrowRightIcon
+                  size={20}
+                  color={skippable ? colors.fg : colors.onAccent}
+                />
+              }
             />
           </BottomBar>
         ) : null}
@@ -393,12 +492,23 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
       <GlassSheet open={confirmSkip} onClose={() => setConfirmSkip(false)}>
         <View className="items-center gap-4">
           <Entity size="md" />
-          <Text className="font-display text-2xl text-fg">{o.identitySkip.title}</Text>
-          <Text className="text-center text-base text-soft">{o.identitySkip.body}</Text>
+          <Text className="font-display text-2xl text-fg">
+            {o.identitySkip.title}
+          </Text>
+          <Text className="text-center text-base text-soft">
+            {o.identitySkip.body}
+          </Text>
         </View>
         <View className="gap-2">
-          <Button label={o.identitySkip.choose} onPress={() => setConfirmSkip(false)} />
-          <Button label={o.identitySkip.skip} variant="ghost" onPress={() => void next(true)} />
+          <Button
+            label={o.identitySkip.choose}
+            onPress={() => setConfirmSkip(false)}
+          />
+          <Button
+            label={o.identitySkip.skip}
+            variant="ghost"
+            onPress={() => void next(true)}
+          />
         </View>
       </GlassSheet>
     </View>
@@ -417,7 +527,10 @@ function BottomBar({ children }: { children: React.ReactNode }) {
         locations={[0, 0.45, 1]}
         style={{ position: "absolute", left: 0, right: 0, top: -28, bottom: 0 }}
       />
-      <View className="px-5 pt-2" style={{ paddingBottom: Math.max(insets.bottom, 16) }}>
+      <View
+        className="px-5 pt-2"
+        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+      >
         {children}
       </View>
     </View>
@@ -439,9 +552,13 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
   const [width, setWidth] = useState(0);
   const fill = useSharedValue(0);
   useEffect(() => {
-    fill.set(withSpring(max > 0 ? value / max : 0, { damping: 18, stiffness: 120 }));
+    fill.set(
+      withSpring(max > 0 ? value / max : 0, { damping: 18, stiffness: 120 }),
+    );
   }, [value, max, fill]);
-  const style = useAnimatedStyle(() => ({ width: Math.max(8, fill.get() * width) }));
+  const style = useAnimatedStyle(() => ({
+    width: Math.max(8, fill.get() * width),
+  }));
   return (
     <View
       className="h-2 flex-1 overflow-hidden rounded-full bg-fg/10"
@@ -471,11 +588,19 @@ function ModuleHero({
   const screens = module.screens.length;
   const tone = colors[module.tone];
   return (
-    <Animated.View entering={FadeInDown.duration(380)} className="flex-row items-center gap-4">
+    <Animated.View
+      entering={FadeInDown.duration(380)}
+      className="flex-row items-center gap-4"
+    >
       <BubbleIcon tone={module.tone} icon={module.icon} size={64} />
       <View className="flex-1 gap-1.5">
-        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">{label}</Text>
-        <Text accessibilityRole="header" className="font-display text-[34px] leading-[38px] text-fg">
+        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">
+          {label}
+        </Text>
+        <Text
+          accessibilityRole="header"
+          className="font-display text-[34px] leading-[38px] text-fg"
+        >
           {name}
         </Text>
         <View className="flex-row gap-1.5">
@@ -483,7 +608,11 @@ function ModuleHero({
             <View
               key={i}
               className={`h-1.5 rounded-full ${i === screen ? "w-8" : "w-3"} ${i > screen ? "bg-fg/15" : ""}`}
-              style={i <= screen ? { backgroundColor: tone, opacity: i === screen ? 1 : 0.4 } : undefined}
+              style={
+                i <= screen
+                  ? { backgroundColor: tone, opacity: i === screen ? 1 : 0.4 }
+                  : undefined
+              }
             />
           ))}
         </View>
@@ -493,22 +622,43 @@ function ModuleHero({
 }
 
 /** Pendant la génération : une phrase qui change toutes les 2 s, puis « Réessayer » en cas d'échec. */
-function GeneratingStatus({ active, failed, onRetry }: { active: boolean; failed: boolean; onRetry: () => void }) {
+function GeneratingStatus({
+  active,
+  failed,
+  onRetry,
+}: {
+  active: boolean;
+  failed: boolean;
+  onRetry: () => void;
+}) {
   const t = useOnboardingT();
   const [line, setLine] = useState(0);
   useEffect(() => {
     if (!active) return;
-    const timer = setInterval(() => setLine((l) => Math.min(l + 1, GENERATING_LINES.length - 1)), 2200);
+    const timer = setInterval(
+      () => setLine((l) => Math.min(l + 1, GENERATING_LINES.length - 1)),
+      2200,
+    );
     return () => clearInterval(timer);
   }, [active]);
   return (
     <View className="min-h-16 items-center gap-4">
       {active ? (
-        <Animated.Text key={line} entering={FadeInDown.duration(320)} className="text-center text-base text-soft">
+        <Animated.Text
+          key={line}
+          entering={FadeInDown.duration(320)}
+          className="text-center text-base text-soft"
+        >
           {t.onboarding.generating[GENERATING_LINES[line]]}
         </Animated.Text>
       ) : null}
-      {failed ? <Button label={t.onboarding.retry} variant="secondary" onPress={onRetry} /> : null}
+      {failed ? (
+        <Button
+          label={t.onboarding.retry}
+          variant="secondary"
+          onPress={onRetry}
+        />
+      ) : null}
     </View>
   );
 }
@@ -529,7 +679,9 @@ function Reveal({
   return (
     <View className="gap-10">
       <View className="gap-2">
-        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">{t.startTitle}</Text>
+        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">
+          {t.startTitle}
+        </Text>
         <Animated.Text
           entering={ZoomIn.delay(150).springify().damping(12)}
           className="font-display text-[42px] leading-[46px] text-accent"
@@ -539,10 +691,16 @@ function Reveal({
       </View>
 
       <View className="gap-3">
-        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">{t.portrait}</Text>
+        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">
+          {t.portrait}
+        </Text>
         <View className="gap-2">
           {sentences.map((sentence, i) => (
-            <Animated.Text key={i} entering={FadeIn.delay(delay(i)).duration(600)} className="text-xl leading-8 text-fg">
+            <Animated.Text
+              key={i}
+              entering={FadeIn.delay(delay(i)).duration(600)}
+              className="text-xl leading-8 text-fg"
+            >
               <HighlightedText text={sentence} />
             </Animated.Text>
           ))}
@@ -550,11 +708,16 @@ function Reveal({
       </View>
 
       {generated.suggestedHabits.length > 0 ? (
-        <Animated.View entering={FadeInDown.delay(delay(sentences.length)).duration(500)}>
+        <Animated.View
+          entering={FadeInDown.delay(delay(sentences.length)).duration(500)}
+        >
           <ChipGroup
             label={t.habits}
             hint={t.habitsHint}
-            options={generated.suggestedHabits.map((habit) => ({ value: habit, label: habit }))}
+            options={generated.suggestedHabits.map((habit) => ({
+              value: habit,
+              label: habit,
+            }))}
             value={keptHabits}
             multiple
             onChange={onHabitsChange}

@@ -16,9 +16,7 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ scheme, colors: PALETTE[scheme] }), [scheme]);
   return (
     <ThemeContext.Provider value={value}>
-      <View
-        style={[{ flex: 1, backgroundColor: value.colors.bg }]}
-      >
+      <View style={[{ flex: 1, backgroundColor: value.colors.bg }]}>
         {children}
       </View>
     </ThemeContext.Provider>

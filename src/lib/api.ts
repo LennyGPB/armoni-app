@@ -38,13 +38,19 @@ export function setSessionLostHandler(handler: () => void) {
 /** Trousseau natif ; sur le web (aperçu de développement uniquement), stockage de session du navigateur. */
 const store = {
   get: (key: string) =>
-    Platform.OS === 'web' ? Promise.resolve(globalThis.sessionStorage?.getItem(key) ?? null) : SecureStore.getItemAsync(key),
+    Platform.OS === "web"
+      ? Promise.resolve(globalThis.sessionStorage?.getItem(key) ?? null)
+      : SecureStore.getItemAsync(key),
   set: (key: string, value: string) =>
-    Platform.OS === 'web'
+    Platform.OS === "web"
       ? Promise.resolve(globalThis.sessionStorage?.setItem(key, value))
-      : SecureStore.setItemAsync(key, value, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY }),
+      : SecureStore.setItemAsync(key, value, {
+          keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+        }),
   remove: (key: string) =>
-    Platform.OS === 'web' ? Promise.resolve(globalThis.sessionStorage?.removeItem(key)) : SecureStore.deleteItemAsync(key),
+    Platform.OS === "web"
+      ? Promise.resolve(globalThis.sessionStorage?.removeItem(key))
+      : SecureStore.deleteItemAsync(key),
 };
 
 export async function saveTokens(tokens: TokenPair) {
@@ -70,7 +76,10 @@ async function rawFetch(
   init: RequestInit & { auth?: boolean; timeout?: number } = {},
 ) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), init.timeout ?? TIMEOUT_MS);
+  const timer = setTimeout(
+    () => controller.abort(),
+    init.timeout ?? TIMEOUT_MS,
+  );
   const headers: Record<string, string> = { Accept: "application/json" };
   if (init.body) headers["Content-Type"] = "application/json";
   if (init.auth !== false && accessToken)

@@ -20,20 +20,71 @@ import {
  */
 
 export const IDENTITIES = [
-  "student", "employee", "freelancer", "entrepreneur", "developer", "trader",
-  "manager", "teacher", "healthcare", "craftsman", "civilServant", "intern",
-  "creator", "creative", "careerChange", "jobSeeker", "athlete", "parent", "retired",
+  "student",
+  "employee",
+  "freelancer",
+  "entrepreneur",
+  "developer",
+  "trader",
+  "manager",
+  "teacher",
+  "healthcare",
+  "craftsman",
+  "civilServant",
+  "intern",
+  "creator",
+  "creative",
+  "careerChange",
+  "jobSeeker",
+  "athlete",
+  "parent",
+  "retired",
 ] as const;
 export const ASPIRATIONS = [
-  "disciplined", "serene", "fit", "cultured", "investor", "creative", "organized",
-  "entrepreneur", "focused", "confident", "balanced", "financiallyFree", "healthier",
-  "sociable", "leader", "curious",
+  "disciplined",
+  "serene",
+  "fit",
+  "cultured",
+  "investor",
+  "creative",
+  "organized",
+  "entrepreneur",
+  "focused",
+  "confident",
+  "balanced",
+  "financiallyFree",
+  "healthier",
+  "sociable",
+  "leader",
+  "curious",
 ] as const;
 export const INTERESTS = [
-  "spirituality", "finance", "psychology", "business", "philosophy", "health",
-  "science", "history", "tech", "art", "fiction", "music", "sport", "travel",
-  "cooking", "cinema", "nature", "gaming", "selfImprovement", "languages", "design",
-  "photography", "crypto", "astronomy", "fashion", "parenting",
+  "spirituality",
+  "finance",
+  "psychology",
+  "business",
+  "philosophy",
+  "health",
+  "science",
+  "history",
+  "tech",
+  "art",
+  "fiction",
+  "music",
+  "sport",
+  "travel",
+  "cooking",
+  "cinema",
+  "nature",
+  "gaming",
+  "selfImprovement",
+  "languages",
+  "design",
+  "photography",
+  "crypto",
+  "astronomy",
+  "fashion",
+  "parenting",
 ] as const;
 export const CHRONOTYPES = ["early", "late"] as const;
 export const DAILY_TIMES = ["lt30", "30to60", "gt60"] as const;
@@ -49,12 +100,30 @@ export type Rhythm = {
   dailyTime: (typeof DAILY_TIMES)[number] | null;
 };
 
-export const MODULE_KEYS = ["READING", "FOOD", "TRAVEL", "SPORT", "ROUTINES", "BUDGET"] as const;
+export const MODULE_KEYS = [
+  "READING",
+  "FOOD",
+  "TRAVEL",
+  "SPORT",
+  "ROUTINES",
+  "BUDGET",
+] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
 export type ModuleQuestion =
-  | { id: string; kind: "single"; options: readonly string[]; allowOther?: boolean }
-  | { id: string; kind: "multi"; options: readonly string[]; allowOther?: boolean; max?: number }
+  | {
+      id: string;
+      kind: "single";
+      options: readonly string[];
+      allowOther?: boolean;
+    }
+  | {
+      id: string;
+      kind: "multi";
+      options: readonly string[];
+      allowOther?: boolean;
+      max?: number;
+    }
   | { id: string; kind: "text"; maxLength: number }
   | { id: string; kind: "number"; min: number; max: number }
   | { id: string; kind: "books"; maxItems: number }
@@ -90,13 +159,32 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
       {
         id: "diet",
         kind: "single",
-        options: ["omnivore", "vegetarian", "vegan", "halal", "kosher", "noPork"],
+        options: [
+          "omnivore",
+          "vegetarian",
+          "vegan",
+          "halal",
+          "kosher",
+          "noPork",
+        ],
         allowOther: true,
       },
       { id: "avoid", kind: "text", maxLength: 200 },
-      { id: "goal", kind: "multi", options: ["healthy", "bulk", "weightLoss", "cheapFast", "pleasure"] },
-      { id: "cookingLevel", kind: "single", options: ["beginner", "intermediate", "advanced"] },
-      { id: "maxTime", kind: "single", options: ["lt15", "15to30", "30to60", "gt60"] },
+      {
+        id: "goal",
+        kind: "multi",
+        options: ["healthy", "bulk", "weightLoss", "cheapFast", "pleasure"],
+      },
+      {
+        id: "cookingLevel",
+        kind: "single",
+        options: ["beginner", "intermediate", "advanced"],
+      },
+      {
+        id: "maxTime",
+        kind: "single",
+        options: ["lt15", "15to30", "30to60", "gt60"],
+      },
     ],
     screens: [["diet", "avoid"], ["goal"], ["cookingLevel", "maxTime"]],
   },
@@ -105,9 +193,21 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     tone: "trip",
     icon: PlaneIcon,
     questions: [
-      { id: "style", kind: "multi", options: ["adventure", "relax", "culture", "nature", "city"] },
-      { id: "budget", kind: "single", options: ["lt500", "500to1500", "1500to3000", "gt3000"] },
-      { id: "frequency", kind: "single", options: ["rarely", "yearly", "fewPerYear", "monthly"] },
+      {
+        id: "style",
+        kind: "multi",
+        options: ["adventure", "relax", "culture", "nature", "city"],
+      },
+      {
+        id: "budget",
+        kind: "single",
+        options: ["lt500", "500to1500", "1500to3000", "gt3000"],
+      },
+      {
+        id: "frequency",
+        kind: "single",
+        options: ["rarely", "yearly", "fewPerYear", "monthly"],
+      },
     ],
     screens: [["style"], ["budget", "frequency"]],
   },
@@ -116,14 +216,41 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     tone: "sport",
     icon: DumbbellIcon,
     questions: [
-      { id: "goal", kind: "multi", options: ["fitness", "muscle", "weightLoss", "endurance", "flexibility"] },
-      { id: "level", kind: "single", options: ["beginner", "intermediate", "advanced"] },
-      { id: "equipment", kind: "single", options: ["none", "dumbbells", "gym"] },
+      {
+        id: "goal",
+        kind: "multi",
+        options: [
+          "fitness",
+          "muscle",
+          "weightLoss",
+          "endurance",
+          "flexibility",
+        ],
+      },
+      {
+        id: "level",
+        kind: "single",
+        options: ["beginner", "intermediate", "advanced"],
+      },
+      {
+        id: "equipment",
+        kind: "single",
+        options: ["none", "dumbbells", "gym"],
+      },
       { id: "sessionsPerWeek", kind: "number", min: 0, max: 14 },
     ],
-    screens: [["goal", "level"], ["equipment", "sessionsPerWeek"]],
+    screens: [
+      ["goal", "level"],
+      ["equipment", "sessionsPerWeek"],
+    ],
   },
-  ROUTINES: { key: "ROUTINES", tone: "routine", icon: RepeatIcon, questions: [], screens: [] },
+  ROUTINES: {
+    key: "ROUTINES",
+    tone: "routine",
+    icon: RepeatIcon,
+    questions: [],
+    screens: [],
+  },
   BUDGET: {
     key: "BUDGET",
     tone: "budget",
@@ -133,7 +260,14 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
       {
         id: "watch",
         kind: "multi",
-        options: ["groceries", "outings", "subscriptions", "transport", "shopping", "other"],
+        options: [
+          "groceries",
+          "outings",
+          "subscriptions",
+          "transport",
+          "shopping",
+          "other",
+        ],
       },
       { id: "savingsGoal", kind: "goal" },
     ],
@@ -143,7 +277,10 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
 
 export const MODULE_LIST = MODULE_KEYS.map((key) => MODULES[key]);
 
-export function screenQuestions(key: ModuleKey, screen: number): ModuleQuestion[] {
+export function screenQuestions(
+  key: ModuleKey,
+  screen: number,
+): ModuleQuestion[] {
   const ids = MODULES[key].screens[screen] ?? [];
   return MODULES[key].questions.filter((q) => ids.includes(q.id));
 }
@@ -151,7 +288,10 @@ export function screenQuestions(key: ModuleKey, screen: number): ModuleQuestion[
 export type ModuleAnswers = Record<string, unknown>;
 
 /** A-t-on répondu à au moins une question ? (sinon le bouton devient « Passer »). */
-export function hasAnswer(questions: readonly ModuleQuestion[], answers: ModuleAnswers): boolean {
+export function hasAnswer(
+  questions: readonly ModuleQuestion[],
+  answers: ModuleAnswers,
+): boolean {
   return questions.some((q) => {
     const value = answers[q.id];
     if (value === undefined || value === null || value === "") return false;
@@ -162,20 +302,42 @@ export function hasAnswer(questions: readonly ModuleQuestion[], answers: ModuleA
 // ─── Étapes ──────────────────────────────────────────────────
 
 export type OnboardingStep =
-  | "welcome" | "identity" | "identityDetail" | "aspirations" | "interests"
-  | "rhythm" | "tone" | "modules" | `module:${ModuleKey}:${number}` | "generate" | "reveal";
+  | "welcome"
+  | "identity"
+  | "identityDetail"
+  | "aspirations"
+  | "interests"
+  | "rhythm"
+  | "tone"
+  | "modules"
+  | `module:${ModuleKey}:${number}`
+  | "generate"
+  | "reveal";
 
 export function buildSteps(enabled: readonly ModuleKey[]): OnboardingStep[] {
-  const moduleSteps = MODULE_KEYS.filter((key) => enabled.includes(key)).flatMap((key) =>
+  const moduleSteps = MODULE_KEYS.filter((key) =>
+    enabled.includes(key),
+  ).flatMap((key) =>
     MODULES[key].screens.map((_, i): OnboardingStep => `module:${key}:${i}`),
   );
   return [
-    "welcome", "identity", "identityDetail", "aspirations", "interests",
-    "rhythm", "tone", "modules", ...moduleSteps, "generate", "reveal",
+    "welcome",
+    "identity",
+    "identityDetail",
+    "aspirations",
+    "interests",
+    "rhythm",
+    "tone",
+    "modules",
+    ...moduleSteps,
+    "generate",
+    "reveal",
   ];
 }
 
-export function moduleOfStep(step: string): { key: ModuleKey; screen: number } | null {
+export function moduleOfStep(
+  step: string,
+): { key: ModuleKey; screen: number } | null {
   const match = /^module:([A-Z]+):(\d)$/.exec(step);
   const key = MODULE_KEYS.find((k) => k === match?.[1]);
   return key ? { key, screen: Number(match?.[2]) } : null;
@@ -183,10 +345,22 @@ export function moduleOfStep(step: string): { key: ModuleKey; screen: number } |
 
 // ─── Données échangées avec l'API ────────────────────────────
 
-export type Book = { title: string; author: string | null; cover: string | null };
-export type SavingsGoal = { name: string; amount: number | null; deadline: string | null };
+export type Book = {
+  title: string;
+  author: string | null;
+  cover: string | null;
+};
+export type SavingsGoal = {
+  name: string;
+  amount: number | null;
+  deadline: string | null;
+};
 
-export type Generated = { aiSummary: string; startTitle: string; suggestedHabits: string[] };
+export type Generated = {
+  aiSummary: string;
+  startTitle: string;
+  suggestedHabits: string[];
+};
 
 export type OnboardingState = {
   step: OnboardingStep;
@@ -218,6 +392,11 @@ export function lookup(messages: unknown, path: string): string | undefined {
 }
 
 /** « Étape {current} sur {total} » → valeurs injectées. */
-export function format(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+export function format(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
+    String(values[key] ?? ""),
+  );
 }

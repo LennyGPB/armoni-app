@@ -35,7 +35,8 @@ export function ModuleQuestions({
   answers: ModuleAnswers;
   onChange: (answers: ModuleAnswers) => void;
 }) {
-  const currency = typeof answers.currency === "string" ? answers.currency : "EUR";
+  const currency =
+    typeof answers.currency === "string" ? answers.currency : "EUR";
   return (
     <View className="gap-10">
       {screenQuestions(moduleKey, screen).map((question) => (
@@ -95,7 +96,9 @@ function QuestionField({
             ? { label: t.common.other, placeholder: t.common.otherPlaceholder }
             : undefined
         }
-        onChange={(next) => onChange(question.kind === "single" ? next[0] : next)}
+        onChange={(next) =>
+          onChange(question.kind === "single" ? next[0] : next)
+        }
       />
     );
   }
@@ -133,7 +136,11 @@ function QuestionField({
         />
       ) : null}
       {question.kind === "goal" ? (
-        <SavingsGoalField value={value as SavingsGoal | undefined} currency={currency} onChange={onChange} />
+        <SavingsGoalField
+          value={value as SavingsGoal | undefined}
+          currency={currency}
+          onChange={onChange}
+        />
       ) : null}
     </View>
   );
@@ -215,7 +222,12 @@ function Stepper({
 
 // ─── Livres ──────────────────────────────────────────────────
 
-type Suggestion = { key: string; title: string; author: string | null; cover: string | null };
+type Suggestion = {
+  key: string;
+  title: string;
+  author: string | null;
+  cover: string | null;
+};
 
 /** Valeur qui suit `value` après une pause de frappe. */
 function useDebounced<T>(value: T, ms: number): T {
@@ -246,11 +258,13 @@ function BooksInput({
   const full = value.length >= maxItems;
   const { data, isFetching } = useQuery({
     queryKey: ["books", q],
-    queryFn: () => api<Suggestion[]>(`/books/search?q=${encodeURIComponent(q)}`),
+    queryFn: () =>
+      api<Suggestion[]>(`/books/search?q=${encodeURIComponent(q)}`),
     enabled: q.length >= 3 && !full,
     staleTime: 5 * 60_000,
   });
-  const waiting = query.trim().length >= 3 && (q !== query.trim() || isFetching);
+  const waiting =
+    query.trim().length >= 3 && (q !== query.trim() || isFetching);
 
   function add(book: Book) {
     if (full || value.some((b) => b.title === book.title)) return;
@@ -273,7 +287,8 @@ function BooksInput({
             returnKeyType="done"
             onSubmitEditing={() => {
               const title = query.trim();
-              if (title) add({ title: title.slice(0, 160), author: null, cover: null });
+              if (title)
+                add({ title: title.slice(0, 160), author: null, cover: null });
             }}
             className="border-b-2 border-fg/12 pb-2 font-sans text-xl text-fg"
           />
@@ -295,12 +310,17 @@ function BooksInput({
                 <Pressable
                   key={s.key}
                   accessibilityRole="button"
-                  onPress={() => add({ title: s.title, author: s.author, cover: s.cover })}
+                  onPress={() =>
+                    add({ title: s.title, author: s.author, cover: s.cover })
+                  }
                   className="flex-row items-center gap-3 rounded-2xl px-1 py-2 active:bg-fg/5"
                 >
                   <Cover uri={s.cover} title={s.title} />
                   <View className="flex-1">
-                    <Text numberOfLines={1} className="font-medium text-base text-fg">
+                    <Text
+                      numberOfLines={1}
+                      className="font-medium text-base text-fg"
+                    >
                       {s.title}
                     </Text>
                     {s.author ? (
@@ -322,12 +342,18 @@ function BooksInput({
         {Array.from({ length: maxItems }, (_, i) => {
           const book = value[i];
           return book ? (
-            <Animated.View key={book.title} entering={FadeInDown.springify().damping(16)} className="w-24 gap-1.5">
+            <Animated.View
+              key={book.title}
+              entering={FadeInDown.springify().damping(16)}
+              className="w-24 gap-1.5"
+            >
               <View>
                 <Cover uri={book.cover} title={book.title} large />
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={format(t.common.booksRemove, { title: book.title })}
+                  accessibilityLabel={format(t.common.booksRemove, {
+                    title: book.title,
+                  })}
                   onPress={() => onChange(value.filter((b) => b !== book))}
                   hitSlop={8}
                   className="absolute -right-2 -top-2 h-7 w-7 items-center justify-center rounded-full bg-fg"
@@ -340,7 +366,10 @@ function BooksInput({
               </Text>
             </Animated.View>
           ) : (
-            <View key={`slot-${i}`} className="h-36 w-24 rounded-xl border border-dashed border-fg/15" />
+            <View
+              key={`slot-${i}`}
+              className="h-36 w-24 rounded-xl border border-dashed border-fg/15"
+            />
           );
         })}
       </View>
@@ -348,13 +377,32 @@ function BooksInput({
   );
 }
 
-function Cover({ uri, title, large = false }: { uri: string | null; title: string; large?: boolean }) {
+function Cover({
+  uri,
+  title,
+  large = false,
+}: {
+  uri: string | null;
+  title: string;
+  large?: boolean;
+}) {
   const size = large ? { width: 96, height: 144 } : { width: 34, height: 50 };
   return uri ? (
-    <Image source={{ uri }} style={[size, { borderRadius: large ? 12 : 6 }]} contentFit="cover" transition={200} />
+    <Image
+      source={{ uri }}
+      style={[size, { borderRadius: large ? 12 : 6 }]}
+      contentFit="cover"
+      transition={200}
+    />
   ) : (
-    <View style={[size, { borderRadius: large ? 12 : 6 }]} className="items-center justify-center bg-read/20 p-1">
-      <Text numberOfLines={3} className="text-center font-display text-[10px] text-read">
+    <View
+      style={[size, { borderRadius: large ? 12 : 6 }]}
+      className="items-center justify-center bg-read/20 p-1"
+    >
+      <Text
+        numberOfLines={3}
+        className="text-center font-display text-[10px] text-read"
+      >
         {title}
       </Text>
     </View>
@@ -400,7 +448,9 @@ function SavingsGoalField({
   return (
     <View className="gap-8">
       <View className="gap-1">
-        <Text className="font-medium text-sm text-soft">{t.common.goalName}</Text>
+        <Text className="font-medium text-sm text-soft">
+          {t.common.goalName}
+        </Text>
         <BareInput
           placeholder={t.common.goalNamePlaceholder}
           defaultValue={goal.name}
@@ -409,7 +459,9 @@ function SavingsGoalField({
         />
       </View>
       <View className="gap-1">
-        <Text className="font-medium text-sm text-soft">{t.common.goalAmount}</Text>
+        <Text className="font-medium text-sm text-soft">
+          {t.common.goalAmount}
+        </Text>
         <View className="flex-row items-end gap-2">
           <TextInput
             defaultValue={goal.amount ? String(goal.amount) : ""}
@@ -420,11 +472,18 @@ function SavingsGoalField({
             maxLength={12}
             onChangeText={(raw) => {
               const amount = Number(raw.replace(",", "."));
-              update({ amount: Number.isFinite(amount) && amount > 0 ? Math.min(amount, 1e9) : null });
+              update({
+                amount:
+                  Number.isFinite(amount) && amount > 0
+                    ? Math.min(amount, 1e9)
+                    : null,
+              });
             }}
             className="flex-1 border-b-2 border-fg/12 pb-2 font-display text-3xl text-fg"
           />
-          <Text className="pb-3 font-medium text-lg text-muted">{currency}</Text>
+          <Text className="pb-3 font-medium text-lg text-muted">
+            {currency}
+          </Text>
         </View>
       </View>
       <ChipGroup

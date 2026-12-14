@@ -45,7 +45,9 @@ export function Thread({
 
   useEffect(() => {
     if (animate) {
-      progress.set(withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) }));
+      progress.set(
+        withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) }),
+      );
     }
     breath.set(
       withDelay(

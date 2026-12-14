@@ -89,7 +89,11 @@ export function Entity({
       >
         <LinearGradient
           colors={
-            gradient ?? [colors.entityPearl, colors.entityTint, colors.entityDeep]
+            gradient ?? [
+              colors.entityPearl,
+              colors.entityTint,
+              colors.entityDeep,
+            ]
           }
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}

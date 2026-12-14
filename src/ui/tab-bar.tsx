@@ -82,7 +82,11 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           intensity={40}
           tint={scheme === "dark" ? "dark" : "light"}
           // BlurView n'accepte pas `className` (pas d'interop NativeWind) : style direct.
-          style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8 }}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            paddingHorizontal: 8,
+          }}
         >
           {tab(0)}
           {tab(1)}

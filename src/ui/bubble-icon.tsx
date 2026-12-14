@@ -8,7 +8,8 @@ import type { IconComponent } from "./icons";
 
 /** Mélange deux couleurs hex (t = part de `b`). */
 export function mix(a: string, b: string, t: number): string {
-  const read = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const read = (hex: string, i: number) =>
+    parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   const channel = (i: number) =>
     Math.round(read(a, i) * (1 - t) + read(b, i) * t)
       .toString(16)
@@ -35,7 +36,11 @@ export function BubbleIcon({
   const gradient =
     tone === "entity"
       ? undefined
-      : ([mix(base, "#ffffff", 0.65), base, mix(base, "#000000", 0.45)] as const);
+      : ([
+          mix(base, "#ffffff", 0.65),
+          base,
+          mix(base, "#000000", 0.45),
+        ] as const);
   const glyph = Math.round(size * 0.42);
   return (
     <Entity size={size} gradient={gradient}>

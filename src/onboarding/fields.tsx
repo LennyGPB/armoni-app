@@ -62,7 +62,10 @@ export function IdentityField({
   const t = useOnboardingT();
   return (
     <ChipGroup
-      options={IDENTITIES.map((key) => ({ value: key, label: t.options.identity[key] }))}
+      options={IDENTITIES.map((key) => ({
+        value: key,
+        label: t.options.identity[key],
+      }))}
       value={value.identityTags}
       multiple
       onChange={(tags) =>
@@ -108,11 +111,17 @@ export function AspirationsField({
   const t = useOnboardingT();
   return (
     <ChipGroup
-      options={ASPIRATIONS.map((key) => ({ value: key, label: t.options.aspirations[key] }))}
+      options={ASPIRATIONS.map((key) => ({
+        value: key,
+        label: t.options.aspirations[key],
+      }))}
       value={value}
       multiple
       max={MAX_ASPIRATIONS}
-      other={{ label: t.onboarding.other, placeholder: t.onboarding.aspirations.otherPlaceholder }}
+      other={{
+        label: t.onboarding.other,
+        placeholder: t.onboarding.aspirations.otherPlaceholder,
+      }}
       onChange={onChange}
     />
   );
@@ -128,10 +137,16 @@ export function InterestsField({
   const t = useOnboardingT();
   return (
     <ChipGroup
-      options={INTERESTS.map((key) => ({ value: key, label: t.options.interests[key] }))}
+      options={INTERESTS.map((key) => ({
+        value: key,
+        label: t.options.interests[key],
+      }))}
       value={value}
       multiple
-      other={{ label: t.onboarding.other, placeholder: t.onboarding.interests.otherPlaceholder }}
+      other={{
+        label: t.onboarding.other,
+        placeholder: t.onboarding.interests.otherPlaceholder,
+      }}
       onChange={onChange}
     />
   );
@@ -156,15 +171,24 @@ export function RhythmField({
         }))}
         value={value.chronotype ? [value.chronotype] : []}
         onChange={(next) =>
-          onChange({ ...value, chronotype: CHRONOTYPES.find((k) => k === next[0]) ?? null })
+          onChange({
+            ...value,
+            chronotype: CHRONOTYPES.find((k) => k === next[0]) ?? null,
+          })
         }
       />
       <ChipGroup
         label={t.onboarding.rhythm.dailyTime}
-        options={DAILY_TIMES.map((key) => ({ value: key, label: t.options.dailyTime[key] }))}
+        options={DAILY_TIMES.map((key) => ({
+          value: key,
+          label: t.options.dailyTime[key],
+        }))}
         value={value.dailyTime ? [value.dailyTime] : []}
         onChange={(next) =>
-          onChange({ ...value, dailyTime: DAILY_TIMES.find((k) => k === next[0]) ?? null })
+          onChange({
+            ...value,
+            dailyTime: DAILY_TIMES.find((k) => k === next[0]) ?? null,
+          })
         }
       />
     </View>
@@ -182,7 +206,9 @@ function Check({ on }: { on: boolean }) {
         on ? "border-accent bg-accent" : "border-fg/15"
       }`}
     >
-      {on ? <CheckIcon size={15} color={colors.onAccent} strokeWidth={2.4} /> : null}
+      {on ? (
+        <CheckIcon size={15} color={colors.onAccent} strokeWidth={2.4} />
+      ) : null}
     </View>
   );
 }
@@ -204,17 +230,27 @@ function Cell({
   children: ReactNode;
 }) {
   const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  const animated = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.get() }],
+  }));
   return (
-    <Animated.View style={[animated, style]} onLayout={(e) => onLayout?.(e.nativeEvent.layout)}>
+    <Animated.View
+      style={[animated, style]}
+      onLayout={(e) => onLayout?.(e.nativeEvent.layout)}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: pressed }}
-        onPressIn={() => scale.set(withSpring(0.97, { damping: 18, stiffness: 420 }))}
-        onPressOut={() => scale.set(withSpring(1, { damping: 12, stiffness: 260 }))}
+        onPressIn={() =>
+          scale.set(withSpring(0.97, { damping: 18, stiffness: 420 }))
+        }
+        onPressOut={() =>
+          scale.set(withSpring(1, { damping: 12, stiffness: 260 }))
+        }
         onPress={() => {
           void Haptics.selectionAsync();
-          if (!pressed) scale.set(withSequence(withSpring(1.03), withSpring(1)));
+          if (!pressed)
+            scale.set(withSequence(withSpring(1.03), withSpring(1)));
           onPress();
         }}
         className={`overflow-hidden rounded-4xl border bg-surface ${
@@ -259,7 +295,8 @@ export function ToneField({
   const [visible, setVisible] = useState(selected);
   const [touched, setTouched] = useState(false);
   const [height, setHeight] = useState(0);
-  const contentWidth = SIDE * 2 + TONES.length * cardWidth + (TONES.length - 1) * TONE_GAP;
+  const contentWidth =
+    SIDE * 2 + TONES.length * cardWidth + (TONES.length - 1) * TONE_GAP;
 
   return (
     <View className="gap-4">
@@ -269,12 +306,22 @@ export function ToneField({
         snapToInterval={step}
         decelerationRate="fast"
         contentOffset={{ x: selected * step, y: 0 }}
-        contentContainerStyle={{ paddingHorizontal: SIDE, gap: TONE_GAP, paddingVertical: 4 }}
+        contentContainerStyle={{
+          paddingHorizontal: SIDE,
+          gap: TONE_GAP,
+          paddingVertical: 4,
+        }}
         style={{ marginHorizontal: -SIDE }}
         scrollEventThrottle={32}
         onScroll={(e) =>
           setVisible(
-            Math.max(0, Math.min(TONES.length - 1, Math.round(e.nativeEvent.contentOffset.x / step))),
+            Math.max(
+              0,
+              Math.min(
+                TONES.length - 1,
+                Math.round(e.nativeEvent.contentOffset.x / step),
+              ),
+            ),
           )
         }
       >
@@ -326,22 +373,33 @@ export function ToneField({
                 </View>
                 <View className="gap-1">
                   <View className="flex-row flex-wrap items-center gap-2">
-                    <Text className="font-display text-2xl text-fg">{t.options.tone[tone].name}</Text>
+                    <Text className="font-display text-2xl text-fg">
+                      {t.options.tone[tone].name}
+                    </Text>
                     {tone === POPULAR_TONE ? (
                       <View className="rounded-full bg-accent/12 px-2.5 py-0.5">
-                        <Text className="font-medium text-xs text-accent">{t.onboarding.tone.popular}</Text>
+                        <Text className="font-medium text-xs text-accent">
+                          {t.onboarding.tone.popular}
+                        </Text>
                       </View>
                     ) : null}
                   </View>
-                  <Text className="text-sm text-muted">{t.options.tone[tone].description}</Text>
+                  <Text className="text-sm text-muted">
+                    {t.options.tone[tone].description}
+                  </Text>
                 </View>
               </View>
-              <Text className="text-[17px] leading-relaxed text-soft">{t.options.tone[tone].example}</Text>
+              <Text className="text-[17px] leading-relaxed text-soft">
+                {t.options.tone[tone].example}
+              </Text>
             </Cell>
           );
         })}
       </ScrollView>
-      <View className="flex-row justify-center gap-1.5" accessibilityElementsHidden>
+      <View
+        className="flex-row justify-center gap-1.5"
+        accessibilityElementsHidden
+      >
         {TONES.map((tone, index) => (
           <View
             key={tone}
@@ -371,7 +429,12 @@ export function ModulesField({
   return (
     <View
       className="gap-6"
-      onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      onLayout={(e) =>
+        setArea({
+          w: e.nativeEvent.layout.width,
+          h: e.nativeEvent.layout.height,
+        })
+      }
     >
       {boxes.filter(Boolean).length === MODULE_LIST.length ? (
         <Svg
@@ -413,7 +476,11 @@ export function ModulesField({
             }
             onPress={() => {
               setTouched(true);
-              onChange(pressed ? value.filter((k) => k !== module.key) : [...value, module.key]);
+              onChange(
+                pressed
+                  ? value.filter((k) => k !== module.key)
+                  : [...value, module.key],
+              );
             }}
           >
             <View className="flex-row items-center gap-4 py-4 pl-4 pr-5">
