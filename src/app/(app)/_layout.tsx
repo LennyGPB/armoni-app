@@ -7,6 +7,31 @@ import { useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
 import { Entity } from "@/ui/entity";
 
+/** Écrans réservés aux comptes onboardés (à compléter à chaque nouvel écran de `(app)`). */
+const GUARDED = [
+  "review",
+  "dumps",
+  "brain/[conversationId]",
+  "routines/index",
+  "routines/[habitId]",
+  "reading/index",
+  "reading/[bookId]",
+  "budget/index",
+  "budget/month/[month]",
+  "budget/category/[category]",
+  "sport/index",
+  "sport/program",
+  "sport/history",
+  "sport/session",
+  "food/index",
+  "food/shopping",
+  "food/favorites",
+  "food/recipe/[mealId]",
+  "travel/index",
+  "travel/new",
+  "travel/[tripId]",
+] as const;
+
 export default function AppLayout() {
   const { colors } = useTheme();
   const { me } = useAuth();
@@ -63,6 +88,11 @@ export default function AppLayout() {
               sheetCornerRadius: 32,
             }}
           />
+          {/* Tous les autres écrans, déclarés ici pour rester derrière la garde
+              (un écran non déclaré resterait accessible pendant l'onboarding). */}
+          {GUARDED.map((name) => (
+            <Stack.Screen key={name} name={name} />
+          ))}
         </Stack.Protected>
       </Stack>
       {/* Retours d'XP (+10 XP, passage de niveau), au-dessus de tous les écrans. */}

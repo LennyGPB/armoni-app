@@ -32,7 +32,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - Opacités : tailwind.config.js ajoute 6, 8, 12 (`bg-fg/8`, `border-fg/12`) absentes de l'échelle par défaut.
 - Briques communes : `ui/page.tsx` (écran empilé avec retour et pied flottant), `ui/tone-block.tsx`, `ui/check-row.tsx`.
 - Textes repris de fluid-web : `src/i18n/<nom>-messages.ts`, générés par un script à partir de ../fluid-web/messages (ne pas modifier à la main).
-- Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux.
+- Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux. Tout nouvel écran de `(app)` doit être ajouté à `GUARDED` (sinon accessible, voire ouvert, pendant l'onboarding).
 - `BlurView`, `LinearGradient`, `Svg` n'acceptent pas `className` : style direct. Un `<Svg>` en calque doit avoir width/height explicites.
 - Animations : Reanimated uniquement (`.get()` / `.set()`, règle du React Compiler).
 - Style animé (`useAnimatedStyle`) : seul sur sa vue animée. Jamais avec `className` ni dans un tableau avec un style fixe (Android perd alors classes et style fixe) : mettre les classes sur une vue simple autour/dedans, ou les valeurs fixes dans le style animé. `entering`/`layout` + `className` : sans souci.
