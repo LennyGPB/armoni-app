@@ -556,8 +556,13 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
       withSpring(max > 0 ? value / max : 0, { damping: 18, stiffness: 120 }),
     );
   }, [value, max, fill]);
+  const { colors } = useTheme();
+  // Tout le style ici : sur Android, classes + style animé → classes perdues.
   const style = useAnimatedStyle(() => ({
     width: Math.max(8, fill.get() * width),
+    height: "100%",
+    borderRadius: 999,
+    backgroundColor: colors.accent,
   }));
   return (
     <View
@@ -566,7 +571,7 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max, now: value }}
     >
-      <Animated.View className="h-full rounded-full bg-accent" style={style} />
+      <Animated.View style={style} />
     </View>
   );
 }

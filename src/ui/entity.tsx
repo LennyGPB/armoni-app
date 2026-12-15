@@ -65,6 +65,9 @@ export function Entity({
     const r = (base: number, phase: number) =>
       px * (base + amp * Math.sin((m + phase) * Math.PI));
     return {
+      width: px,
+      height: px,
+      overflow: "hidden",
       borderTopLeftRadius: r(0.52, 0),
       borderTopRightRadius: r(0.46, 0.5),
       borderBottomRightRadius: r(0.5, 1),
@@ -76,49 +79,50 @@ export function Entity({
     };
   });
   const lift = useAnimatedStyle(() => ({
+    width: px,
+    height: px,
     transform: [{ translateY: (float.get() - 0.5) * (lively ? -10 : -4) }],
   }));
 
   return (
-    <Animated.View
-      style={[{ width: px, height: px }, lift, style]}
-      pointerEvents="none"
-    >
-      <Animated.View
-        style={[{ width: px, height: px, overflow: "hidden" }, body]}
-      >
-        <LinearGradient
-          colors={
-            gradient ?? [
-              colors.entityPearl,
-              colors.entityTint,
-              colors.entityDeep,
-            ]
-          }
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
-          style={{ flex: 1 }}
-        />
-        {/* Reflet doux, interne. */}
-        <LinearGradient
-          colors={["rgba(255,255,255,0.45)", "rgba(255,255,255,0)"]}
-          start={{ x: 0.2, y: 0.1 }}
-          end={{ x: 0.6, y: 0.6 }}
-          style={{ position: "absolute", inset: 0 }}
-        />
+    // Android : un style animé mêlé à un style fixe dans un tableau perd le style fixe.
+    // Taille et rognage vivent donc dans les styles animés ; `style` sur une vue simple.
+    <View style={style} pointerEvents="none">
+      <Animated.View style={lift}>
+        <Animated.View style={body}>
+          <LinearGradient
+            colors={
+              gradient ?? [
+                colors.entityPearl,
+                colors.entityTint,
+                colors.entityDeep,
+              ]
+            }
+            start={{ x: 0.1, y: 0 }}
+            end={{ x: 0.9, y: 1 }}
+            style={{ flex: 1 }}
+          />
+          {/* Reflet doux, interne. */}
+          <LinearGradient
+            colors={["rgba(255,255,255,0.45)", "rgba(255,255,255,0)"]}
+            start={{ x: 0.2, y: 0.1 }}
+            end={{ x: 0.6, y: 0.6 }}
+            style={{ position: "absolute", inset: 0 }}
+          />
+        </Animated.View>
+        {children ? (
+          <View
+            style={{
+              position: "absolute",
+              inset: 0,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {children}
+          </View>
+        ) : null}
       </Animated.View>
-      {children ? (
-        <View
-          style={{
-            position: "absolute",
-            inset: 0,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {children}
-        </View>
-      ) : null}
-    </Animated.View>
+    </View>
   );
 }

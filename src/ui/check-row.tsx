@@ -59,17 +59,18 @@ export function CheckRow({
       }}
       className="flex-row items-center gap-3 py-2"
     >
-      <Animated.View
-        style={[
-          style,
-          {
-            borderColor: done ? color : undefined,
-            backgroundColor: done ? color : undefined,
-          },
-        ]}
-        className="size-7 items-center justify-center rounded-full border-2 border-fg/15"
-      >
-        {done ? <CheckIcon size={15} color="#ffffff" strokeWidth={3} /> : null}
+      {/* Style animé seul sur la vue animée (Android perd sinon les classes). */}
+      <Animated.View style={style}>
+        <View
+          style={
+            done ? { borderColor: color, backgroundColor: color } : undefined
+          }
+          className="size-7 items-center justify-center rounded-full border-2 border-fg/15"
+        >
+          {done ? (
+            <CheckIcon size={15} color="#ffffff" strokeWidth={3} />
+          ) : null}
+        </View>
       </Animated.View>
       <Text
         className={`flex-1 text-base ${done ? "text-muted line-through" : "text-fg"}`}

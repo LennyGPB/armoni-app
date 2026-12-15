@@ -234,34 +234,33 @@ function Cell({
     transform: [{ scale: scale.get() }],
   }));
   return (
-    <Animated.View
-      style={[animated, style]}
-      onLayout={(e) => onLayout?.(e.nativeEvent.layout)}
-    >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ selected: pressed }}
-        onPressIn={() =>
-          scale.set(withSpring(0.97, { damping: 18, stiffness: 420 }))
-        }
-        onPressOut={() =>
-          scale.set(withSpring(1, { damping: 12, stiffness: 260 }))
-        }
-        onPress={() => {
-          void Haptics.selectionAsync();
-          if (!pressed)
-            scale.set(withSequence(withSpring(1.03), withSpring(1)));
-          onPress();
-        }}
-        className={`overflow-hidden rounded-4xl border bg-surface ${
-          pressed ? "border-accent" : "border-fg/10"
-        } ${className ?? ""}`}
-      >
-        {/* Teinte de sélection, par-dessus le fond opaque. */}
-        {pressed ? <View className="absolute inset-0 bg-accent/8" /> : null}
-        {children}
-      </Pressable>
-    </Animated.View>
+    <View style={style} onLayout={(e) => onLayout?.(e.nativeEvent.layout)}>
+      <Animated.View style={animated}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: pressed }}
+          onPressIn={() =>
+            scale.set(withSpring(0.97, { damping: 18, stiffness: 420 }))
+          }
+          onPressOut={() =>
+            scale.set(withSpring(1, { damping: 12, stiffness: 260 }))
+          }
+          onPress={() => {
+            void Haptics.selectionAsync();
+            if (!pressed)
+              scale.set(withSequence(withSpring(1.03), withSpring(1)));
+            onPress();
+          }}
+          className={`overflow-hidden rounded-4xl border bg-surface ${
+            pressed ? "border-accent" : "border-fg/10"
+          } ${className ?? ""}`}
+        >
+          {/* Teinte de sélection, par-dessus le fond opaque. */}
+          {pressed ? <View className="absolute inset-0 bg-accent/8" /> : null}
+          {children}
+        </Pressable>
+      </Animated.View>
+    </View>
   );
 }
 

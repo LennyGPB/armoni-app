@@ -33,14 +33,24 @@ export function Skeleton({
       ),
     );
   }, [pulse]);
-  const style = useAnimatedStyle(() => ({ opacity: pulse.get() }));
+  // Taille dans le style animé : la vue animée garde la place du contenu, ligne ou colonne.
+  const style = useAnimatedStyle(() => ({
+    opacity: pulse.get(),
+    width,
+    height,
+  }));
   return (
+    // Opacité animée sur une vue seule (Android perd sinon classes et taille).
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className={`bg-fg/8 ${className ?? ""}`}
-      style={[{ width, height, borderRadius: radius }, style]}
-    />
+      style={style}
+    >
+      <View
+        className={`bg-fg/8 ${className ?? ""}`}
+        style={{ flex: 1, borderRadius: radius }}
+      />
+    </Animated.View>
   );
 }
 

@@ -7,12 +7,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
-import { cssInterop } from "nativewind";
-
 import { useTheme } from "@/theme/theme";
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-cssInterop(AnimatedPressable, { className: "style" });
 
 type Variant = "primary" | "secondary" | "ghost";
 
@@ -56,37 +51,42 @@ export function Button({
   const inactive = disabled || loading;
 
   return (
-    <AnimatedPressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: inactive, busy: loading }}
-      disabled={inactive}
-      onPressIn={() =>
-        scale.set(withSpring(0.96, { damping: 18, stiffness: 400 }))
-      }
-      onPressOut={() =>
-        scale.set(withSpring(1, { damping: 14, stiffness: 300 }))
-      }
-      onPress={() => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        onPress();
-      }}
-      style={style}
-      className={`h-14 flex-row items-center justify-center gap-2.5 rounded-full px-7 ${BOX[variant]} ${inactive ? "opacity-50" : ""} ${className ?? ""}`}
-    >
-      {loading ? (
-        <ActivityIndicator
-          color={variant === "primary" ? colors.onAccent : colors.fg}
-        />
-      ) : (
-        <View className="flex-row items-center gap-2.5">
-          {icon}
-          <Text className={`font-semibold text-base ${LABEL[variant]}`}>
-            {label}
-          </Text>
-          {trailing}
-        </View>
-      )}
-    </AnimatedPressable>
+    // Android : classes et style animé sur un même composant → les classes sont perdues.
+    // Le ressort vit sur une vue animée seule ; les classes sur des vues simples.
+    <View className={className}>
+      <Animated.View style={style}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityState={{ disabled: inactive, busy: loading }}
+          disabled={inactive}
+          onPressIn={() =>
+            scale.set(withSpring(0.96, { damping: 18, stiffness: 400 }))
+          }
+          onPressOut={() =>
+            scale.set(withSpring(1, { damping: 14, stiffness: 300 }))
+          }
+          onPress={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            onPress();
+          }}
+          className={`h-14 flex-row items-center justify-center gap-2.5 rounded-full px-7 ${BOX[variant]} ${inactive ? "opacity-50" : ""}`}
+        >
+          {loading ? (
+            <ActivityIndicator
+              color={variant === "primary" ? colors.onAccent : colors.fg}
+            />
+          ) : (
+            <View className="flex-row items-center gap-2.5">
+              {icon}
+              <Text className={`font-semibold text-base ${LABEL[variant]}`}>
+                {label}
+              </Text>
+              {trailing}
+            </View>
+          )}
+        </Pressable>
+      </Animated.View>
+    </View>
   );
 }
