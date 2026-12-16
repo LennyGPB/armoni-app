@@ -25,6 +25,7 @@ import {
 import { useTheme } from "@/theme/theme";
 import { CheckRow, Pill } from "@/ui/check-row";
 import { ChipGroup } from "@/ui/chips";
+import { Entity } from "@/ui/entity";
 import { ArrowRightIcon, CloseIcon, PlusIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
@@ -130,27 +131,42 @@ export default function BudgetScreen() {
 function Balance({ data }: { data: BudgetPlan }) {
   const t = useBudgetPlanT();
   const { colors } = useTheme();
-  const figure = (value: number, label: string, hint: string) => (
-    <View className="flex-1 gap-0.5 px-4 py-3">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-muted">
-        {label}
-      </Text>
-      <Text
-        className="font-display text-2xl"
-        style={{ color: value < 0 ? colors.danger : colors.accent }}
-      >
-        {money(value, data.currency)}
-      </Text>
-      <Text className="text-xs text-muted">{hint}</Text>
-    </View>
-  );
+  const figure = (value: number, label: string, hint: string) => {
+    const negative = value < 0;
+    return (
+      <View className="flex-1 gap-1 px-5 py-4">
+        <View className="flex-row items-center gap-2">
+          {/* Petit blob : vert, rouge si le montant passe sous zéro. */}
+          <Entity
+            size={14}
+            fixed
+            gradient={
+              negative
+                ? [colors.danger, colors.danger, colors.danger]
+                : undefined
+            }
+          />
+          <Text className="text-sm font-semibold text-soft">{label}</Text>
+        </View>
+        <Text
+          className="font-display text-3xl"
+          style={{ color: negative ? colors.danger : colors.fg }}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {money(value, data.currency)}
+        </Text>
+        <Text className="text-xs text-muted">{hint}</Text>
+      </View>
+    );
+  };
   return (
     <View
-      className="flex-row rounded-4xl border border-fg/12"
-      style={{ backgroundColor: colors.bg }}
+      className="flex-row overflow-hidden rounded-4xl border border-fg/8"
+      style={{ backgroundColor: colors.surface }}
     >
       {figure(data.totals.forecast, t.forecast, t.forecastHint)}
-      <View className="my-3 w-px bg-fg/12" />
+      <View className="my-4 w-px bg-fg/12" />
       {figure(data.totals.available, t.available, t.availableHint)}
     </View>
   );
