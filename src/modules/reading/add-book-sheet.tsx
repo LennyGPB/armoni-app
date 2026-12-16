@@ -10,10 +10,10 @@ import {
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useReadingT } from "@/i18n/reading-messages";
-import { useTheme } from "@/theme/theme";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { GlassSheet } from "@/ui/glass-sheet";
 import { CheckIcon, PlusIcon } from "@/ui/icons";
+import { Entity } from "@/ui/entity";
 import { Skeleton } from "@/ui/skeleton";
 
 import {
@@ -147,7 +147,6 @@ function ResultRow({
   onAdd: () => void;
 }) {
   const t = useReadingT();
-  const { colors } = useTheme();
   return (
     <Animated.View entering={FadeInDown.duration(220)}>
       <Pressable
@@ -173,18 +172,16 @@ function ResultRow({
             </Text>
           ) : null}
         </View>
-        <View
-          className="size-9 items-center justify-center rounded-full"
-          style={{ backgroundColor: done ? colors.read : undefined }}
-        >
+        {/* Bouton « + » : petit blob vert qui ondule doucement. */}
+        <Entity size={38} fixed>
           {pending ? (
-            <ActivityIndicator color={colors.read} />
+            <ActivityIndicator size="small" color="#ffffff" />
           ) : done ? (
             <CheckIcon size={16} color="#ffffff" strokeWidth={3} />
           ) : (
-            <PlusIcon size={20} color={colors.read} />
+            <PlusIcon size={18} color="#ffffff" strokeWidth={2.6} />
           )}
-        </View>
+        </Entity>
       </Pressable>
     </Animated.View>
   );
