@@ -75,7 +75,7 @@ export default function AppLayout() {
             name="dump"
             options={{
               presentation: "formSheet",
-              sheetAllowedDetents: [0.92],
+              sheetAllowedDetents: [0.75],
               sheetGrabberVisible: true,
               sheetCornerRadius: 32,
             }}
@@ -84,7 +84,7 @@ export default function AppLayout() {
             name="checkin"
             options={{
               presentation: "formSheet",
-              sheetAllowedDetents: [0.92],
+              sheetAllowedDetents: [0.75],
               sheetGrabberVisible: true,
               sheetCornerRadius: 32,
             }}
