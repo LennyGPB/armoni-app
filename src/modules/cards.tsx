@@ -10,6 +10,8 @@ import { formatIcu } from "@/lib/icu";
 import { MODULES, type ModuleKey } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
+import { ArrowRightIcon } from "@/ui/icons";
+import { Liquid } from "@/ui/liquid";
 import { SkeletonCard } from "@/ui/skeleton";
 
 /** Données renvoyées par GET /views/cards (une entrée par module actif). */
@@ -256,8 +258,18 @@ function describe(
   }
 }
 
-/** Une carte de module : bulle 3D, titre, détail, jauge liquide fine. */
-function ModuleCard({ moduleKey, view }: { moduleKey: ModuleKey; view: CardView }) {
+/**
+ * Une carte de module (comme fluid-web) : pas de fond, bordure à la couleur du module,
+ * goutte + nom, bulle 3D en haut à droite, chiffre, titre, détail + flèche ; un liquide
+ * monte selon la progression.
+ */
+function ModuleCard({
+  moduleKey,
+  view,
+}: {
+  moduleKey: ModuleKey;
+  view: CardView;
+}) {
   const { colors } = useTheme();
   const def = MODULES[moduleKey];
   const tone = colors[def.tone];
@@ -266,44 +278,60 @@ function ModuleCard({ moduleKey, view }: { moduleKey: ModuleKey; view: CardView 
       accessibilityRole="button"
       accessibilityLabel={`${view.label} : ${view.title}`}
       onPress={() => router.push(view.href)}
-      className="gap-3 rounded-4xl border border-fg/12 p-5 active:opacity-80"
+      className="h-44 overflow-hidden rounded-4xl active:opacity-80"
+      style={{ borderWidth: 1, borderColor: `${tone}55` }}
     >
-      <View className="flex-row items-center gap-3">
-        <BubbleIcon tone={def.tone} icon={def.icon} size={40} />
-        <View className="flex-1 gap-0.5">
-          <Text
-            className="text-xs font-semibold uppercase tracking-wider"
-            style={{ color: tone }}
-          >
+      {view.fill !== undefined ? (
+        <Liquid fill={view.fill} color={tone} />
+      ) : null}
+      <View
+        style={{
+          position: "absolute",
+          top: 16,
+          right: 20,
+          opacity: view.muted ? 0.5 : 1,
+        }}
+      >
+        <BubbleIcon tone={def.tone} icon={def.icon} size={68} />
+      </View>
+      <View className="flex-1 justify-between p-5">
+        <View className="flex-row items-center gap-2 pt-1">
+          {/* Une goutte à la couleur du module, puis son nom. */}
+          <View
+            style={{
+              width: 8,
+              height: 8,
+              backgroundColor: tone,
+              borderTopLeftRadius: 4,
+              borderBottomLeftRadius: 4,
+              borderBottomRightRadius: 4,
+              transform: [{ rotate: "45deg" }],
+            }}
+          />
+          <Text className="text-sm font-semibold" style={{ color: tone }}>
             {view.label}
           </Text>
+        </View>
+        <View className="gap-1">
+          {view.figure ? (
+            <Text className="font-display text-2xl" style={{ color: tone }}>
+              {view.figure}
+            </Text>
+          ) : null}
           <Text
-            className={`font-display text-lg ${view.muted ? "text-soft" : "text-fg"}`}
+            className={`font-display text-xl leading-6 ${view.muted ? "text-soft" : "text-fg"}`}
             numberOfLines={2}
           >
             {view.title}
           </Text>
-          {view.detail ? (
-            <Text className="text-sm text-muted" numberOfLines={1}>
-              {view.detail}
+          <View className="flex-row items-center gap-2">
+            <Text className="flex-1 text-sm text-muted" numberOfLines={1}>
+              {view.detail ?? ""}
             </Text>
-          ) : null}
+            <ArrowRightIcon size={16} color={tone} />
+          </View>
         </View>
-        {view.figure ? (
-          <Text className="text-sm font-semibold text-soft">{view.figure}</Text>
-        ) : null}
       </View>
-      {view.fill !== undefined ? (
-        <View className="h-1.5 overflow-hidden rounded-full bg-fg/8">
-          <View
-            className="h-full rounded-full"
-            style={{
-              width: `${Math.max(view.fill, 3)}%`,
-              backgroundColor: tone,
-            }}
-          />
-        </View>
-      ) : null}
     </Pressable>
   );
 }
