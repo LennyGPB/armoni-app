@@ -41,7 +41,8 @@ export type HomeData = {
   checkin: { done: boolean; steps: CheckinStep[] };
   tasks: HomeTask[];
   overdue: (HomeTask & { day: string })[];
-  habits: { id: string; name: string; moment: Moment; done: boolean }[];
+  /** moment : null = n'importe quand (l'API renvoie null, pas "ANYTIME"). */
+  habits: { id: string; name: string; moment: Moment | null; done: boolean }[];
   workout: {
     title: string;
     moment: Moment | null;

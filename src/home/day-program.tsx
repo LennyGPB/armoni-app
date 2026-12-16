@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 
+import { useT } from "@/i18n";
 import { MODULES } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { CheckRow, Pill } from "@/ui/check-row";
@@ -19,6 +20,7 @@ import {
 /** Programme du jour : tâches (et retards), séance, habitudes. Tout se coche ici. */
 export function DayProgram({ data }: { data: HomeData }) {
   const t = useHomeT();
+  const tApp = useT();
   const { colors } = useTheme();
   const taskStatus = useTaskStatus();
   const habitToggle = useHabitToggle();
@@ -47,9 +49,23 @@ export function DayProgram({ data }: { data: HomeData }) {
         <Text className="text-sm font-semibold text-accent">
           {t.brief.today}
         </Text>
-        {total > 0 ? (
-          <Pill label={fmt(t.brief.todayCount, { done, total })} />
-        ) : null}
+        <View className="flex-row items-center gap-2">
+          {total > 0 ? (
+            <Pill label={fmt(t.brief.todayCount, { done, total })} />
+          ) : null}
+          {/* « + » : on dit ce qu'on prévoit, le dump range (comme le bouton central). */}
+          {total > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tApp.tabs.dump}
+              hitSlop={8}
+              onPress={() => router.push("/dump")}
+              className="size-8 items-center justify-center rounded-full bg-accent/12 active:opacity-70"
+            >
+              <PlusIcon size={16} color={colors.accent} />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       {total === 0 ? (
@@ -129,7 +145,7 @@ export function DayProgram({ data }: { data: HomeData }) {
                 habitToggle.mutate({ id: habit.id, done: !habit.done })
               }
               pills={
-                habit.moment !== "ANYTIME" ? (
+                habit.moment && habit.moment !== "ANYTIME" ? (
                   <Pill label={t.moments[habit.moment]} />
                 ) : null
               }
