@@ -64,7 +64,7 @@ export function formatIcu(
     if (type.trim() === "plural") {
       const n = Number(value);
       const exact = options[`=${n}`];
-      const category = new Intl.PluralRules(locale).select(n);
+      const category = pluralCategory(locale, n);
       const branch = exact ?? options[category] ?? options.other ?? "";
       out += formatIcu(
         branch,
@@ -78,4 +78,15 @@ export function formatIcu(
     }
   }
   return out;
+}
+
+/**
+ * Catégorie de pluriel. `Intl.PluralRules` manque dans Hermes (Android) : repli FR/EN
+ * (fr : 0 et 1 au singulier ; en : 1 seul).
+ */
+function pluralCategory(locale: string, n: number): string {
+  if (typeof Intl.PluralRules === "function")
+    return new Intl.PluralRules(locale).select(n);
+  if (locale.startsWith("fr")) return n >= 0 && n < 2 ? "one" : "other";
+  return n === 1 ? "one" : "other";
 }

@@ -21,6 +21,8 @@ import Animated, {
   FadeInDown,
   FadeInLeft,
   FadeInRight,
+  Easing,
+  Keyframe,
   ZoomIn,
   useAnimatedStyle,
   useSharedValue,
@@ -668,6 +670,15 @@ function GeneratingStatus({
   );
 }
 
+const TITLE_WORD = new Keyframe({
+  0: { opacity: 0, transform: [{ translateY: 22 }, { scale: 0.94 }] },
+  100: {
+    opacity: 1,
+    transform: [{ translateY: 0 }, { scale: 1 }],
+    easing: Easing.out(Easing.cubic),
+  },
+}).duration(650);
+
 /** L'effet « waouh » : le titre de départ en vedette, le portrait phrase par phrase, puis les habitudes. */
 function Reveal({
   generated,
@@ -687,12 +698,23 @@ function Reveal({
         <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">
           {t.startTitle}
         </Text>
-        <Animated.Text
-          entering={ZoomIn.delay(150).springify().damping(12)}
-          className="font-display text-[42px] leading-[46px] text-accent"
+        {/* Mot à mot : chaque mot monte en fondu, l'un après l'autre. Ligne haute :
+            les jambages (g, y, p) d'Outfit sont rognés sur Android sinon. */}
+        <View
+          accessibilityRole="header"
+          accessibilityLabel={generated.startTitle}
+          className="flex-row flex-wrap gap-x-3"
         >
-          {generated.startTitle}
-        </Animated.Text>
+          {generated.startTitle.split(/\s+/).map((word, i) => (
+            <Animated.Text
+              key={i}
+              entering={TITLE_WORD.delay(200 + i * 160)}
+              className="font-display text-[42px] leading-[56px] text-accent"
+            >
+              {word}
+            </Animated.Text>
+          ))}
+        </View>
       </View>
 
       <View className="gap-3">

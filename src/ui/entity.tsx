@@ -22,6 +22,7 @@ const SIZES = { xs: 28, sm: 40, tab: 56, md: 80, lg: 128, xl: 192 } as const;
 export function Entity({
   size = "md",
   lively = false,
+  fixed = false,
   gradient,
   children,
   style,
@@ -29,6 +30,8 @@ export function Entity({
   /** Taille nommée, ou en points. */
   size?: keyof typeof SIZES | number;
   lively?: boolean;
+  /** Ne flotte ni ne tourne : seule la forme ondule (bouton ancré, ex. barre du bas). */
+  fixed?: boolean;
   /** Matière : nacre → teinte → profondeur (par défaut, le vert de l'entité). */
   gradient?: readonly [string, string, string];
   children?: ReactNode;
@@ -73,7 +76,7 @@ export function Entity({
       borderBottomRightRadius: r(0.5, 1),
       borderBottomLeftRadius: r(0.48, 1.5),
       transform: [
-        { rotate: `${(m - 0.5) * (lively ? 16 : 8)}deg` },
+        { rotate: `${fixed ? 0 : (m - 0.5) * (lively ? 16 : 8)}deg` },
         { scale: 1 + (m - 0.5) * 0.04 },
       ],
     };
@@ -81,7 +84,11 @@ export function Entity({
   const lift = useAnimatedStyle(() => ({
     width: px,
     height: px,
-    transform: [{ translateY: (float.get() - 0.5) * (lively ? -10 : -4) }],
+    transform: [
+      {
+        translateY: fixed ? 0 : (float.get() - 0.5) * (lively ? -10 : -4),
+      },
+    ],
   }));
 
   return (

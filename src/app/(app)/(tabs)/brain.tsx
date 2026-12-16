@@ -216,6 +216,12 @@ export default function BrainTab() {
 
 const relative = (iso: string) => {
   const days = Math.round((Date.parse(iso) - Date.now()) / 86_400_000);
+  // `Intl.RelativeTimeFormat` manque dans Hermes (Android) : simple date à la place.
+  if (typeof Intl.RelativeTimeFormat !== "function")
+    return new Intl.DateTimeFormat(undefined, {
+      day: "numeric",
+      month: "short",
+    }).format(new Date(iso));
   const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
   if (days !== 0) return rtf.format(days, "day");
   const hours = Math.round((Date.parse(iso) - Date.now()) / 3_600_000);

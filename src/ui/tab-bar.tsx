@@ -22,6 +22,10 @@ const ICONS = {
 } as const;
 type TabName = keyof typeof ICONS;
 
+const DUMP_SIZE = 62;
+/** Dépassement du bouton central au-dessus de la barre. */
+const DUMP_RAISE = 18;
+
 /**
  * Barre du bas flottante en verre dépoli : 4 onglets + le bouton central (l'entité)
  * qui ouvre le dump.
@@ -77,35 +81,46 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
       className="absolute inset-x-0 bottom-0 px-4"
       style={{ paddingBottom: insets.bottom + 8 }}
     >
-      <View className="overflow-hidden rounded-full border border-fg/10">
-        <BlurView
-          intensity={40}
-          tint={scheme === "dark" ? "dark" : "light"}
-          // BlurView n'accepte pas `className` (pas d'interop NativeWind) : style direct.
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            paddingHorizontal: 8,
-          }}
+      <View pointerEvents="box-none">
+        <View className="overflow-hidden rounded-full border border-fg/10">
+          <BlurView
+            intensity={40}
+            tint={scheme === "dark" ? "dark" : "light"}
+            // BlurView n'accepte pas `className` (pas d'interop NativeWind) : style direct.
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: 8,
+            }}
+          >
+            {tab(0)}
+            {tab(1)}
+            {/* Place réservée au bouton central, posé par-dessus (hors de la pilule qui rogne). */}
+            <View style={{ width: DUMP_SIZE + 12 }} />
+            {tab(2)}
+            {tab(3)}
+          </BlurView>
+        </View>
+        {/* Bouton du dump : fixe au centre, un peu au-dessus de la barre ; seule la forme ondule. */}
+        <View
+          pointerEvents="box-none"
+          className="absolute inset-x-0 items-center"
+          style={{ top: -DUMP_RAISE }}
         >
-          {tab(0)}
-          {tab(1)}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.tabs.dump}
+            hitSlop={6}
             onPress={() => {
               void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
               router.push("/dump");
             }}
-            className="mx-1 -my-2 items-center justify-center"
           >
-            <Entity size="tab" lively>
-              <WaveIcon color="#12261c" size={22} strokeWidth={2.2} />
+            <Entity size={DUMP_SIZE} lively fixed>
+              <WaveIcon color="#12261c" size={24} strokeWidth={2.2} />
             </Entity>
           </Pressable>
-          {tab(2)}
-          {tab(3)}
-        </BlurView>
+        </View>
       </View>
     </View>
   );
