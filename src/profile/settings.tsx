@@ -159,7 +159,7 @@ export function AppearanceBlock({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-3 py-2"
+        contentContainerStyle={{ gap: 12, paddingVertical: 8 }}
         accessibilityLabel={t.rewards.title}
       >
         {accents.map((option) => {

@@ -106,7 +106,11 @@ export default function BrainTab() {
             horizontal
             showsHorizontalScrollIndicator={false}
             className="-mx-5"
-            contentContainerClassName="gap-2 px-5 pt-2"
+            contentContainerStyle={{
+              gap: 8,
+              paddingHorizontal: 20,
+              paddingTop: 8,
+            }}
           >
             {page.data.suggestions.map((s) => {
               const text = suggestionText(t.suggestions, s);

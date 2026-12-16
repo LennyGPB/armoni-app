@@ -186,6 +186,8 @@ function CurrentBook({ entry }: { entry: LibraryEntry }) {
 }
 
 /** « Pour toi » : couvertures en rangée ; moins de 3 recos à l'ouverture → nouveau lot automatique. */
+const COVER = 136;
+
 function Recos({ recos }: { recos: Recommendation[] }) {
   const t = useReadingT();
   const { colors } = useTheme();
@@ -256,7 +258,8 @@ function Recos({ recos }: { recos: Recommendation[] }) {
           horizontal
           showsHorizontalScrollIndicator={false}
           className="-mx-5"
-          contentContainerClassName="gap-4 px-5"
+          // Style direct : sur Android, l'écart de `contentContainerClassName` n'est pas appliqué ici.
+          contentContainerStyle={{ gap: 16, paddingHorizontal: 20 }}
         >
           {visible.map((reco) => (
             <Pressable
@@ -264,9 +267,10 @@ function Recos({ recos }: { recos: Recommendation[] }) {
               accessibilityRole="button"
               accessibilityLabel={reco.book.title}
               onPress={() => setOpened(reco)}
-              className="w-36 gap-2"
+              // Largeur fixe en style direct : la colonne doit faire exactement la couverture.
+              style={{ width: COVER, gap: 8 }}
             >
-              <BookCover uri={reco.book.coverUrl} width={144} />
+              <BookCover uri={reco.book.coverUrl} width={COVER} />
               <Pill label={t.recos.short[reco.category]} />
               <Text
                 className="text-sm font-semibold leading-5 text-fg"
@@ -317,6 +321,7 @@ function Library({ entries }: { entries: LibraryEntry[] }) {
           }),
         }))}
         value={[tab]}
+        linked
         onChange={(next) => {
           const picked = TABS.find((k) => k === next[0]);
           if (picked) setTab(picked);

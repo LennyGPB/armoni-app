@@ -38,6 +38,7 @@ export function ChipGroup({
   multiple = false,
   max,
   other,
+  linked = false,
 }: {
   /** Intitulé visible (absent : le titre de l'écran suffit). */
   label?: string;
@@ -48,6 +49,11 @@ export function ChipGroup({
   multiple?: boolean;
   max?: number;
   other?: { label: string; placeholder?: string };
+  /**
+   * Toutes les puces reliées à leurs voisines (onglets, choix unique) : fils discrets,
+   * vert pour ceux qui touchent la puce choisie.
+   */
+  linked?: boolean;
 }) {
   const { colors } = useTheme();
   const known = new Set(options.map((o) => o.value));
@@ -138,7 +144,27 @@ export function ChipGroup({
           style={{ position: "absolute", left: 0, top: 0 }}
           pointerEvents="none"
         >
-          {placed.slice(1).map((box, i) => (
+          {linked
+            ? options.slice(1).map((option, i) => {
+                const a = boxes[options[i].value];
+                const b = boxes[option.value];
+                if (!a || !b) return null;
+                const active =
+                  selectedKnown.includes(options[i].value) ||
+                  selectedKnown.includes(option.value);
+                return (
+                  <Thread
+                    key={`${options[i].value}>${option.value}:${active}`}
+                    from={center(a)}
+                    to={center(b)}
+                    color={active ? colors.accent : colors.fg}
+                    opacity={active ? 1 : 0.12}
+                    animate={touched && active}
+                  />
+                );
+              })
+            : null}
+          {(linked ? [] : placed.slice(1)).map((box, i) => (
             <Thread
               key={`${selectedKeys[i]}>${selectedKeys[i + 1]}`}
               from={center(placed[i])}

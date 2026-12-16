@@ -17,8 +17,15 @@ export function BookCover({
   const height = Math.round(width * 1.5);
   return (
     <View
-      style={{ width, height, borderRadius: 10 }}
-      className="items-center justify-center overflow-hidden bg-read/12"
+      style={{
+        width,
+        height,
+        borderRadius: 10,
+        overflow: "hidden",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: `${colors.read}1f`,
+      }}
     >
       {uri ? (
         <Image
