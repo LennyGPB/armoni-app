@@ -1,13 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { reloadAppAsync } from "expo";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { deviceLocale, deviceTimeZone, type Locale } from "@/i18n";
+import { deviceLocale, deviceTimeZone, setLocale, type Locale } from "@/i18n";
 import { useProfileT } from "@/i18n/profile-messages";
 import { api } from "@/lib/api";
-import { ME_KEY } from "@/lib/auth";
-import { PREF_KEYS, writePref } from "@/lib/prefs";
 import { rpc, rpcOk } from "@/lib/rpc";
 import { ACCENT_PALETTE, type AccentKey } from "@/theme/palette";
 import { useTheme, type ThemeMode } from "@/theme/theme";
@@ -240,12 +237,13 @@ export function RegionBlock({ timeZone }: { timeZone: string }) {
   async function chooseLocale(next: Locale) {
     if (next === deviceLocale || switching) return;
     setSwitching(true);
-    writePref(PREF_KEYS.locale, next);
+    // Côté serveur d'abord (textes de l'IA), puis bascule immédiate : la racine remonte
+    // l'arbre dans la nouvelle langue et les données se rechargent.
     await api("/me", { method: "PATCH", body: { locale: next } }).catch(
       () => undefined,
     );
-    void client.invalidateQueries({ queryKey: ME_KEY });
-    await reloadAppAsync().catch(() => setSwitching(false));
+    setLocale(next);
+    void client.invalidateQueries();
   }
 
   return (

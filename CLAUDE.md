@@ -27,7 +27,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - `src/review` + `(app)/review.tsx` : revue de la semaine (une étape par écran) ; carte d'accueil quand `home.reviewWeek`.
 - `src/brain` : Mon cerveau (onglet : question, recherche instantanée, propositions, conversations ; `(app)/brain/[conversationId]` : le chat, « new » + `?q=` pour une nouvelle question ; une action proposée ouvre `/dump?text=`). `(app)/dumps.tsx` : historique.
 - `src/progress` + `(tabs)/progress.tsx` : progression (`GET /views/progress`, détail d'une quête). `src/progress/xp-feedback.tsx` (monté dans `(app)/_layout.tsx`) : toast « +N XP » et passage de niveau après chaque mutation.
-- `src/profile` + `(app)/profile.tsx` : profil et réglages (`GET /views/profile`) ; `(app)/profile-module/[module]` : réglages d'un module. Langue : `PATCH /me` puis rechargement.
+- `src/profile` + `(app)/profile.tsx` : profil et réglages (`GET /views/profile`) ; `(app)/profile-module/[module]` : réglages d'un module. Langue : `PATCH /me` puis `setLocale()` (src/i18n : `deviceLocale` est une liaison vivante ; la racine remonte la navigation via `useLocale()`). Ne pas figer `deviceLocale` dans une constante de module.
 - Thème : mode (système/clair/sombre) et accent gardés sur l'appareil (`src/lib/prefs.ts`) ; toutes les couleurs posées en variables CSS sur la vue racine (`vars()`). Sur le web, le schéma système est lu via matchMedia après l'hydratation.
 - Opacités : tailwind.config.js ajoute 6, 8, 12 (`bg-fg/8`, `border-fg/12`) absentes de l'échelle par défaut.
 - Briques communes : `ui/page.tsx` (écran empilé avec retour et pied flottant), `ui/tone-block.tsx`, `ui/check-row.tsx`.

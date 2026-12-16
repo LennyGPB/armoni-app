@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { useLocale } from "@/i18n";
 import { ApiError } from "@/lib/api";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeRoot, useTheme } from "@/theme/theme";
@@ -67,6 +68,8 @@ export default function RootLayout() {
 function RootStack({ ready }: { ready: boolean }) {
   const { status } = useAuth();
   const { scheme, colors } = useTheme();
+  // Changer de langue remonte la navigation : tous les textes suivent sans recharger l'app.
+  const locale = useLocale();
   const loaded = ready && status !== "loading";
 
   useEffect(() => {
@@ -78,6 +81,7 @@ function RootStack({ ready }: { ready: boolean }) {
     <>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack
+        key={locale}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },

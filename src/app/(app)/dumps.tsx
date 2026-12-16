@@ -40,13 +40,14 @@ export default function DumpsScreen() {
   );
 }
 
-const when = new Intl.DateTimeFormat(deviceLocale, {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const when = () =>
+  new Intl.DateTimeFormat(deviceLocale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 function DumpCard({ dump }: { dump: DumpEntry }) {
   const t = useBrainT().dumps;
@@ -55,7 +56,7 @@ function DumpCard({ dump }: { dump: DumpEntry }) {
     <View className="gap-3 rounded-3xl border border-fg/10 bg-surface p-4">
       <View className="flex-row items-center justify-between gap-2">
         <Text className="flex-1 text-xs capitalize text-muted">
-          {when.format(new Date(dump.createdAt))}
+          {when().format(new Date(dump.createdAt))}
         </Text>
         <Pill
           label={t.status[dump.status]}

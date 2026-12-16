@@ -1,6 +1,8 @@
 import { getLocales } from "expo-localization";
 
-import { PREF_KEYS, readPref } from "@/lib/prefs";
+import { useSyncExternalStore } from "react";
+
+import { PREF_KEYS, readPref, writePref } from "@/lib/prefs";
 
 import { en, fr, type Messages } from "./messages";
 
@@ -14,10 +16,31 @@ const storedLocale = readPref(PREF_KEYS.locale);
 
 /**
  * Langue de l'app : celle choisie dans le profil (gardée sur l'appareil), sinon celle du système.
- * Lue une fois au lancement : changer de langue recharge l'app (voir profil).
+ * Liaison vivante : `setLocale` la change, et la racine remonte l'arbre (`useLocale`) pour
+ * que tous les textes suivent, sans recharger l'app.
  */
-export const deviceLocale: Locale =
+export let deviceLocale: Locale =
   storedLocale === "fr" || storedLocale === "en" ? storedLocale : systemLocale;
+
+const listeners = new Set<() => void>();
+
+export function setLocale(next: Locale) {
+  if (next === deviceLocale) return;
+  writePref(PREF_KEYS.locale, next);
+  deviceLocale = next;
+  listeners.forEach((listener) => listener());
+}
+
+/** Langue courante, réactive (à la racine : clé de remontage de l'arbre). */
+export function useLocale(): Locale {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => deviceLocale,
+  );
+}
 
 const MESSAGES: Record<Locale, Messages> = { fr, en };
 
