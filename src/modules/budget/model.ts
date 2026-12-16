@@ -230,3 +230,60 @@ export const cleanAmount = (text: string) =>
   text.replace(/[^\d.,]/g, "").replace(",", ".");
 
 export const minorToInput = (minor: number) => String(minor / 100);
+
+// ─── Budget du mois (abonnements, achats prévus, revenus) ────
+
+export type PlanSubscription = {
+  id: string;
+  name: string;
+  amountMinor: number;
+  currency: string;
+  dayOfMonth: number;
+  category: BudgetCategory;
+  paid: boolean;
+  /** Prélevé (jour passé) : ne peut plus être décoché. */
+  locked: boolean;
+};
+export type PlanIncome = {
+  id: string;
+  label: string;
+  amountMinor: number;
+  dayOfMonth: number;
+  recurring: boolean;
+  received: boolean;
+};
+export type PlanPurchase = {
+  id: string;
+  label: string;
+  amountMinor: number;
+  checked: boolean;
+};
+export type BudgetPlan = {
+  today: string;
+  month: string;
+  currency: string;
+  subscriptions: PlanSubscription[];
+  incomes: PlanIncome[];
+  purchases: PlanPurchase[];
+  expenses: ExpenseView[];
+  totals: {
+    subsTotal: number;
+    subsPaid: number;
+    subsLeft: number;
+    incomeTotal: number;
+    incomeReceived: number;
+    purchasesChecked: number;
+    spent: number;
+    /** Solde prévu en fin de mois. */
+    forecast: number;
+    /** Disponible maintenant. */
+    available: number;
+  };
+};
+
+export function useBudgetPlan() {
+  return useQuery({
+    queryKey: [...BUDGET_KEY, "plan"],
+    queryFn: () => api<BudgetPlan>("/views/budget/plan"),
+  });
+}

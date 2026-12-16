@@ -17,6 +17,7 @@ const GUARDED = [
   "reading/index",
   "reading/[bookId]",
   "budget/index",
+  "budget/more",
   "budget/month/[month]",
   "budget/category/[category]",
   "sport/index",
