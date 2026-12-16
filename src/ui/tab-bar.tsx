@@ -195,6 +195,11 @@ function GlassBlob({
   solid?: boolean;
 }) {
   const { colors } = useTheme();
+  // Calculé hors du worklet (le thread UI ne peut pas appeler `mix`).
+  const fill = solid
+    ? mix(colors.surface, colors.accent, 0.15)
+    : `${colors.accent}26`;
+  const border = `${colors.accent}40`;
   const morph = useSharedValue(0);
   const squash = useSharedValue(hop ? 1 : 0);
   useEffect(() => {
@@ -221,11 +226,9 @@ function GlassBlob({
     return {
       width: size,
       height: size,
-      backgroundColor: solid
-        ? mix(colors.surface, colors.accent, 0.15)
-        : `${colors.accent}26`,
+      backgroundColor: fill,
       borderWidth: 1,
-      borderColor: `${colors.accent}40`,
+      borderColor: border,
       borderTopLeftRadius: r(0.56, 0),
       borderTopRightRadius: r(0.44, 0.5),
       borderBottomRightRadius: r(0.52, 1),
