@@ -22,11 +22,10 @@ import {
 import { BookCover, ProgressBar } from "@/modules/reading/parts";
 import { RecoSheet, type RecoAnswer } from "@/modules/reading/reco-sheet";
 import { useTheme } from "@/theme/theme";
-import { Button } from "@/ui/button";
 import { Pill } from "@/ui/check-row";
 import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { PlusIcon } from "@/ui/icons";
+import { SearchIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 
@@ -48,16 +47,17 @@ export default function ReadingScreen() {
       backLabel={t.detail.back}
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
-      footer={
-        data ? (
-          <Button
-            label={t.add.title}
-            onPress={() => setAdding(true)}
-            icon={<PlusIcon size={18} color={colors.onAccent} />}
-          />
-        ) : null
-      }
     >
+      {/* Recherche toujours visible : ouvre la feuille d'ajout (catalogue). */}
+      <Pressable
+        accessibilityRole="search"
+        accessibilityLabel={t.add.title}
+        onPress={() => setAdding(true)}
+        className="h-14 flex-row items-center gap-3 rounded-full border border-fg/12 bg-surface px-5"
+      >
+        <SearchIcon size={20} color={colors.muted} />
+        <Text className="flex-1 text-base text-muted">{t.add.placeholder}</Text>
+      </Pressable>
       {isPending ? (
         <>
           <SkeletonCard lines={3} />

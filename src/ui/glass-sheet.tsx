@@ -1,4 +1,3 @@
-import { BlurView } from "expo-blur";
 import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
@@ -13,8 +12,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/theme";
 
 /**
- * Feuille en verre dépoli qui monte du bas, sur un fond flouté (D.A. « glassmorphism »).
- * Toucher le fond la ferme.
+ * Feuille du bas classique : collée au bas de l'écran, opaque, coins du haut arrondis,
+ * poignée, voile sombre derrière. Glissade simple (sans rebond). Toucher le voile la ferme.
+ * (Nom historique : plus de verre dépoli.)
  */
 export function GlassSheet({
   open,
@@ -25,7 +25,7 @@ export function GlassSheet({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const { scheme } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -34,34 +34,46 @@ export function GlassSheet({
       animationType="none"
       onRequestClose={onClose}
       statusBarTranslucent
+      navigationBarTranslucent
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
       >
-        <Animated.View entering={FadeIn.duration(200)} style={{ flex: 1 }}>
-          <BlurView
-            intensity={30}
-            tint={scheme}
-            style={{ position: "absolute", inset: 0 }}
+        <Animated.View
+          entering={FadeIn.duration(200)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundColor: "rgba(0,0,0,0.4)",
+          }}
+        />
+        <Pressable
+          accessibilityLabel="Fermer"
+          onPress={onClose}
+          style={{ flex: 1 }}
+        />
+        <Animated.View
+          entering={SlideInDown.duration(260)}
+          style={{
+            backgroundColor: colors.bg,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            paddingBottom: Math.max(insets.bottom, 16),
+          }}
+        >
+          <View
+            style={{
+              alignSelf: "center",
+              width: 40,
+              height: 5,
+              borderRadius: 3,
+              marginTop: 10,
+              backgroundColor: colors.muted,
+              opacity: 0.4,
+            }}
           />
-          <Pressable
-            accessibilityLabel="Fermer"
-            onPress={onClose}
-            style={{ flex: 1 }}
-          />
-          <Animated.View
-            entering={SlideInDown.springify().damping(20).stiffness(180)}
-            className="mx-3 overflow-hidden rounded-4xl border border-fg/10"
-            style={{ marginBottom: Math.max(insets.bottom, 12) }}
-          >
-            <BlurView
-              intensity={60}
-              tint={scheme}
-              style={{ position: "absolute", inset: 0 }}
-            />
-            <View className="gap-5 bg-bg/70 p-6">{children}</View>
-          </Animated.View>
+          <View className="gap-5 px-6 pt-4">{children}</View>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>

@@ -94,6 +94,7 @@ export function AddBookSheet({
           label: t.statuses[value],
         }))}
         value={[target]}
+        linked
         onChange={(next) => {
           const picked = TARGETS.find((v) => v === next[0]);
           if (picked) setTarget(picked);

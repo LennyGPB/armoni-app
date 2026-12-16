@@ -176,6 +176,12 @@ export const ArrowLeftIcon = (p: IconProps) => (
     <Path d="M19 12H5M11 6l-6 6 6 6" />
   </Base>
 );
+export const SearchIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Circle cx="11" cy="11" r="6.5" />
+    <Path d="m16 16 4 4" />
+  </Base>
+);
 export const PlusIcon = (p: IconProps) => (
   <Base {...p}>
     <Path d="M12 5v14M5 12h14" />
