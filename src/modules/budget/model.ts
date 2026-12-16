@@ -240,9 +240,8 @@ export type PlanSubscription = {
   currency: string;
   dayOfMonth: number;
   category: BudgetCategory;
+  /** Coché « payé » ce mois-ci (à la main, remis à zéro chaque mois). */
   paid: boolean;
-  /** Prélevé (jour passé) : ne peut plus être décoché. */
-  locked: boolean;
 };
 export type PlanIncome = {
   id: string;

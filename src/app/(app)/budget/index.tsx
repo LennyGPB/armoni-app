@@ -275,11 +275,7 @@ function Subscriptions({
                   done={s.paid}
                   color={colors.accent}
                   label={fmt(t.markPaid, { name: s.name })}
-                  onToggle={
-                    s.paid && s.locked
-                      ? undefined
-                      : () => toggle.mutate({ id: s.id, paid: !s.paid })
-                  }
+                  onToggle={() => toggle.mutate({ id: s.id, paid: !s.paid })}
                   pills={
                     <Text className="text-base font-semibold text-soft">
                       {money(s.amountMinor, s.currency)}
