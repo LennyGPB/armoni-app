@@ -14,7 +14,7 @@ export function Backdrop({ tall = false }: { tall?: boolean }) {
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={[alpha(0), alpha(0.16), alpha(0.5)]}
+      colors={[alpha(0), alpha(0.12), alpha(0.38)]}
       locations={[0, 0.6, 1]}
       style={{
         position: "absolute",
