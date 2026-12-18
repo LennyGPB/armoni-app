@@ -3,7 +3,9 @@ import { View } from "react-native";
 
 import { useAuth } from "@/lib/auth";
 import { XpFeedback } from "@/progress/xp-feedback";
-import { useTheme } from "@/theme/theme";
+import { MODULES, type ModuleKey } from "@/onboarding/model";
+import type { ModuleTone } from "@/theme/palette";
+import { ModuleTheme, useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
 import { Entity } from "@/ui/entity";
 
@@ -33,6 +35,23 @@ const GUARDED = [
   "travel/[tripId]",
 ] as const;
 
+/** Dossier d'un module → sa couleur. */
+const TONES: Record<string, ModuleTone> = {
+  routines: "routine",
+  reading: "read",
+  budget: "budget",
+  sport: "sport",
+  food: "food",
+  travel: "trip",
+};
+
+function toneOf(route: { name: string; params?: object }) {
+  const [folder] = route.name.split("/");
+  if (folder !== "profile-module") return TONES[folder];
+  const { module } = (route.params ?? {}) as { module?: string };
+  return MODULES[module as ModuleKey]?.tone;
+}
+
 export default function AppLayout() {
   const { colors } = useTheme();
   const { me } = useAuth();
@@ -50,6 +69,9 @@ export default function AppLayout() {
   return (
     <View className="flex-1">
       <Stack
+        screenLayout={({ route, children }) => (
+          <ModuleTheme tone={toneOf(route)}>{children}</ModuleTheme>
+        )}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },

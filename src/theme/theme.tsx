@@ -15,8 +15,10 @@ import { PREF_KEYS, readPref, writePref } from "@/lib/prefs";
 import {
   ACCENT_PALETTE,
   isAccentKey,
+  moduleAccent,
   PALETTE,
   type AccentKey,
+  type ModuleTone,
   type Palette,
   type Scheme,
 } from "./palette";
@@ -54,6 +56,16 @@ const applyMode = (mode: ThemeMode) => {
 /** « #2e7a53 » → « 46 122 83 » (format des variables CSS : `rgb(var(--accent) / 0.1)`). */
 const triplet = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+
+const toVars = (colors: Palette) =>
+  vars(
+    Object.fromEntries(
+      Object.entries(colors).map(([name, hex]) => [
+        `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+        triplet(hex),
+      ]),
+    ),
+  );
 
 /**
  * Thème clair / sombre (système ou choisi) et accent débloqué par niveau, gardés sur l'appareil.
@@ -99,24 +111,44 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
   );
   // Toutes les couleurs en variables, posées dès le premier rendu (sinon NativeWind remonte
   // l'arbre au premier changement) : les classes suivent le choix de l'app, web compris.
-  const colorVars = useMemo(
-    () =>
-      vars(
-        Object.fromEntries(
-          Object.entries(value.colors).map(([name, hex]) => [
-            `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
-            triplet(hex),
-          ]),
-        ),
-      ),
-    [value.colors],
-  );
+  const colorVars = useMemo(() => toVars(value.colors), [value.colors]);
 
   return (
     <ThemeContext.Provider value={value}>
       <View style={[colorVars, { flex: 1, backgroundColor: value.colors.bg }]}>
         {children}
       </View>
+    </ThemeContext.Provider>
+  );
+}
+
+/**
+ * Pages d'un module : l'accent (fond, boutons, fils, champs, entité) prend sa couleur, pour le
+ * JS comme pour les classes. `tone` absent : rien ne change.
+ */
+export function ModuleTheme({
+  tone,
+  children,
+}: {
+  tone: ModuleTone | undefined;
+  children: ReactNode;
+}) {
+  const parent = useContext(ThemeContext);
+  const value = useMemo(
+    () =>
+      tone
+        ? {
+            ...parent,
+            colors: { ...parent.colors, ...moduleAccent(parent.colors, tone) },
+          }
+        : parent,
+    [parent, tone],
+  );
+  const colorVars = useMemo(() => toVars(value.colors), [value.colors]);
+  if (!tone) return children;
+  return (
+    <ThemeContext.Provider value={value}>
+      <View style={[colorVars, { flex: 1 }]}>{children}</View>
     </ThemeContext.Provider>
   );
 }

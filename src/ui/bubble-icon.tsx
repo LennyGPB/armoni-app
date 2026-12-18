@@ -1,21 +1,13 @@
 import { View } from "react-native";
 
 import type { ModuleTone } from "@/theme/palette";
+import { mix } from "@/theme/palette";
 import { useTheme } from "@/theme/theme";
 
 import { Entity } from "./entity";
 import type { IconComponent } from "./icons";
 
-/** Mélange deux couleurs hex (t = part de `b`). */
-export function mix(a: string, b: string, t: number): string {
-  const read = (hex: string, i: number) =>
-    parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
-  const channel = (i: number) =>
-    Math.round(read(a, i) * (1 - t) + read(b, i) * t)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${channel(0)}${channel(1)}${channel(2)}`;
-}
+export { mix };
 
 /**
  * Icône « 3D » : une petite bulle mate de la matière de l'entité, à la couleur du module
