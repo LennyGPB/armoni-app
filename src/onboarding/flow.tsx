@@ -42,7 +42,6 @@ import { GlassSheet } from "@/ui/glass-sheet";
 import { HighlightedText } from "@/ui/highlighted-text";
 import { ArrowLeftIcon } from "@/ui/icons";
 
-import { WelcomeEntity } from "./entity-hero";
 import {
   AspirationsField,
   IdentityDetailField,
@@ -69,6 +68,7 @@ import {
 import { ModuleQuestions } from "./module-questions";
 import { bottomSpace } from "@/ui/bottom-space";
 import { LiquidButton } from "@/ui/liquid-button";
+import { Welcome } from "./welcome";
 
 export const ONBOARDING_KEY = ["onboarding"] as const;
 
@@ -300,23 +300,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
     <View className="flex-1 bg-bg">
       <Backdrop tall={welcome} />
 
-      {/* Accueil : la grande entité, fixée en haut ; elle ondule et flotte sur place. */}
-      {welcome ? (
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: insets.top + 56,
-            alignItems: "center",
-          }}
-        >
-          <Animated.View entering={ZoomIn.springify().damping(14)}>
-            <WelcomeEntity />
-          </Animated.View>
-        </View>
-      ) : step !== "generate" ? (
+      {!welcome && step !== "generate" ? (
         // Ensuite (comme le web) : l'entité reste en haut, petite et estompée, derrière le contenu.
         <View
           pointerEvents="none"
@@ -393,10 +377,9 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                 <Entity size="xl" lively />
               </Animated.View>
             ) : null}
-            {/* Accueil : la place de l'entité, en haut. */}
-            {welcome ? <View style={{ height: 230 }} /> : null}
-
-            {moduleStep ? (
+            {welcome ? (
+              <Welcome />
+            ) : moduleStep ? (
               <ModuleHero
                 name={header.title}
                 label={o.moduleLabel}

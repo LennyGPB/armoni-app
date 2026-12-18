@@ -20,6 +20,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - `src/lib/auth.tsx` : session, `useAuth()` ; React Query pour toutes les données serveur.
 - `src/i18n` : textes FR/EN (`useT()`).
 - `src/onboarding` : modèle (étapes, modules, questions ; miroir de ../armoni-api/src/modules/registry.ts), écrans et champs. Textes : src/i18n/onboarding-messages.ts (repris de fluid-web).
+- `src/onboarding/welcome.tsx` : accueil de l'onboarding (promesse en deux temps + démo : une phrase devient une goutte, l'entité l'avale et montre le module). Textes propres : src/i18n/welcome-messages.ts.
 - `src/dump` : le dump (types, champs modifiables par outil, cartes, feuille de correction, offres de module) ; écran `(app)/dump.tsx`. Aucune copie des schémas : une action corrigée est revalidée par `POST /dump/check`. Textes : src/i18n/dump-messages.ts (ICU, formaté par src/lib/icu.ts).
 - `src/home` : accueil (requêtes `/home` et `/home/brief`, mises à jour optimistes, carte du brief, programme du jour) ; écrans `(app)/(tabs)/index.tsx` et `(app)/checkin.tsx` (check-in du soir, une question par écran ; dépenses + texte libre → `/dump?text=&checkin=`, rangé tout de suite puis relié au check-in). Textes : src/i18n/home-messages.ts (repris de fluid-web).
 - Actions serveur : `rpc()` / `rpcOk()` (src/lib/rpc.ts) → `POST /rpc/:ns/:action` ; lectures : `GET /views/...` avec React Query. Après une écriture, invalider la clé du module + `["home"]` + `["cards"]`.
