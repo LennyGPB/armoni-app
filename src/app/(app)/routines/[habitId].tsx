@@ -19,6 +19,7 @@ import {
   type HabitStatus,
   type HabitView,
 } from "@/modules/routines/model";
+import { aspirationLabel } from "@/onboarding/aspiration";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { Pill } from "@/ui/pill";
@@ -98,7 +99,9 @@ export default function HabitScreen() {
                   className="text-sm font-medium"
                   style={{ color: colors.routine }}
                 >
-                  {fmt(t.detail.linkedTo, { aspiration: habit.aspiration })}
+                  {fmt(t.detail.linkedTo, {
+                    aspiration: aspirationLabel(habit.aspiration),
+                  })}
                 </Text>
               </View>
             ) : null}

@@ -269,7 +269,7 @@ export function AskField({
         className={
           docked
             ? "max-h-40 min-h-11 flex-1 py-2.5 text-[15px] leading-6 text-fg"
-            : "max-h-48 min-h-12 flex-1 py-2 font-display text-xl text-fg"
+            : "max-h-60 min-h-16 flex-1 py-3 font-display text-3xl leading-[38px] text-fg"
         }
         style={{ outlineStyle: "none" } as object}
       />
@@ -278,11 +278,11 @@ export function AskField({
         accessibilityLabel={t.send}
         disabled={!canSend}
         onPress={onSubmit}
-        className={`size-11 items-center justify-center bg-accent active:opacity-80 ${canSend ? "" : "opacity-35"}`}
+        className={`${docked ? "size-11" : "mb-1 size-14"} items-center justify-center bg-accent active:opacity-80 ${canSend ? "" : "opacity-35"}`}
         style={BLOB}
       >
         <View style={{ transform: [{ rotate: "-90deg" }] }}>
-          <ArrowRightIcon size={20} color={colors.onAccent} />
+          <ArrowRightIcon size={docked ? 20 : 26} color={colors.onAccent} />
         </View>
       </Pressable>
     </View>

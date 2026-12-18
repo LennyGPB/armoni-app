@@ -28,6 +28,7 @@ import {
   LiquidTube,
   TonePill,
 } from "@/modules/routines/liquid-parts";
+import { aspirationLabel } from "@/onboarding/aspiration";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { ArrowRightIcon, LeafIcon, ListIcon, RepeatIcon } from "@/ui/icons";
@@ -349,7 +350,7 @@ function Ideas() {
                         <TonePill
                           color={colors.routine}
                           label={fmt(t.detail.linkedTo, {
-                            aspiration: idea.aspiration,
+                            aspiration: aspirationLabel(idea.aspiration),
                           })}
                         />
                       </View>

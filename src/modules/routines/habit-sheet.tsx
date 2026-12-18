@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 
 import { useRoutinesT } from "@/i18n/routines-messages";
 import { rpcOk } from "@/lib/rpc";
+import { aspirationKey, aspirationLabel } from "@/onboarding/aspiration";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { GlassSheet } from "@/ui/glass-sheet";
@@ -173,9 +174,12 @@ export function HabitSheet({
               linked
               options={[
                 { value: NONE, label: t.sheet.none },
-                ...aspirations.map((a) => ({ value: a, label: a })),
+                ...aspirations.map((a) => ({
+                  value: aspirationKey(a),
+                  label: aspirationLabel(a),
+                })),
               ]}
-              value={[form.aspiration ?? NONE]}
+              value={[form.aspiration ? aspirationKey(form.aspiration) : NONE]}
               onChange={(v) =>
                 set("aspiration", !v[0] || v[0] === NONE ? null : v[0])
               }
