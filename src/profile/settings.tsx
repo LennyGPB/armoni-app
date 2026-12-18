@@ -244,6 +244,10 @@ export function RegionBlock({ timeZone }: { timeZone: string }) {
     );
     setLocale(next);
     void client.invalidateQueries();
+    // Textes déjà écrits (habitudes, portrait, quêtes, sport…) : traduits en arrière-plan.
+    await api("/me/translate", { method: "POST", timeout: 75_000 })
+      .then(() => client.invalidateQueries())
+      .catch(() => undefined);
   }
 
   return (
