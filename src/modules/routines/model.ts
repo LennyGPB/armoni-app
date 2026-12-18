@@ -167,7 +167,11 @@ export function toInput(habit: HabitView): HabitInput {
 /** « Tous les jours », « 3 fois par semaine », « Le lun., mer. » (textes du module). */
 export function describeFrequency(
   habit: Pick<HabitView, "frequency" | "timesPerWeek" | "weekdays">,
-  t: { frequencyDaily: string; frequencyWeekly: string; frequencyWeekdays: string },
+  t: {
+    frequencyDaily: string;
+    frequencyWeekly: string;
+    frequencyWeekdays: string;
+  },
 ): string {
   return habit.frequency === "WEEKLY"
     ? fmt(t.frequencyWeekly, { count: habit.timesPerWeek ?? 1 })

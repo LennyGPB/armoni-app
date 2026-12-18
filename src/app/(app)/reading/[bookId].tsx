@@ -287,7 +287,7 @@ function Header({ data, rating }: { data: BookPage; rating: ReactNode }) {
         ) : null}
         <Text
           accessibilityRole="header"
-          className="font-display text-[32px] leading-[34px] tracking-tight text-fg"
+          className="font-display text-[32px] leading-[41px] tracking-tight text-fg"
         >
           {book.title}
         </Text>

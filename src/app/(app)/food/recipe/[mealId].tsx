@@ -81,7 +81,7 @@ export default function RecipeScreen() {
           {swap.isPending ? (
             <AiWorking label={t.tonight.working} />
           ) : (
-            <Text className="font-display text-[32px] leading-[34px] tracking-tight text-fg">
+            <Text className="font-display text-[32px] leading-[41px] tracking-tight text-fg">
               {r.title}
             </Text>
           )}

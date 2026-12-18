@@ -135,7 +135,7 @@ function Today({ data }: { data: SportPage }) {
           </View>
         ) : null}
         <View className="gap-1.5">
-          <Text className="font-display text-[30px] leading-9 tracking-tight text-fg">
+          <Text className="font-display text-[30px] leading-[39px] tracking-tight text-fg">
             {session.title}
           </Text>
           {session.focus ? (

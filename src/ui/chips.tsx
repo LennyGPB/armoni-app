@@ -202,6 +202,7 @@ export function ChipGroup({
         {other ? (
           <Chip
             label={other.label}
+            compact={linked}
             pressed={otherOpen}
             disabled={!otherOpen && full}
             onPress={toggleOther}

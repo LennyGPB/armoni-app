@@ -7,7 +7,6 @@ import Animated, {
   withSequence,
   withSpring,
 } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
 
 import type { ModuleTone } from "@/theme/palette";
 import { useTheme } from "@/theme/theme";
@@ -19,6 +18,7 @@ import {
   PlusIcon,
   type IconComponent,
 } from "@/ui/icons";
+import { OutlineNeck } from "@/ui/neck";
 
 export type BlobTone = ModuleTone | "entity";
 
@@ -159,49 +159,6 @@ export function HomeBlock({
         {aside}
       </View>
       {children}
-    </View>
-  );
-}
-
-/**
- * Col liquide au trait entre deux blocs à bordure : le creux prend la couleur du fond pour
- * ouvrir les bordures, une goutte au milieu. Les blocs semblent n'en faire qu'un. Décoratif.
- */
-export function OutlineNeck() {
-  const { colors } = useTheme();
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        alignSelf: "center",
-        width: 112,
-        height: 28,
-        marginVertical: -2,
-        zIndex: 1,
-      }}
-    >
-      <Svg
-        width={112}
-        height={28}
-        viewBox="0 -2 120 36"
-        preserveAspectRatio="none"
-      >
-        <Path
-          d="M0-2H120V0C88 0 78 9 74 16C78 23 88 32 120 32V34H0V32C32 32 42 23 46 16C42 9 32 0 0 0Z"
-          fill={colors.bg}
-        />
-        <Path
-          d="M0 0C32 0 42 9 46 16C42 23 32 32 0 32M120 0C88 0 78 9 74 16C78 23 88 32 120 32"
-          fill="none"
-          stroke={colors.fg}
-          strokeOpacity={0.15}
-          strokeWidth={1.2}
-        />
-      </Svg>
-      <View
-        className="absolute size-1.5 rounded-full bg-accent/60"
-        style={{ left: 53, top: 11 }}
-      />
     </View>
   );
 }

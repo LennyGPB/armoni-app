@@ -410,7 +410,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
               >
                 <Text
                   accessibilityRole="header"
-                  className={`font-display tracking-tight text-fg ${centered ? "text-center text-[44px] leading-[46px]" : "text-[40px] leading-[42px]"}`}
+                  className={`font-display tracking-tight text-fg ${centered ? "text-center text-[44px] leading-[56px]" : "text-[40px] leading-[51px]"}`}
                 >
                   {header.title}
                 </Text>
@@ -610,7 +610,7 @@ function ModuleHero({
           </Text>
           <Text
             accessibilityRole="header"
-            className="font-display text-[40px] leading-[42px] tracking-tight text-fg"
+            className="font-display text-[40px] leading-[51px] tracking-tight text-fg"
           >
             {name}
           </Text>

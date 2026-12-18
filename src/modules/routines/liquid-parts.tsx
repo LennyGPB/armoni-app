@@ -7,10 +7,10 @@ import Animated, {
   withSequence,
   withSpring,
 } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
 
 import { useTheme } from "@/theme/theme";
 import { CheckIcon, PlusIcon } from "@/ui/icons";
+import { OutlineNeck } from "@/ui/neck";
 
 /**
  * Briques de la D.A. des modules (reprises de fluid-web : LiquidTube, BlobCheck, LinkedBlocks,
@@ -205,57 +205,6 @@ export function BlobPlus({ done, color }: { done: boolean; color: string }) {
 /** Retour haptique léger d'une coche. */
 export const tick = () =>
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-/**
- * Col liquide au trait entre deux blocs à bordure : le creux prend la couleur du fond et
- * « ouvre » les bordures, une goutte au milieu. Décoratif.
- */
-export function OutlineNeck() {
-  const { colors } = useTheme();
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        width: 112,
-        height: 24,
-        marginVertical: -1,
-        alignSelf: "center",
-        zIndex: 1,
-      }}
-    >
-      <Svg
-        width={112}
-        height={24}
-        viewBox="0 0 120 32"
-        preserveAspectRatio="none"
-      >
-        <Path
-          d="M0-2H120V0C88 0 78 9 74 16C78 23 88 32 120 32V34H0V32C32 32 42 23 46 16C42 9 32 0 0 0Z"
-          fill={colors.bg}
-        />
-        <Path
-          d="M0 0C32 0 42 9 46 16C42 23 32 32 0 32M120 0C88 0 78 9 74 16C78 23 88 32 120 32"
-          fill="none"
-          stroke={colors.fg}
-          strokeOpacity={0.15}
-          strokeWidth={1}
-        />
-      </Svg>
-      <View
-        style={{
-          position: "absolute",
-          left: 53,
-          top: 9,
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: colors.accent,
-          opacity: 0.6,
-        }}
-      />
-    </View>
-  );
-}
 
 /** Blocs reliés par un col au trait (les absents valent `null`). */
 export function LinkedBlocks({ children }: { children: ReactNode }) {
