@@ -311,6 +311,13 @@ export function BareInput({
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState(Boolean(props.defaultValue));
   const empty = props.value !== undefined ? props.value === "" : !typed;
+  // Texte libre (pas un montant, une date ou une recherche) : il revient à la ligne et le champ
+  // grandit. « Entrée » valide toujours ; seul `multiline` explicite accepte des sauts de ligne.
+  const wraps =
+    multiline === undefined &&
+    !props.keyboardType &&
+    !props.secureTextEntry &&
+    (props.maxLength ?? 0) >= 60;
   return (
     <View>
       {empty && !focused ? <Caret multiline={multiline} /> : null}
@@ -318,7 +325,8 @@ export function BareInput({
         placeholderTextColor={`${colors.muted}b3`}
         selectionColor={colors.accent}
         cursorColor={colors.accent}
-        multiline={multiline}
+        multiline={multiline || wraps}
+        submitBehavior={wraps ? "blurAndSubmit" : undefined}
         {...props}
         onChangeText={(text) => {
           setTyped(text !== "");
@@ -332,13 +340,20 @@ export function BareInput({
           setFocused(false);
           props.onBlur?.(e);
         }}
-        className={`pl-2 font-display-regular text-2xl text-fg ${multiline ? "leading-8" : "min-h-12"}`}
+        className={`pl-2 font-display-regular text-2xl text-fg ${multiline || wraps ? "leading-8" : "min-h-12"}`}
         // Web : pas de contour de focus du navigateur.
         style={[
           { outlineWidth: 0 },
           multiline
             ? { minHeight: 110, textAlignVertical: "top", paddingTop: 0 }
-            : null,
+            : wraps
+              ? {
+                  minHeight: 48,
+                  textAlignVertical: "top",
+                  paddingTop: 8,
+                  paddingBottom: 8,
+                }
+              : null,
         ]}
       />
     </View>
