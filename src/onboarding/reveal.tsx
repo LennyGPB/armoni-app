@@ -6,15 +6,15 @@ import Animated, {
   Keyframe,
 } from "react-native-reanimated";
 
-import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
 import { HighlightedText } from "@/ui/highlighted-text";
 import { SparkIcon } from "@/ui/icons";
 
 import { useOnboardingT, type Generated } from "./model";
+import { HabitChain, LinkedBadges } from "./reveal-parts";
 
 const ENTITY = 148;
-const MAX_WORDS = 5;
+const MAX_WORDS = 4;
 
 /** L'entité se pose, gonflée de tout ce qu'elle vient d'avaler. */
 const LAND = new Keyframe({
@@ -41,28 +41,21 @@ const TITLE_WORD = new Keyframe({
   },
 }).duration(620);
 
-/** Ce qu'elle a retenu jaillit en gouttes, un peu plus loin que sa place, puis revient. */
-const SPROUT = new Keyframe({
-  0: { opacity: 0, transform: [{ translateY: -90 }, { scale: 0.2 }] },
-  70: {
-    opacity: 1,
-    transform: [{ translateY: 5 }, { scale: 1.05 }],
-    easing: Easing.out(Easing.cubic),
-  },
-  100: {
-    opacity: 1,
-    transform: [{ translateY: 0 }, { scale: 1 }],
-    easing: Easing.inOut(Easing.quad),
-  },
-}).duration(620);
+/** Article en tête, retiré des badges (« un meilleur investisseur » → « Meilleur investisseur »). */
+const ARTICLE = /^(?:une?|des|les?|la|an?|the)\s+|^l['’]/i;
 
-/** Mots clés du portrait (**entre astérisques**), sans doublon. */
+/** Mots clés du portrait (**entre astérisques**), les plus courts d'abord, sans doublon. */
 function keywords(summary: string): string[] {
   const found = [...summary.matchAll(/\*\*(.+?)\*\*/g)].map(([, text]) => {
-    const clean = text.trim().replace(/[.,;:!?]+$/, "");
+    const clean = text
+      .trim()
+      .replace(/[.,;:!?]+$/, "")
+      .replace(ARTICLE, "");
     return clean.charAt(0).toUpperCase() + clean.slice(1);
   });
-  return [...new Set(found)].slice(0, MAX_WORDS);
+  return [...new Set(found)]
+    .sort((a, b) => a.length - b.length)
+    .slice(0, MAX_WORDS);
 }
 
 /**
@@ -134,25 +127,7 @@ export function Reveal({
           </View>
         </View>
 
-        {words.length > 0 ? (
-          <View
-            className="flex-row flex-wrap justify-center gap-2"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {words.map((word, i) => (
-              <Animated.View
-                key={word}
-                entering={SPROUT.delay(1150 + i * 150)}
-                className="rounded-full bg-accent/15 px-4 py-2"
-              >
-                <Text className="font-medium text-[15px] text-accent">
-                  {word}
-                </Text>
-              </Animated.View>
-            ))}
-          </View>
-        ) : null}
+        {words.length > 0 ? <LinkedBadges words={words} delay={1150} /> : null}
       </View>
 
       <Animated.View
@@ -177,21 +152,12 @@ export function Reveal({
       </Animated.View>
 
       {generated.suggestedHabits.length > 0 ? (
-        <Animated.View
-          entering={FadeInDown.delay(afterWords + 350).duration(450)}
-        >
-          <ChipGroup
-            label={t.habits}
-            hint={t.habitsHint}
-            options={generated.suggestedHabits.map((habit) => ({
-              value: habit,
-              label: habit,
-            }))}
-            value={keptHabits}
-            multiple
-            onChange={onHabitsChange}
-          />
-        </Animated.View>
+        <HabitChain
+          habits={generated.suggestedHabits}
+          value={keptHabits}
+          onChange={onHabitsChange}
+          delay={afterWords + 350}
+        />
       ) : null}
     </View>
   );

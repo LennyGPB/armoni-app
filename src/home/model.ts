@@ -51,6 +51,18 @@ export type HomeData = {
   } | null;
 };
 
+/** Ce qui est fait / à faire aujourd'hui, toutes catégories (hors retards). */
+export function dayCount(data: HomeData) {
+  const items = [
+    ...data.tasks
+      .filter((task) => task.status !== "SKIPPED")
+      .map((task) => task.status === "DONE"),
+    ...(data.workout ? [data.workout.done] : []),
+    ...data.habits.map((habit) => habit.done),
+  ];
+  return { done: items.filter(Boolean).length, total: items.length };
+}
+
 export type BriefSegment = { text: string; strong: boolean };
 export type BriefData = {
   id: string;

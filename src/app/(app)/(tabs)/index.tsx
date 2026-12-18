@@ -153,7 +153,7 @@ export default function HomeScreen() {
         void queryClient.invalidateQueries({ queryKey: PROGRESS_KEY });
       }}
     >
-      <View className="gap-12 pt-2">
+      <View className="gap-9">
         {showCheckin ? (
           <Animated.View entering={FadeInDown.duration(350)}>
             <CheckinCta />
@@ -167,7 +167,7 @@ export default function HomeScreen() {
         ) : null}
 
         <Animated.View entering={FadeInDown.delay(80).duration(350)}>
-          <BriefCard />
+          <BriefCard home={home.data} />
         </Animated.View>
 
         {/* Le programme reste visible le soir : le check-in passe juste devant. */}

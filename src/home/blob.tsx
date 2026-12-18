@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import * as Haptics from "expo-haptics";
 import { Pressable, Text, View } from "react-native";
 import Animated, {
@@ -7,10 +7,12 @@ import Animated, {
   withSequence,
   withSpring,
 } from "react-native-reanimated";
+import Svg from "react-native-svg";
 
 import type { ModuleTone } from "@/theme/palette";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon, mix } from "@/ui/bubble-icon";
+import { DropCheck } from "@/ui/drop-check";
 import { Entity } from "@/ui/entity";
 import {
   ArrowRightIcon,
@@ -19,6 +21,7 @@ import {
   type IconComponent,
 } from "@/ui/icons";
 import { OutlineNeck } from "@/ui/neck";
+import { Thread } from "@/ui/threads";
 
 export type BlobTone = ModuleTone | "entity";
 
@@ -41,7 +44,13 @@ function useGradient(tone: BlobTone) {
 }
 
 /** Pictogramme embossé (ombre en creux + trait blanc), comme sur le web. */
-function Embossed({ icon: Icon, size }: { icon: IconComponent; size: number }) {
+export function Embossed({
+  icon: Icon,
+  size,
+}: {
+  icon: IconComponent;
+  size: number;
+}) {
   return (
     <View>
       <View style={{ position: "absolute", left: 1, top: 1 }}>
@@ -159,6 +168,90 @@ export function HomeBlock({
         {aside}
       </View>
       {children}
+    </View>
+  );
+}
+
+const CHECK = 40;
+const ROW_PAD = 9;
+
+/**
+ * Lignes cochables en chaîne : une goutte à gauche de chacune, et un fil entre les gouttes
+ * cochées qui se suivent.
+ */
+export function CheckChain({
+  tone,
+  rows,
+}: {
+  tone: BlobTone;
+  rows: {
+    key: string;
+    done: boolean;
+    label: string;
+    onToggle: () => void;
+    content: ReactNode;
+  }[];
+}) {
+  const color = useToneColor(tone);
+  const [boxes, setBoxes] = useState<Record<string, { y: number; h: number }>>(
+    {},
+  );
+  // Déjà coché à l'arrivée : le fil est là, sans se redessiner.
+  const [initial] = useState(
+    () => new Set(rows.filter((row) => row.done).map((row) => row.key)),
+  );
+  const bottom = Math.max(0, ...Object.values(boxes).map((b) => b.y + b.h));
+  return (
+    <View className="py-1">
+      <Svg
+        pointerEvents="none"
+        width={CHECK}
+        height={bottom}
+        style={{ position: "absolute", left: 0, top: 0 }}
+      >
+        {rows.slice(1).map((row, i) => {
+          const above = rows[i];
+          const a = boxes[above.key];
+          const b = boxes[row.key];
+          if (!a || !b || !above.done || !row.done) return null;
+          return (
+            <Thread
+              key={`${above.key}-${row.key}`}
+              from={{ x: CHECK / 2, y: a.y + a.h / 2 }}
+              to={{ x: CHECK / 2, y: b.y + b.h / 2 }}
+              width={10}
+              color={color}
+              animate={!(initial.has(above.key) && initial.has(row.key))}
+            />
+          );
+        })}
+      </Svg>
+      {rows.map((row, i) => (
+        <Pressable
+          key={row.key}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: row.done }}
+          accessibilityLabel={row.label}
+          onLayout={(e) => {
+            const { y, height } = e.nativeEvent.layout;
+            setBoxes((all) => ({ ...all, [row.key]: { y, h: height } }));
+          }}
+          onPress={() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            row.onToggle();
+          }}
+          style={{ paddingVertical: ROW_PAD }}
+          className="flex-row items-center gap-3.5"
+        >
+          <DropCheck
+            checked={row.done}
+            size={CHECK}
+            color={color}
+            phase={i * 0.41}
+          />
+          {row.content}
+        </Pressable>
+      ))}
     </View>
   );
 }

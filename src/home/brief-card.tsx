@@ -1,18 +1,30 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  LinearTransition,
+} from "react-native-reanimated";
 
 import { useBrainT } from "@/i18n/brain-messages";
 import { api } from "@/lib/api";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { Entity } from "@/ui/entity";
-import { SunIcon } from "@/ui/icons";
+import { MoonIcon, SparkIcon, SunIcon } from "@/ui/icons";
 import { Skeleton } from "@/ui/skeleton";
 
-import { useBrief, useHomeT, type BriefSegment } from "./model";
+import { Embossed, usePop } from "./blob";
+import { DayThread } from "./day-thread";
+import {
+  dayCount,
+  useBrief,
+  useHomeT,
+  type BriefSegment,
+  type HomeData,
+} from "./model";
 
 function Segments({
   segments,
@@ -86,10 +98,11 @@ function FreeDayBubble({ label }: { label: string }) {
 }
 
 /**
- * Le brief du jour (comme le web) : l'entité (un tap ouvre « Mon cerveau »), puis la première
- * phrase en titre et les suivantes qui apparaissent une à une. Marqué comme lu dès qu'il s'affiche.
+ * Tête de l'accueil : l'entité (soleil, lune, étincelle quand tout est fait ; un tap ouvre
+ * « Mon cerveau ») d'où part le fil de la journée, puis le brief : un titre et une phrase, le
+ * reste au tap. Marqué comme lu dès qu'il s'affiche.
  */
-export function BriefCard() {
+export function BriefCard({ home }: { home: HomeData | undefined }) {
   const t = useHomeT();
   const tb = useBrainT();
   const { data: brief, isPending, isError } = useBrief();
@@ -101,21 +114,42 @@ export function BriefCard() {
       );
   }, [brief]);
 
-  if (isError) return null;
+  const { done, total } = home ? dayCount(home) : { done: 0, total: 0 };
+  const { style: popStyle, pop } = usePop();
+  const seen = useRef(done);
+  const [open, setOpen] = useState(false);
+  // L'entité sursaute quand une case se coche.
+  useEffect(() => {
+    if (done > seen.current) pop();
+    seen.current = done;
+  }, [done, pop]);
+  const hour = new Date().getHours();
+  const icon =
+    total > 0 && done === total
+      ? SparkIcon
+      : hour >= 6 && hour < 18
+        ? SunIcon
+        : MoonIcon;
 
   const [headline, ...rest] = brief?.sentences ?? [];
   return (
     <View className="gap-5" accessibilityLabel={t.brief.label}>
-      <View className="h-14 flex-row items-center">
+      <View style={{ height: 88 }} className="flex-row items-center">
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={tb.brain.askTitle}
           onPress={() => router.push("/brain")}
-          className="active:opacity-80"
+          className="z-10 active:opacity-80"
         >
-          <Entity size={56} lively />
+          <Animated.View style={popStyle}>
+            <Entity size={84} lively>
+              <Embossed icon={icon} size={32} />
+            </Entity>
+          </Animated.View>
         </Pressable>
-        {brief?.freeDay ? (
+        {total > 0 ? (
+          <DayThread done={done} total={total} />
+        ) : brief?.freeDay ? (
           <>
             <ThoughtDrops />
             <FreeDayBubble label={t.brief.freeDay} />
@@ -123,7 +157,7 @@ export function BriefCard() {
         ) : null}
       </View>
 
-      {isPending ? (
+      {isError ? null : isPending ? (
         <View className="gap-3 py-1" accessibilityLabel={t.brief.loading}>
           <Skeleton width="100%" height={20} />
           <Skeleton width="92%" height={20} />
@@ -133,22 +167,36 @@ export function BriefCard() {
         <View className="gap-3">
           <Animated.Text
             entering={FadeIn.duration(400)}
-            className="font-display text-2xl leading-[29px] tracking-tight text-fg"
+            className="font-display text-[30px] leading-[38px] tracking-tight text-fg"
           >
             <Segments segments={headline} title />
           </Animated.Text>
           {rest.length > 0 ? (
-            <Animated.Text
+            <Animated.View
               entering={FadeInDown.delay(450).duration(500)}
-              className="text-[17px] leading-7 text-soft"
+              layout={LinearTransition}
             >
-              {rest.map((sentence, i) => (
-                <Segments
-                  key={i}
-                  segments={[...sentence, { text: " ", strong: false }]}
-                />
-              ))}
-            </Animated.Text>
+              <Pressable
+                accessibilityRole={rest.length > 1 ? "button" : "text"}
+                accessibilityState={
+                  rest.length > 1 ? { expanded: open } : undefined
+                }
+                disabled={rest.length < 2}
+                onPress={() => setOpen((o) => !o)}
+              >
+                <Text className="text-base leading-6 text-soft">
+                  {(open ? rest : rest.slice(0, 1)).map((sentence, i) => (
+                    <Segments
+                      key={i}
+                      segments={[...sentence, { text: " ", strong: false }]}
+                    />
+                  ))}
+                  {rest.length > 1 && !open ? (
+                    <Text className="font-semibold text-accent">•••</Text>
+                  ) : null}
+                </Text>
+              </Pressable>
+            </Animated.View>
           ) : null}
         </View>
       ) : null}
