@@ -3,17 +3,21 @@ import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 
 import { api } from "@/lib/api";
 import { useTheme } from "@/theme/theme";
+import { BigChoice } from "@/ui/big-choice";
 import { BareInput, ChipGroup } from "@/ui/chips";
-import { CloseIcon, MinusIcon, PlusIcon } from "@/ui/icons";
+import { CloseIcon, ListIcon, PlusIcon } from "@/ui/icons";
+import { LiquidGauge } from "@/ui/liquid-gauge";
 import { Skeleton } from "@/ui/skeleton";
 
+import { choiceIcon } from "./choice-icons";
 import {
   format,
   lookup,
+  MODULES,
   screenQuestions,
   useOnboardingT,
   type Book,
@@ -53,6 +57,19 @@ export function ModuleQuestions({
   );
 }
 
+/** Questions de quantité (choix unique ordonné), par `MODULE.question`. */
+const SCALES = new Set([
+  "READING.pace",
+  "FOOD.cookingLevel",
+  "FOOD.maxTime",
+  "TRAVEL.budget",
+  "TRAVEL.frequency",
+  "SPORT.level",
+]);
+/** Options rangées de la plus grande à la plus petite dans le registre. */
+const REVERSED = new Set(["READING.pace"]);
+const BIG = new Set(["READING.format", "SPORT.equipment"]);
+
 const asStrings = (value: unknown): string[] =>
   typeof value === "string" && value
     ? [value]
@@ -78,15 +95,83 @@ function QuestionField({
     lookup(t.registry, `${moduleKey}.questions.${question.id}.${key}`);
   const label = text("label") ?? question.id;
   const hint = text("hint");
+  const { colors } = useTheme();
+  const tone = colors[MODULES[moduleKey].tone];
+  const id = `${moduleKey}.${question.id}`;
+
+  // Une quantité : la jauge liquide.
+  if (question.kind === "number" || SCALES.has(id)) {
+    const unit = text("unit");
+    const steps =
+      question.kind === "number"
+        ? Array.from({ length: question.max }, (_, i) => ({
+            value: String(i + 1),
+            // « 1 séance », « 4 séances ».
+            label: [i + 1, i === 0 ? unit?.replace(/s$/, "") : unit]
+              .filter(Boolean)
+              .join(" "),
+          }))
+        : question.kind === "single"
+          ? question.options.map((option) => ({
+              value: option,
+              label: text(`options.${option}`) ?? option,
+            }))
+          : [];
+    return (
+      <LiquidGauge
+        label={label}
+        hint={hint}
+        color={tone}
+        // De la plus petite à la plus grande (certaines sont rangées à l'envers).
+        options={REVERSED.has(id) ? steps.reverse() : steps}
+        value={
+          value === undefined || value === null ? undefined : String(value)
+        }
+        onChange={(next) =>
+          onChange(
+            question.kind === "number" && next !== undefined
+              ? Number(next)
+              : next,
+          )
+        }
+      />
+    );
+  }
+
+  // Deux ou trois réponses illustrées : les grandes bulles.
+  if (
+    BIG.has(id) &&
+    (question.kind === "single" || question.kind === "multi")
+  ) {
+    return (
+      <BigChoice
+        label={label}
+        hint={hint}
+        color={tone}
+        options={question.options.map((option) => ({
+          value: option,
+          label: text(`options.${option}`) ?? option,
+          icon: choiceIcon(moduleKey, question.id, option) ?? ListIcon,
+        }))}
+        value={asStrings(value)}
+        multiple={question.kind === "multi"}
+        onChange={(next) =>
+          onChange(question.kind === "single" ? next[0] : next)
+        }
+      />
+    );
+  }
 
   if (question.kind === "single" || question.kind === "multi") {
     return (
       <ChipGroup
+        color={tone}
         label={label}
         hint={hint}
         options={question.options.map((option) => ({
           value: option,
           label: text(`options.${option}`) ?? option,
+          icon: choiceIcon(moduleKey, question.id, option),
         }))}
         value={asStrings(value)}
         multiple={question.kind === "multi"}
@@ -118,15 +203,6 @@ function QuestionField({
           onChangeText={onChange}
         />
       ) : null}
-      {question.kind === "number" ? (
-        <Stepper
-          value={typeof value === "number" ? value : null}
-          min={question.min}
-          max={question.max}
-          unit={text("unit")}
-          onChange={onChange}
-        />
-      ) : null}
       {question.kind === "books" ? (
         <BooksInput
           placeholder={text("placeholder")}
@@ -142,80 +218,6 @@ function QuestionField({
           onChange={onChange}
         />
       ) : null}
-    </View>
-  );
-}
-
-function RoundButton({
-  label,
-  disabled,
-  onPress,
-  children,
-}: {
-  label: string;
-  disabled?: boolean;
-  onPress: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={() => {
-        void Haptics.selectionAsync();
-        onPress();
-      }}
-      className={`h-12 w-12 items-center justify-center rounded-full border border-fg/10 bg-surface ${
-        disabled ? "opacity-40" : ""
-      }`}
-    >
-      {children}
-    </Pressable>
-  );
-}
-
-function Stepper({
-  value,
-  min,
-  max,
-  unit,
-  onChange,
-}: {
-  value: number | null;
-  min: number;
-  max: number;
-  unit?: string;
-  onChange: (value: number) => void;
-}) {
-  const t = useOnboardingT();
-  const { colors } = useTheme();
-  const set = (next: number) => onChange(Math.min(max, Math.max(min, next)));
-  return (
-    <View className="flex-row items-center gap-4">
-      <RoundButton
-        label={t.common.decrease}
-        disabled={value !== null && value <= min}
-        onPress={() => set((value ?? min + 1) - 1)}
-      >
-        <MinusIcon color={colors.fg} />
-      </RoundButton>
-      <Animated.Text
-        key={value ?? "none"}
-        entering={ZoomIn.springify().damping(14)}
-        className="min-w-14 text-center font-display text-4xl text-fg"
-        style={{ fontVariant: ["tabular-nums"] }}
-      >
-        {value ?? "–"}
-      </Animated.Text>
-      <RoundButton
-        label={t.common.increase}
-        disabled={value !== null && value >= max}
-        onPress={() => set((value ?? min) + 1)}
-      >
-        <PlusIcon color={colors.fg} />
-      </RoundButton>
-      {unit ? <Text className="text-soft">{unit}</Text> : null}
     </View>
   );
 }

@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 /** Icônes au trait (24×24), couleur via `color`. Décoratives : le libellé est porté par le bouton. */
 type IconProps = { size?: number; color: string; strokeWidth?: number };
 
-function Base({
+export function Base({
   size = 22,
   color,
   strokeWidth = 1.8,

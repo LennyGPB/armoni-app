@@ -11,7 +11,9 @@ import Svg from "react-native-svg";
 
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
+import { BigChoice } from "@/ui/big-choice";
 import { BareInput, ChipGroup } from "@/ui/chips";
+import { LiquidGauge } from "@/ui/liquid-gauge";
 import { CheckIcon, MoonIcon, SunIcon } from "@/ui/icons";
 import { Thread, type Box } from "@/ui/threads";
 
@@ -133,6 +135,10 @@ export function InterestsField({
   );
 }
 
+/** Matière des deux rythmes : l'aube et la nuit. */
+const DAWN = ["#fbe3b5", "#eeb07c", "#b9705c"] as const;
+const NIGHT = ["#a9a6dc", "#5b5a9c", "#25244a"] as const;
+
 export function RhythmField({
   value,
   onChange,
@@ -142,13 +148,14 @@ export function RhythmField({
 }) {
   const t = useOnboardingT();
   return (
-    <View className="gap-8">
-      <ChipGroup
+    <View className="gap-10">
+      <BigChoice
         label={t.onboarding.rhythm.chronotype}
         options={CHRONOTYPES.map((key) => ({
           value: key,
           label: t.options.chronotype[key],
           icon: key === "early" ? SunIcon : MoonIcon,
+          matter: key === "early" ? DAWN : NIGHT,
         }))}
         value={value.chronotype ? [value.chronotype] : []}
         onChange={(next) =>
@@ -158,17 +165,17 @@ export function RhythmField({
           })
         }
       />
-      <ChipGroup
+      <LiquidGauge
         label={t.onboarding.rhythm.dailyTime}
         options={DAILY_TIMES.map((key) => ({
           value: key,
           label: t.options.dailyTime[key],
         }))}
-        value={value.dailyTime ? [value.dailyTime] : []}
+        value={value.dailyTime ?? undefined}
         onChange={(next) =>
           onChange({
             ...value,
-            dailyTime: DAILY_TIMES.find((k) => k === next[0]) ?? null,
+            dailyTime: DAILY_TIMES.find((k) => k === next) ?? null,
           })
         }
       />

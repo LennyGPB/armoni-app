@@ -25,7 +25,9 @@ import Animated, {
   ZoomIn,
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -364,6 +366,14 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                 label={o.moduleLabel}
                 moduleKey={moduleStep.key}
                 screen={moduleStep.screen}
+                // Les champs de saisie ne comptent pas (sinon un sursaut par lettre).
+                answered={JSON.stringify(
+                  moduleAnswers[moduleStep.key] ?? {},
+                  (key, value: unknown) =>
+                    key === "avoid" || key === "savingsGoal"
+                      ? undefined
+                      : value,
+                )}
               />
             ) : (
               <Animated.View
@@ -550,20 +560,46 @@ function ModuleHero({
   label,
   moduleKey,
   screen,
+  answered,
 }: {
   name: string;
   label: string;
   moduleKey: keyof typeof MODULES;
   screen: number;
+  /** Change à chaque réponse : la bulle du module l'avale. */
+  answered: string;
 }) {
   const { colors } = useTheme();
+  const gulp = useSharedValue(0);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    gulp.set(
+      withSequence(
+        withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) }),
+        withSpring(0, { damping: 6, stiffness: 180 }),
+      ),
+    );
+  }, [answered, gulp]);
+  const body = useAnimatedStyle(() => ({
+    transform: [
+      { scaleX: 1 + gulp.get() * 0.16 },
+      { scaleY: 1 + gulp.get() * 0.1 },
+      { rotate: `${gulp.get() * 7}deg` },
+    ],
+  }));
   const module = MODULES[moduleKey];
   const screens = module.screens.length;
   const tone = colors[module.tone];
   return (
     <Animated.View entering={FadeInDown.duration(380)} className="gap-5">
       <View className="flex-row items-center gap-4">
-        <BubbleIcon tone={module.tone} icon={module.icon} size={64} />
+        <Animated.View style={body}>
+          <BubbleIcon tone={module.tone} icon={module.icon} size={64} />
+        </Animated.View>
         <View className="flex-1">
           <Text
             className={`font-semibold text-xs uppercase tracking-[2.4px] ${TONE_TEXT[module.tone]}`}

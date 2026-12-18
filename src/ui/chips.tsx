@@ -44,6 +44,7 @@ export function ChipGroup({
   max,
   other,
   linked = false,
+  color,
 }: {
   /** Intitulé visible (absent : le titre de l'écran suffit). */
   label?: string;
@@ -59,8 +60,11 @@ export function ChipGroup({
    * vert pour ceux qui touchent la puce choisie.
    */
   linked?: boolean;
+  /** Couleur des puces choisies et des fils (module) ; par défaut, l'accent. */
+  color?: string;
 }) {
   const { colors } = useTheme();
+  const tone = color ?? colors.accent;
   // Choix unique : toujours relié à ses voisines (fils verts autour de la puce choisie).
   // Choix multiple : les puces choisies se relient dans l'ordre du choix.
   const neighbours = linked || !multiple;
@@ -170,7 +174,7 @@ export function ChipGroup({
                     key={`${options[i].value}>${option.value}:${active}`}
                     from={center(a)}
                     to={center(b)}
-                    color={active ? colors.accent : colors.fg}
+                    color={active ? tone : colors.fg}
                     opacity={active ? 1 : 0.12}
                     animate={touched && active}
                   />
@@ -182,7 +186,7 @@ export function ChipGroup({
               key={`${selectedKeys[i]}>${selectedKeys[i + 1]}`}
               from={center(placed[i])}
               to={center(box)}
-              color={colors.accent}
+              color={tone}
               animate={touched}
             />
           ))}
@@ -191,6 +195,7 @@ export function ChipGroup({
           <Chip
             key={option.value}
             label={option.label}
+            tone={tone}
             icon={option.icon}
             pressed={selectedKnown.includes(option.value)}
             compact={linked}
@@ -202,6 +207,7 @@ export function ChipGroup({
         {other ? (
           <Chip
             label={other.label}
+            tone={tone}
             compact={linked}
             pressed={otherOpen}
             disabled={!otherOpen && full}
@@ -233,10 +239,13 @@ function Chip({
   pressed,
   compact = false,
   disabled,
+  tone,
   onPress,
   onLayout,
 }: {
   label: string;
+  /** Couleur de la puce choisie. */
+  tone: string;
   icon?: IconComponent;
   pressed: boolean;
   /** Petite puce de filtre (onglets) : sans coche. */
@@ -274,11 +283,14 @@ function Chip({
         }}
         className={`flex-row items-center gap-2 rounded-full border ${
           compact ? "h-9 px-4" : "min-h-12 px-5"
-        } ${pressed ? "border-accent bg-accent" : "border-fg/8 bg-surface"} ${
+        } ${pressed ? "" : "border-fg/8 bg-surface"} ${
           disabled ? "opacity-35" : ""
         }`}
+        style={
+          pressed ? { borderColor: tone, backgroundColor: tone } : undefined
+        }
       >
-        {pressed && !compact ? (
+        {pressed && !compact && !Icon ? (
           <Animated.View
             entering={ZoomIn.springify().damping(12)}
             className="-ml-1"
