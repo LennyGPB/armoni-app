@@ -28,11 +28,14 @@ import { ToneBlock } from "@/ui/tone-block";
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
 const MAX_EXERCISES = 10;
 
-/** Créer sa séance, ou en modifier une (`?id=`), proposée ou non. */
+/** Créer sa séance, ou en modifier une (`?id=`), proposée ou non ; `?day=` : jour choisi d'avance. */
 export default function EditSessionScreen() {
   const t = useSportSessionT();
   const sport = useSportT();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, day } = useLocalSearchParams<{
+    id?: string;
+    day?: string;
+  }>();
   const { data, isPending, isError } = useProgram();
   const sessions = data?.plan?.sessions ?? [];
   const session = id ? sessions.find((s) => s.id === id) : undefined;
@@ -49,7 +52,12 @@ export default function EditSessionScreen() {
     );
   // `key` : le formulaire part des valeurs de la séance demandée.
   return (
-    <Editor key={session?.id ?? "new"} session={session} sessions={sessions} />
+    <Editor
+      key={session?.id ?? "new"}
+      session={session}
+      sessions={sessions}
+      onDay={DAYS.find((d) => String(d) === day)}
+    />
   );
 }
 
@@ -63,15 +71,20 @@ function firstFreeDay(sessions: PlanSession[]): number {
 function Editor({
   session,
   sessions,
+  onDay,
 }: {
   session?: PlanSession;
   sessions: PlanSession[];
+  /** Jour touché dans la semaine (création). */
+  onDay?: number;
 }) {
   const t = useSportSessionT();
   const sport = useSportT();
   const { colors } = useTheme();
   const [title, setTitle] = useState(session?.title ?? "");
-  const [day, setDay] = useState(() => session?.day ?? firstFreeDay(sessions));
+  const [day, setDay] = useState(
+    () => session?.day ?? onDay ?? firstFreeDay(sessions),
+  );
   const [exercises, setExercises] = useState<ExerciseInput[]>(
     session?.exercises ?? [],
   );

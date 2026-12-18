@@ -187,6 +187,11 @@ export const PlusIcon = (p: IconProps) => (
     <Path d="M12 5v14M5 12h14" />
   </Base>
 );
+export const ChevronDownIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="m6 9 6 6 6-6" />
+  </Base>
+);
 export const MinusIcon = (p: IconProps) => (
   <Base {...p}>
     <Path d="M5 12h14" />

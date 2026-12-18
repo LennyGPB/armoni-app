@@ -1,22 +1,30 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { useTheme } from "@/theme/theme";
 
 import { mix } from "./bubble-icon";
-import { CheckIcon } from "./icons";
+import { CheckIcon, PlusIcon, type IconComponent } from "./icons";
 
 const HEIGHT = 44;
 const BEAD = 26;
+const SIZES: Partial<Record<WeekDay["state"], number>> = {
+  rest: 9,
+  add: 22,
+  picked: 38,
+};
 
 export type WeekDay = {
   key: string;
   /** Initiale du jour. */
   letter: string;
   accessibilityLabel: string;
-  /** `bridge` : jour sans rien, mais le fil tient quand même (joker). */
-  state: "done" | "next" | "missed" | "rest" | "bridge";
+  /**
+   * `bridge` : jour sans rien, mais le fil tient quand même (joker). Semaine qui se touche :
+   * `picked`, le jour affiché ; `add`, un jour libre où ajouter.
+   */
+  state: "done" | "next" | "missed" | "rest" | "bridge" | "picked" | "add";
   today?: boolean;
 };
 
@@ -29,9 +37,15 @@ const wave = (i: number, n: number) =>
 export function WeekThread({
   days,
   color,
+  icon: Icon,
+  onPress,
 }: {
   days: WeekDay[];
   color: string;
+  /** Dans la goutte du jour `picked`. */
+  icon?: IconComponent;
+  /** La semaine devient une navigation : on touche un jour. */
+  onPress?: (key: string) => void;
 }) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
@@ -73,12 +87,14 @@ export function WeekThread({
               )}
             </Svg>
             {days.map((day, i) => {
-              const size = day.state === "rest" ? 9 : BEAD;
-              const full = day.state === "done";
+              const size = SIZES[day.state] ?? BEAD;
+              const picked = day.state === "picked";
+              const add = day.state === "add";
+              const full = day.state === "done" || picked;
               return (
                 <View
                   key={day.key}
-                  accessible
+                  accessible={!onPress}
                   accessibilityLabel={day.accessibilityLabel}
                   style={{
                     position: "absolute",
@@ -89,9 +105,19 @@ export function WeekThread({
                     alignItems: "center",
                     justifyContent: "center",
                     borderRadius: size / 2,
-                    borderWidth: full || day.state === "rest" ? 0 : 2.5,
+                    // Le jour affiché : une goutte, pas un rond parfait.
+                    ...(picked
+                      ? {
+                          borderTopLeftRadius: size * 0.54,
+                          borderTopRightRadius: size * 0.44,
+                          borderBottomRightRadius: size * 0.52,
+                          borderBottomLeftRadius: size * 0.46,
+                        }
+                      : null),
+                    borderWidth:
+                      full || day.state === "rest" ? 0 : add ? 1.5 : 2.5,
                     borderColor:
-                      day.state === "missed"
+                      day.state === "missed" || add
                         ? mix(colors.bg, colors.fg, 0.28)
                         : color,
                     backgroundColor: full
@@ -101,8 +127,14 @@ export function WeekThread({
                         : colors.bg,
                   }}
                 >
-                  {full ? (
+                  {picked ? (
+                    Icon ? (
+                      <Icon size={20} color={colors.bg} strokeWidth={2.2} />
+                    ) : null
+                  ) : full ? (
                     <CheckIcon size={14} color={colors.bg} strokeWidth={3} />
+                  ) : add ? (
+                    <PlusIcon size={11} color={colors.muted} strokeWidth={3} />
                   ) : null}
                 </View>
               );
@@ -121,6 +153,20 @@ export function WeekThread({
           </Text>
         ))}
       </View>
+      {onPress ? (
+        <View className="absolute inset-0 flex-row">
+          {days.map((day) => (
+            <Pressable
+              key={day.key}
+              accessibilityRole="button"
+              accessibilityLabel={day.accessibilityLabel}
+              accessibilityState={{ selected: day.state === "picked" }}
+              onPress={() => onPress(day.key)}
+              className="flex-1"
+            />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
