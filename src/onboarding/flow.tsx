@@ -14,7 +14,6 @@ import {
   ScrollView,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 import Animated, {
   FadeIn,
@@ -49,7 +48,6 @@ import {
   InterestsField,
   ModulesField,
   RhythmField,
-  ToneField,
 } from "./fields";
 import {
   MAX_ASPIRATIONS,
@@ -68,6 +66,7 @@ import {
 import { ModuleQuestions } from "./module-questions";
 import { bottomSpace } from "@/ui/bottom-space";
 import { LiquidButton } from "@/ui/liquid-button";
+import { ToneField } from "./tone-field";
 import { Welcome } from "./welcome";
 
 export const ONBOARDING_KEY = ["onboarding"] as const;
@@ -83,7 +82,6 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const t = useOnboardingT();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const [identity, setIdentity] = useState(initial.identity);
@@ -299,25 +297,6 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   return (
     <View className="flex-1 bg-bg">
       <Backdrop tall={welcome} />
-
-      {!welcome && step !== "generate" ? (
-        // Ensuite (comme le web) : l'entité reste en haut, petite et estompée, derrière le contenu.
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: height * 0.09,
-            alignItems: "center",
-            opacity: 0.35,
-          }}
-        >
-          <Animated.View entering={FadeIn.duration(700)}>
-            <Entity size="md" lively />
-          </Animated.View>
-        </View>
-      ) : null}
 
       <KeyboardAvoidingView
         className="flex-1"

@@ -9,8 +9,8 @@ import {
   IdentityField,
   InterestsField,
   RhythmField,
-  ToneField,
 } from "@/onboarding/fields";
+import { ToneField } from "@/onboarding/tone-field";
 import { useOnboardingT } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";

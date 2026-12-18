@@ -1,13 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { useState, type ReactNode } from "react";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-  useWindowDimensions,
-  type LayoutRectangle,
-} from "react-native";
+import { Pressable, Text, View, type LayoutRectangle } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -19,16 +12,7 @@ import Svg from "react-native-svg";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { BareInput, ChipGroup } from "@/ui/chips";
-import {
-  BoltIcon,
-  CheckIcon,
-  LeafIcon,
-  ListIcon,
-  MoonIcon,
-  SmileIcon,
-  SunIcon,
-  type IconComponent,
-} from "@/ui/icons";
+import { CheckIcon, MoonIcon, SunIcon } from "@/ui/icons";
 import { Thread, type Box } from "@/ui/threads";
 
 import {
@@ -39,15 +23,12 @@ import {
   INTERESTS,
   MAX_ASPIRATIONS,
   MODULE_LIST,
-  POPULAR_TONE,
-  TONES,
   lookup,
   useOnboardingT,
   type Identity,
   type ModuleKey,
   type OnboardingState,
   type Rhythm,
-  type ToneKey,
 } from "./model";
 
 type IdentityValue = OnboardingState["identity"];
@@ -214,7 +195,7 @@ function Check({ on }: { on: boolean }) {
 }
 
 /** Cellule pressable : rebond « goutte » quand on la choisit. Fond opaque (cache les attaches des fils). */
-function Cell({
+export function Cell({
   pressed,
   onPress,
   onLayout,
@@ -260,152 +241,6 @@ function Cell({
           {children}
         </Pressable>
       </Animated.View>
-    </View>
-  );
-}
-
-const TONE_ICONS: Record<ToneKey, IconComponent> = {
-  BUDDY: SmileIcon,
-  COACH: BoltIcon,
-  SAGE: LeafIcon,
-  ASSISTANT: ListIcon,
-};
-
-const TONE_GAP = 36;
-const SIDE = 20;
-
-/**
- * Choix du ton : carrousel de cartes reliées par des fils liquides ;
- * les fils qui touchent le ton choisi sont pleins, les autres estompés.
- */
-export function ToneField({
-  value,
-  onChange,
-}: {
-  value: ToneKey;
-  onChange: (value: ToneKey) => void;
-}) {
-  const t = useOnboardingT();
-  const { colors } = useTheme();
-  const { width } = useWindowDimensions();
-  const cardWidth = Math.min(300, Math.round(width * 0.78));
-  const step = cardWidth + TONE_GAP;
-  const selected = TONES.indexOf(value);
-  const [visible, setVisible] = useState(selected);
-  const [touched, setTouched] = useState(false);
-  const [height, setHeight] = useState(0);
-  const contentWidth =
-    SIDE * 2 + TONES.length * cardWidth + (TONES.length - 1) * TONE_GAP;
-
-  return (
-    <View className="gap-4">
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={step}
-        decelerationRate="fast"
-        contentOffset={{ x: selected * step, y: 0 }}
-        contentContainerStyle={{
-          paddingHorizontal: SIDE,
-          gap: TONE_GAP,
-          paddingVertical: 4,
-        }}
-        style={{ marginHorizontal: -SIDE }}
-        scrollEventThrottle={32}
-        onScroll={(e) =>
-          setVisible(
-            Math.max(
-              0,
-              Math.min(
-                TONES.length - 1,
-                Math.round(e.nativeEvent.contentOffset.x / step),
-              ),
-            ),
-          )
-        }
-      >
-        {height > 0 ? (
-          <Svg
-            width={contentWidth}
-            height={height + 8}
-            style={{ position: "absolute", left: 0, top: 0 }}
-            pointerEvents="none"
-          >
-            {TONES.slice(1).map((_, i) => {
-              const active = i === selected || i + 1 === selected;
-              const x1 = SIDE + i * step + cardWidth - 12;
-              const y = 4 + height / 2;
-              return (
-                <Thread
-                  key={`${i}-${active ? "on" : "off"}`}
-                  from={{ x: x1, y }}
-                  to={{ x: x1 + TONE_GAP + 24, y }}
-                  bend={9}
-                  width={6}
-                  color={colors.accent}
-                  opacity={active ? 1 : 0.35}
-                  animate={touched && active}
-                />
-              );
-            })}
-          </Svg>
-        ) : null}
-        {TONES.map((tone, index) => {
-          const pressed = tone === value;
-          const Icon = TONE_ICONS[tone];
-          return (
-            <Cell
-              key={tone}
-              pressed={pressed}
-              style={{ width: cardWidth }}
-              onLayout={index === 0 ? (l) => setHeight(l.height) : undefined}
-              className="min-h-60 justify-between gap-6 p-7"
-              onPress={() => {
-                setTouched(true);
-                onChange(tone);
-              }}
-            >
-              <View className="gap-4">
-                <View className="flex-row items-center justify-between">
-                  <BubbleIcon tone="entity" icon={Icon} size={48} />
-                  <Check on={pressed} />
-                </View>
-                <View className="gap-1">
-                  <View className="flex-row flex-wrap items-center gap-2">
-                    <Text className="font-display text-2xl text-fg">
-                      {t.options.tone[tone].name}
-                    </Text>
-                    {tone === POPULAR_TONE ? (
-                      <View className="rounded-full bg-accent/12 px-2.5 py-0.5">
-                        <Text className="font-medium text-xs text-accent">
-                          {t.onboarding.tone.popular}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text className="text-sm text-muted">
-                    {t.options.tone[tone].description}
-                  </Text>
-                </View>
-              </View>
-              <Text className="text-[17px] leading-relaxed text-soft">
-                {t.options.tone[tone].example}
-              </Text>
-            </Cell>
-          );
-        })}
-      </ScrollView>
-      <View
-        className="flex-row justify-center gap-1.5"
-        accessibilityElementsHidden
-      >
-        {TONES.map((tone, index) => (
-          <View
-            key={tone}
-            className={`h-1.5 rounded-full ${index === visible ? "w-5 bg-accent" : "w-1.5 bg-fg/20"}`}
-          />
-        ))}
-      </View>
     </View>
   );
 }
