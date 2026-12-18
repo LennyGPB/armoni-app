@@ -28,6 +28,7 @@ import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/ui/icons";
+import { bottomSpace } from "@/ui/bottom-space";
 
 type TaskOutcome = "done" | "postpone" | "skip";
 type HabitOutcome = "done" | "not_today";
@@ -224,7 +225,7 @@ export default function CheckinScreen() {
 
       <View
         className="flex-row items-center justify-between gap-3 px-6 pt-3"
-        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+        style={{ paddingBottom: bottomSpace(insets.bottom) }}
       >
         {index > 0 ? (
           <Pressable

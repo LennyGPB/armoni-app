@@ -287,7 +287,7 @@ function Chat({
         </ScrollView>
         <View
           className="gap-1 pt-2"
-          style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+          style={{ paddingBottom: insets.bottom + 12 }}
         >
           <AskField
             value={draft}

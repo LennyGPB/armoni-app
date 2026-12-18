@@ -31,6 +31,7 @@ import { Entity } from "@/ui/entity";
 import { Backdrop } from "@/ui/backdrop";
 import { ChipGroup } from "@/ui/chips";
 import { ArrowLeftIcon, CheckIcon } from "@/ui/icons";
+import { bottomSpace } from "@/ui/bottom-space";
 
 type Step =
   "brief" | "figures" | "progress" | "lingering" | "observations" | "next";
@@ -301,7 +302,7 @@ function Flow({ review }: { review: ReviewView }) {
 
       <View
         className="flex-row items-center justify-between gap-3 px-5 pt-3"
-        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+        style={{ paddingBottom: bottomSpace(insets.bottom) }}
       >
         {index > 0 ? (
           <Button

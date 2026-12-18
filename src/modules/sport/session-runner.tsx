@@ -28,6 +28,7 @@ import {
   type TodaySession,
   type WorkoutRecap,
 } from "./model";
+import { bottomSpace } from "@/ui/bottom-space";
 
 type SetState = {
   done: boolean;
@@ -168,7 +169,7 @@ export function SessionRunner({ session }: { session: TodaySession }) {
         className="flex-1 items-center gap-8 px-5"
         style={{
           paddingTop: insets.top + 48,
-          paddingBottom: insets.bottom + 16,
+          paddingBottom: bottomSpace(insets.bottom),
         }}
       >
         <Entity size="lg" lively />
@@ -220,7 +221,10 @@ export function SessionRunner({ session }: { session: TodaySession }) {
   return (
     <View
       className="flex-1 gap-6 px-5"
-      style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }}
+      style={{
+        paddingTop: insets.top + 8,
+        paddingBottom: bottomSpace(insets.bottom),
+      }}
     >
       {/* En-tête : quitter, progression de la séance. */}
       <View className="flex-row items-center gap-4">
@@ -387,9 +391,7 @@ export function SessionRunner({ session }: { session: TodaySession }) {
           </Text>
           <View className="w-full max-w-xs">
             <LiquidTube
-              percent={
-                (restLeft / Math.max(1, exercise.restSec)) * 100
-              }
+              percent={(restLeft / Math.max(1, exercise.restSec)) * 100}
               color={colors.sport}
               label={t.session.rest}
             />

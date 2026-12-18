@@ -14,11 +14,18 @@ import { Skeleton } from "@/ui/skeleton";
 
 import { useBrief, useHomeT, type BriefSegment } from "./model";
 
-function Segments({ segments }: { segments: BriefSegment[] }) {
+function Segments({
+  segments,
+  title = false,
+}: {
+  segments: BriefSegment[];
+  /** Dans le titre, les mots forts gardent la police du titre. */
+  title?: boolean;
+}) {
   return segments.map((segment, i) => (
     <Text
       key={i}
-      className={segment.strong ? "font-semibold text-fg" : undefined}
+      className={segment.strong && !title ? "font-semibold text-fg" : undefined}
     >
       {segment.text}
     </Text>
@@ -35,7 +42,10 @@ const DROPS = [
 function ThoughtDrops() {
   const { colors } = useTheme();
   return (
-    <View pointerEvents="none" style={{ width: 48, height: 56, marginLeft: -4 }}>
+    <View
+      pointerEvents="none"
+      style={{ width: 48, height: 56, marginLeft: -4 }}
+    >
       {DROPS.map((drop) => (
         <LinearGradient
           key={drop.left}
@@ -125,7 +135,7 @@ export function BriefCard() {
             entering={FadeIn.duration(400)}
             className="font-display text-2xl leading-[29px] tracking-tight text-fg"
           >
-            <Segments segments={headline} />
+            <Segments segments={headline} title />
           </Animated.Text>
           {rest.length > 0 ? (
             <Animated.Text

@@ -25,11 +25,12 @@ import {
 import { ModuleOffers } from "@/dump/module-offer";
 import { deviceTimeZone } from "@/i18n";
 import { api, ApiError } from "@/lib/api";
-import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { ArrowRightIcon, CheckIcon } from "@/ui/icons";
+import { CheckIcon } from "@/ui/icons";
+import { bottomSpace } from "@/ui/bottom-space";
+import { LiquidButton } from "@/ui/liquid-button";
 
 type Phase =
   | { kind: "compose" }
@@ -51,7 +52,6 @@ const AI_TIMEOUT = 45_000;
  */
 export default function DumpSheet() {
   const t = useDumpT();
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   // Depuis le check-in du soir : texte déjà écrit, rangé tout de suite, puis relié au check-in.
@@ -205,7 +205,9 @@ export default function DumpSheet() {
             contentContainerClassName="gap-5 px-6 pb-6 pt-8"
             keyboardShouldPersistTaps="handled"
           >
-            <Text className="font-display text-3xl text-fg">{title}</Text>
+            <Text className="font-display text-2xl tracking-tight text-fg">
+              {title}
+            </Text>
 
             {error ? (
               <Animated.View
@@ -259,6 +261,7 @@ export default function DumpSheet() {
               )
             ) : (
               <View className="gap-3">
+                <Text className="text-sm text-soft">{t.reviewHint}</Text>
                 {phase.modules.length > 0 ? (
                   <ModuleOffers
                     suggestions={phase.modules}
@@ -294,14 +297,13 @@ export default function DumpSheet() {
 
           <View
             className="gap-2 px-6 pt-3"
-            style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+            style={{ paddingBottom: bottomSpace(insets.bottom) }}
           >
             {phase.kind === "compose" ? (
-              <Button
+              <LiquidButton
                 label={t.submit}
                 disabled={!trimmed}
                 onPress={run}
-                trailing={<ArrowRightIcon size={18} color={colors.onAccent} />}
               />
             ) : phase.kind === "review" ? (
               <>

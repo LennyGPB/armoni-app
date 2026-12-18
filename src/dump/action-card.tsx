@@ -17,6 +17,7 @@ import {
   type IconComponent,
 } from "@/ui/icons";
 
+import { BUBBLE } from "./chip";
 import { icu, useDumpT, type DumpAction } from "./model";
 
 /** Icône d'une action : celle de son module, sinon selon l'outil (tâche, note, profil). */
@@ -66,11 +67,12 @@ export function ActionCard({
       layout={LinearTransition.springify().damping(20)}
     >
       <View
-        className={`flex-row items-center rounded-3xl pr-2 ${
+        className={`flex-row items-center border pr-2 ${
           suggestion
-            ? "border border-dashed border-accent/50 bg-accent/5"
-            : "bg-surface"
+            ? "border-dashed border-accent/50 bg-accent/5"
+            : "border-fg/8 bg-surface"
         }`}
+        style={BUBBLE}
       >
         <Pressable
           accessibilityRole="button"

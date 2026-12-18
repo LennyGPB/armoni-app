@@ -33,7 +33,11 @@ function useGradient(tone: BlobTone) {
   const { colors } = useTheme();
   if (tone === "entity") return undefined;
   const base = colors[tone];
-  return [mix(base, "#ffffff", 0.65), base, mix(base, "#000000", 0.45)] as const;
+  return [
+    mix(base, "#ffffff", 0.65),
+    base,
+    mix(base, "#000000", 0.45),
+  ] as const;
 }
 
 /** Pictogramme embossé (ombre en creux + trait blanc), comme sur le web. */
@@ -176,7 +180,12 @@ export function OutlineNeck() {
         zIndex: 1,
       }}
     >
-      <Svg width={112} height={28} viewBox="0 -2 120 36" preserveAspectRatio="none">
+      <Svg
+        width={112}
+        height={28}
+        viewBox="0 -2 120 36"
+        preserveAspectRatio="none"
+      >
         <Path
           d="M0-2H120V0C88 0 78 9 74 16C78 23 88 32 120 32V34H0V32C32 32 42 23 46 16C42 9 32 0 0 0Z"
           fill={colors.bg}

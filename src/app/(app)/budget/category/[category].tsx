@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useBudgetT } from "@/i18n/budget-messages";
@@ -16,6 +16,7 @@ import {
   toDraft,
   type ExpenseDraft,
 } from "@/modules/budget/sheets";
+import { LinkedBlocks } from "@/modules/routines/liquid-parts";
 import { ListIcon, WalletIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
@@ -48,35 +49,41 @@ export default function CategoryScreen() {
       ) : isError || !data ? (
         <Muted>{t.budget.sheet.error}</Muted>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
-          <ToneBlock
-            tone="budget"
-            icon={WalletIcon}
-            title={t.budget.category.total}
-          >
-            <Text className="font-display text-5xl leading-[56px] text-fg">
-              {money(data.total, data.currency)}
-            </Text>
-          </ToneBlock>
-          <ToneBlock
-            tone="budget"
-            icon={ListIcon}
-            title={t.budget.expenses.title}
-          >
-            {data.expenses.length === 0 ? (
-              <Muted>{t.budget.category.empty}</Muted>
-            ) : (
-              data.expenses.map((e) => (
-                <ExpenseRow
-                  key={e.id}
-                  expense={e}
-                  currency={data.currency}
-                  detail={dayLabel(e.date)}
-                  onPress={() => setEditing(toDraft(e))}
-                />
-              ))
-            )}
-          </ToneBlock>
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <LinkedBlocks>
+            <ToneBlock
+              tone="budget"
+              icon={WalletIcon}
+              title={t.budget.category.total}
+            >
+              <Text className="font-display text-5xl leading-[56px] tracking-tight text-fg">
+                {money(data.total, data.currency)}
+              </Text>
+            </ToneBlock>
+            <ToneBlock
+              tone="budget"
+              icon={ListIcon}
+              title={t.budget.expenses.title}
+            >
+              {data.expenses.length === 0 ? (
+                <Muted>{t.budget.category.empty}</Muted>
+              ) : (
+                data.expenses.map((e, i) => (
+                  <View
+                    key={e.id}
+                    className={i > 0 ? "border-t border-fg/8" : ""}
+                  >
+                    <ExpenseRow
+                      expense={e}
+                      currency={data.currency}
+                      detail={dayLabel(e.date)}
+                      onPress={() => setEditing(toDraft(e))}
+                    />
+                  </View>
+                ))
+              )}
+            </ToneBlock>
+          </LinkedBlocks>
         </Animated.View>
       )}
       {data && editing ? (

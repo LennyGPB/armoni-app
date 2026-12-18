@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 
 import { useBudgetT } from "@/i18n/budget-messages";
 import { rpcOk } from "@/lib/rpc";
+import { FieldBox } from "@/modules/routines/liquid-parts";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { GlassSheet } from "@/ui/glass-sheet";
@@ -53,7 +54,9 @@ function Shell({
         <Text className="font-display text-2xl text-fg">{title}</Text>
         {children}
         {error ? (
-          <Text className="text-sm text-danger">{t.budget.sheet.error}</Text>
+          <Text className="rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger">
+            {t.budget.sheet.error}
+          </Text>
         ) : null}
       </ScrollView>
       <View className="flex-row gap-2">{actions}</View>
@@ -73,14 +76,16 @@ function AmountInput({
   autoFocus?: boolean;
 }) {
   return (
-    <BareInput
-      accessibilityLabel={label}
-      placeholder="0"
-      keyboardType="decimal-pad"
-      value={value}
-      onChangeText={(v) => onChange(cleanAmount(v))}
-      autoFocus={autoFocus}
-    />
+    <FieldBox>
+      <BareInput
+        accessibilityLabel={label}
+        placeholder="0"
+        keyboardType="decimal-pad"
+        value={value}
+        onChangeText={(v) => onChange(cleanAmount(v))}
+        autoFocus={autoFocus}
+      />
+    </FieldBox>
   );
 }
 
@@ -99,7 +104,7 @@ function AmountAndCurrency({
 }) {
   const t = useBudgetT();
   return (
-    <View className="flex-row items-end gap-4">
+    <View className="flex-row items-end gap-3">
       <View className="flex-1 gap-2">
         <Label>{t.budget.sheet.amount}</Label>
         <AmountInput
@@ -109,15 +114,17 @@ function AmountAndCurrency({
           autoFocus={autoFocus}
         />
       </View>
-      <View className="w-20 gap-2">
+      <View className="w-24 gap-2">
         <Label>{t.budget.sheet.currency}</Label>
-        <BareInput
-          accessibilityLabel={t.budget.sheet.currency}
-          value={currency}
-          maxLength={3}
-          autoCapitalize="characters"
-          onChangeText={(v) => onCurrency(v.toUpperCase())}
-        />
+        <FieldBox>
+          <BareInput
+            accessibilityLabel={t.budget.sheet.currency}
+            value={currency}
+            maxLength={3}
+            autoCapitalize="characters"
+            onChangeText={(v) => onCurrency(v.toUpperCase())}
+          />
+        </FieldBox>
       </View>
     </View>
   );
@@ -462,17 +469,21 @@ export function SubscriptionSheet({
       />
       <View className="gap-2">
         <Label>{s.day}</Label>
-        <BareInput
-          accessibilityLabel={s.day}
-          keyboardType="number-pad"
-          value={form.dayOfMonth}
-          onChangeText={(v) =>
-            setForm((f) => ({
-              ...f,
-              dayOfMonth: v.replace(/\D/g, "").slice(0, 2),
-            }))
-          }
-        />
+        <View className="w-24">
+          <FieldBox>
+            <BareInput
+              accessibilityLabel={s.day}
+              keyboardType="number-pad"
+              value={form.dayOfMonth}
+              onChangeText={(v) =>
+                setForm((f) => ({
+                  ...f,
+                  dayOfMonth: v.replace(/\D/g, "").slice(0, 2),
+                }))
+              }
+            />
+          </FieldBox>
+        </View>
       </View>
       <CategoryChips
         value={form.category}

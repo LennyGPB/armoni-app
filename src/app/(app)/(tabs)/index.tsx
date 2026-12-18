@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
-import { AddActionButton } from "@/home/blob";
 import { BriefCard } from "@/home/brief-card";
 import { DayProgram } from "@/home/day-program";
 import { HomeProgress } from "@/home/home-progress";
@@ -17,6 +16,7 @@ import { CARDS_KEY, ModuleCards } from "@/modules/cards";
 import { PROGRESS_KEY } from "@/progress/model";
 import { useTheme } from "@/theme/theme";
 import { ArrowRightIcon } from "@/ui/icons";
+import { LiquidButton } from "@/ui/liquid-button";
 import { Screen } from "@/ui/screen";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -29,7 +29,7 @@ function greeting(t: ReturnType<typeof useT>) {
       : t.home.evening;
 }
 
-/** Le soir, tant que le check-in n'est pas fait : il passe en tête, à la place du programme. */
+/** Le soir, tant que le check-in n'est pas fait : il passe en tête. */
 function CheckinCta() {
   const t = useHomeT();
   return (
@@ -40,7 +40,7 @@ function CheckinCta() {
         </Text>
         <Text className="text-sm text-soft">{t.checkin.ctaBody}</Text>
       </View>
-      <AddActionButton
+      <LiquidButton
         label={t.checkin.start}
         onPress={() => router.push("/checkin")}
       />
@@ -170,8 +170,8 @@ export default function HomeScreen() {
           <BriefCard />
         </Animated.View>
 
-        {/* Le soir, le check-in remplace le programme. */}
-        {showCheckin ? null : home.data ? (
+        {/* Le programme reste visible le soir : le check-in passe juste devant. */}
+        {home.data ? (
           <Animated.View entering={FadeInDown.delay(160).duration(350)}>
             <DayProgram data={home.data} />
           </Animated.View>

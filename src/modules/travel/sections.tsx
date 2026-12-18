@@ -7,11 +7,19 @@ import { HOME_KEY } from "@/home/model";
 import { useTravelT } from "@/i18n/travel-messages";
 import { rpc, rpcOk } from "@/lib/rpc";
 import { money } from "@/modules/cards";
+import {
+  Drop,
+  Eyebrow,
+  LinkedBlocks,
+  LiquidTube,
+  TonePill,
+} from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { CheckRow, Pill } from "@/ui/check-row";
+import { CheckRow } from "@/ui/check-row";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import {
+  BoltIcon,
   BookIcon,
   CheckIcon,
   CloseIcon,
@@ -56,7 +64,7 @@ export function ItinerarySection({ data }: Props) {
   );
 
   return (
-    <View className="gap-4">
+    <LinkedBlocks>
       {trip.phase === "ONGOING" ? <FreeTime tripId={trip.id} /> : null}
       {trip.itinerary.length > 0 ? (
         <ToneBlock
@@ -64,13 +72,20 @@ export function ItinerarySection({ data }: Props) {
           icon={PlaneIcon}
           title={messages.trip.tabs.itinerary}
         >
-          {trip.itinerary.map((day) => {
+          {trip.itinerary.map((day, index) => {
             const today = day.day === todayIndex;
             return (
-              <View key={day.day} className="gap-2.5 border-t border-fg/8 pt-4">
-                <View className="flex-row items-baseline justify-between gap-3">
+              <View
+                key={day.day}
+                className={`gap-3 py-4 ${index > 0 ? "border-t border-fg/8" : ""}`}
+              >
+                <View className="flex-row items-center gap-2">
+                  <Drop
+                    color={today ? colors.trip : `${colors.trip}80`}
+                    outline={!today}
+                  />
                   <Text
-                    className="flex-1 font-display text-lg"
+                    className="flex-1 font-display text-lg leading-6 tracking-tight"
                     style={{ color: today ? colors.trip : colors.fg }}
                   >
                     {fmt(t.day, { day: day.day })} · {day.title}
@@ -88,7 +103,7 @@ export function ItinerarySection({ data }: Props) {
                 ) : null}
                 {day.activities.map((a, i) => (
                   <View key={i} className="flex-row gap-3">
-                    <Text className="w-12 text-sm text-muted">
+                    <Text className="w-12 pt-0.5 font-display text-sm text-muted">
                       {a.time ?? "—"}
                     </Text>
                     <View className="flex-1">
@@ -107,18 +122,19 @@ export function ItinerarySection({ data }: Props) {
             );
           })}
         </ToneBlock>
-      ) : (
-        <Text className="text-base text-muted">{t.empty}</Text>
+      ) : generate.isPending ? null : (
+        <View className="gap-4 rounded-4xl border border-fg/12 p-5">
+          <Text className="text-sm text-muted">{t.empty}</Text>
+          {generate.isError ? <Failed text={t.failed} /> : null}
+          <Button label={t.create} onPress={() => generate.mutate(null)} />
+        </View>
       )}
 
       {generate.isPending ? (
         <Working text={t.working} />
       ) : (
-        <>
-          {generate.isError ? <Failed text={t.failed} /> : null}
-          {trip.itinerary.length === 0 ? (
-            <Button label={t.create} onPress={() => generate.mutate(null)} />
-          ) : (
+        trip.itinerary.length > 0 && (
+          <ToneBlock tone="trip" icon={BoltIcon} title={t.change}>
             <View className="gap-3">
               <BareInput
                 accessibilityLabel={t.change}
@@ -128,19 +144,19 @@ export function ItinerarySection({ data }: Props) {
                 multiline
                 onChangeText={setText}
               />
+              {generate.isError ? <Failed text={t.failed} /> : null}
               <Button
                 label={t.apply}
-                variant="secondary"
                 disabled={!text.trim()}
                 onPress={() =>
                   generate.mutate(text.trim(), { onSuccess: () => setText("") })
                 }
               />
             </View>
-          )}
-        </>
+          </ToneBlock>
+        )
       )}
-    </View>
+    </LinkedBlocks>
   );
 }
 
@@ -194,43 +210,51 @@ export function PrepSection({ data }: Props) {
   );
   return (
     <View className="gap-4">
-      <ToneBlock tone="trip" icon={CheckIcon} title={t.gauge}>
-        <Gauge value={trip.preparation} label={t.gauge} color={colors.trip} />
-      </ToneBlock>
-      {trip.papers.length > 0 ? (
-        <ToneBlock tone="trip" icon={ListIcon} title={t.papers}>
-          <Text className="text-sm text-muted">{t.papersHint}</Text>
-          <CheckList tripId={trip.id} list="papers" items={trip.papers} />
+      <LinkedBlocks>
+        <ToneBlock tone="trip" icon={CheckIcon} title={t.gauge}>
+          <View className="pt-2">
+            <Gauge
+              value={trip.preparation}
+              label={t.gauge}
+              color={colors.trip}
+            />
+          </View>
         </ToneBlock>
-      ) : null}
-      {trip.packing.length > 0 ? (
-        <ToneBlock tone="trip" icon={PlaneIcon} title={t.packing}>
-          {PACKING_CATEGORIES.map((category) => {
-            const lines = trip.packing.filter((i) => i.category === category);
-            return lines.length > 0 ? (
-              <View key={category} className="gap-0.5">
-                <Text className="text-xs font-semibold uppercase tracking-widest text-muted">
-                  {t.categories[category]}
-                </Text>
-                <CheckList tripId={trip.id} list="packing" items={lines} />
-              </View>
-            ) : null;
-          })}
-        </ToneBlock>
-      ) : null}
-      {book ? (
-        <ToneBlock tone="read" icon={BookIcon} title={t.book}>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push(`/reading/${book.id}` as Href)}
-          >
-            <Text className="font-display text-lg text-fg">{book.title}</Text>
-            {book.author ? (
-              <Text className="text-sm text-muted">{book.author}</Text>
-            ) : null}
-          </Pressable>
-        </ToneBlock>
-      ) : null}
+        {trip.papers.length > 0 ? (
+          <ToneBlock tone="trip" icon={ListIcon} title={t.papers}>
+            <Text className="rounded-2xl bg-trip/10 px-4 py-3 text-sm text-soft">
+              {t.papersHint}
+            </Text>
+            <CheckList tripId={trip.id} list="papers" items={trip.papers} />
+          </ToneBlock>
+        ) : null}
+        {trip.packing.length > 0 ? (
+          <ToneBlock tone="trip" icon={PlaneIcon} title={t.packing}>
+            {PACKING_CATEGORIES.map((category) => {
+              const lines = trip.packing.filter((i) => i.category === category);
+              return lines.length > 0 ? (
+                <View key={category} className="gap-0.5 pt-1">
+                  <Eyebrow>{t.categories[category]}</Eyebrow>
+                  <CheckList tripId={trip.id} list="packing" items={lines} />
+                </View>
+              ) : null;
+            })}
+          </ToneBlock>
+        ) : null}
+        {book ? (
+          <ToneBlock tone="read" icon={BookIcon} title={t.book}>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.push(`/reading/${book.id}` as Href)}
+            >
+              <Text className="font-display text-lg text-fg">{book.title}</Text>
+              {book.author ? (
+                <Text className="text-sm text-muted">{book.author}</Text>
+              ) : null}
+            </Pressable>
+          </ToneBlock>
+        ) : null}
+      </LinkedBlocks>
       {trip.packing.length === 0 ? (
         generate.isPending ? (
           <Working text={t.working} />
@@ -318,15 +342,21 @@ export function BookingsSection({ data }: Props) {
         title={t.trip.tabs.bookings}
         aside={
           trip.bookings.length > 0 ? (
-            <Pill label={String(trip.bookings.length)} />
+            <TonePill
+              label={String(trip.bookings.length)}
+              color={colors.trip}
+            />
           ) : null
         }
       >
         {trip.bookings.length === 0 ? (
-          <Text className="text-base text-muted">{t.bookings.empty}</Text>
+          <Text className="text-sm text-muted">{t.bookings.empty}</Text>
         ) : (
-          trip.bookings.map((b) => (
-            <View key={b.id} className="flex-row items-center gap-3 py-2">
+          trip.bookings.map((b, i) => (
+            <View
+              key={b.id}
+              className={`flex-row items-center gap-4 py-2 ${i > 0 ? "border-t border-fg/8" : ""}`}
+            >
               <View className="flex-1">
                 <Text
                   className="text-xs font-semibold uppercase tracking-widest"
@@ -334,7 +364,10 @@ export function BookingsSection({ data }: Props) {
                 >
                   {bookingKindLabel(b.kind)}
                 </Text>
-                <Text className="text-base text-fg" numberOfLines={1}>
+                <Text
+                  className="font-medium text-base text-fg"
+                  numberOfLines={1}
+                >
                   {b.title}
                 </Text>
                 {b.date || b.time || b.reference ? (
@@ -383,43 +416,43 @@ export function BudgetSection({ data }: Props) {
   const over = trip.budgetMinor !== null && trip.spentMinor > trip.budgetMinor;
   return (
     <View className="gap-4">
-      {trip.estimateMinor ? (
-        <ToneBlock tone="trip" icon={SunIcon} title={t.estimate}>
-          <Text className="font-display text-3xl text-fg">
-            {cash(trip.estimateMinor)}
-          </Text>
-          <Text className="text-xs text-muted">{t.estimateHint}</Text>
-        </ToneBlock>
-      ) : null}
-      <ToneBlock tone="trip" icon={WalletIcon} title={t.spent}>
-        <Text className="font-display text-4xl text-fg">
-          {cash(trip.spentMinor)}
-        </Text>
-        {trip.budgetMinor ? (
-          <>
-            <View className="h-2.5 overflow-hidden rounded-full bg-fg/8">
-              <View
-                className="h-full rounded-full"
-                style={{
-                  width: `${Math.min(100, (trip.spentMinor / trip.budgetMinor) * 100)}%`,
-                  backgroundColor: over ? colors.danger : colors.trip,
-                }}
-              />
-            </View>
-            <Text className={`text-sm ${over ? "text-danger" : "text-soft"}`}>
-              {over
-                ? fmt(t.over, {
-                    amount: cash(trip.spentMinor - trip.budgetMinor),
-                  })
-                : fmt(t.left, {
-                    amount: cash(trip.budgetMinor - trip.spentMinor),
-                  })}
+      <LinkedBlocks>
+        {trip.estimateMinor ? (
+          <ToneBlock tone="trip" icon={SunIcon} title={t.estimate}>
+            <Text className="font-display text-3xl text-fg">
+              {cash(trip.estimateMinor)}
             </Text>
-          </>
-        ) : (
-          <Text className="text-sm text-muted">{t.none}</Text>
-        )}
-      </ToneBlock>
+            <Text className="text-xs text-muted">{t.estimateHint}</Text>
+          </ToneBlock>
+        ) : null}
+        <ToneBlock tone="trip" icon={WalletIcon} title={t.spent}>
+          <Text className="font-display text-4xl text-fg">
+            {cash(trip.spentMinor)}
+          </Text>
+          {trip.budgetMinor ? (
+            <>
+              <View className="py-2">
+                <LiquidTube
+                  percent={(trip.spentMinor / trip.budgetMinor) * 100}
+                  color={over ? colors.danger : colors.trip}
+                  label={t.envelope}
+                />
+              </View>
+              <Text className={`text-sm ${over ? "text-danger" : "text-soft"}`}>
+                {over
+                  ? fmt(t.over, {
+                      amount: cash(trip.spentMinor - trip.budgetMinor),
+                    })
+                  : fmt(t.left, {
+                      amount: cash(trip.budgetMinor - trip.spentMinor),
+                    })}
+              </Text>
+            </>
+          ) : (
+            <Text className="text-sm text-muted">{t.none}</Text>
+          )}
+        </ToneBlock>
+      </LinkedBlocks>
       {trip.savingsGoalId ? (
         <Pressable
           accessibilityRole="link"
@@ -466,56 +499,73 @@ export function JournalSection({ data }: Props) {
   );
   return (
     <View className="gap-4">
-      {trip.journal ? (
-        <ToneBlock tone="trip" icon={BookIcon} title={t.title}>
-          <Text className="text-base leading-6 text-soft">{trip.journal}</Text>
-        </ToneBlock>
-      ) : null}
-      <ToneBlock
-        tone="trip"
-        icon={SunIcon}
-        title={t.moments}
-        aside={
-          trip.moments.length > 0 ? (
-            <Pill label={String(trip.moments.length)} />
-          ) : null
-        }
-      >
-        {trip.moments.length === 0 ? (
-          <Text className="text-base text-muted">{t.noMoments}</Text>
-        ) : (
-          trip.moments.map((m) => (
-            <View key={m.id} className="gap-0.5 py-1.5">
-              <Text className="text-xs text-muted">{formatDay(m.date)}</Text>
-              <Text className="text-base text-fg">{m.text}</Text>
+      <LinkedBlocks>
+        {trip.journal ? (
+          <ToneBlock tone="trip" icon={BookIcon} title={t.title}>
+            <Text className="text-base leading-6 text-soft">
+              {trip.journal}
+            </Text>
+          </ToneBlock>
+        ) : null}
+        <ToneBlock
+          tone="trip"
+          icon={SunIcon}
+          title={t.moments}
+          aside={
+            trip.moments.length > 0 ? (
+              <TonePill
+                label={String(trip.moments.length)}
+                color={colors.trip}
+              />
+            ) : null
+          }
+        >
+          {trip.moments.length === 0 ? (
+            <Text className="text-sm text-muted">{t.noMoments}</Text>
+          ) : (
+            trip.moments.map((m, i) => (
+              <View
+                key={m.id}
+                className={`flex-row gap-3 py-2 ${i > 0 ? "border-t border-fg/8" : ""}`}
+              >
+                <View className="pt-1">
+                  <Drop color={colors.trip} />
+                </View>
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-xs text-muted">
+                    {formatDay(m.date)}
+                  </Text>
+                  <Text className="text-base text-fg">{m.text}</Text>
+                </View>
+              </View>
+            ))
+          )}
+          <View className="flex-row items-end gap-3">
+            <View className="flex-1">
+              <BareInput
+                accessibilityLabel={t.add}
+                placeholder={t.placeholder}
+                value={moment}
+                maxLength={500}
+                onChangeText={setMoment}
+              />
             </View>
-          ))
-        )}
-        <View className="flex-row items-end gap-3">
-          <View className="flex-1">
-            <BareInput
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t.add}
-              placeholder={t.placeholder}
-              value={moment}
-              maxLength={500}
-              onChangeText={setMoment}
-            />
+              disabled={!moment.trim() || add.isPending}
+              onPress={() =>
+                add.mutate(moment.trim(), { onSuccess: () => setMoment("") })
+              }
+              className={`size-11 items-center justify-center rounded-full bg-accent ${
+                moment.trim() ? "" : "opacity-40"
+              }`}
+            >
+              <PlusIcon size={20} color={colors.onAccent} />
+            </Pressable>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.add}
-            disabled={!moment.trim() || add.isPending}
-            onPress={() =>
-              add.mutate(moment.trim(), { onSuccess: () => setMoment("") })
-            }
-            className={`size-11 items-center justify-center rounded-full bg-accent ${
-              moment.trim() ? "" : "opacity-40"
-            }`}
-          >
-            <PlusIcon size={20} color={colors.onAccent} />
-          </Pressable>
-        </View>
-      </ToneBlock>
+        </ToneBlock>
+      </LinkedBlocks>
 
       {write.isPending ? (
         <Working text={t.working} />

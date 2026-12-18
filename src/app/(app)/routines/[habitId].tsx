@@ -142,18 +142,16 @@ export default function HabitScreen() {
                 onPress={() => setEditing(true)}
               />
             ) : null}
-            {habit.status !== "ARCHIVED" ? (
-              <Button
-                label={
-                  habit.status === "ACTIVE" ? t.detail.pause : t.detail.resume
-                }
-                variant="secondary"
-                loading={status.isPending && status.variables !== "ARCHIVED"}
-                onPress={() =>
-                  status.mutate(habit.status === "ACTIVE" ? "PAUSED" : "ACTIVE")
-                }
-              />
-            ) : null}
+            <Button
+              label={
+                habit.status === "ACTIVE" ? t.detail.pause : t.detail.resume
+              }
+              variant="secondary"
+              loading={status.isPending && status.variables !== "ARCHIVED"}
+              onPress={() =>
+                status.mutate(habit.status === "ACTIVE" ? "PAUSED" : "ACTIVE")
+              }
+            />
             {habit.status !== "ARCHIVED" ? (
               <Button
                 label={t.detail.archive}

@@ -71,7 +71,13 @@ export function BookCover({
   );
 }
 
-const FILL = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const;
+const FILL = {
+  position: "absolute",
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
+} as const;
 
 /**
  * Fond d'ambiance : la couverture très floutée remplit le bloc, voile sombre en dégradé
@@ -91,7 +97,13 @@ export function AmbientCover({
       {uri ? (
         <Image
           source={{ uri }}
-          style={{ position: "absolute", left: -40, right: -40, top: -40, bottom: -40 }}
+          style={{
+            position: "absolute",
+            left: -40,
+            right: -40,
+            top: -40,
+            bottom: -40,
+          }}
           contentFit="cover"
           blurRadius={40}
           accessibilityIgnoresInvertColors

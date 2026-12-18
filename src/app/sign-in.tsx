@@ -19,6 +19,7 @@ import { Button } from "@/ui/button";
 import { Entity } from "@/ui/entity";
 import { AppleLogo, GoogleLogo } from "@/ui/icons";
 import { TextField, type TextFieldRef } from "@/ui/text-field";
+import { LiquidButton } from "@/ui/liquid-button";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -177,7 +178,7 @@ export default function SignInScreen() {
                     </Text>
                   </Animated.View>
                 ) : null}
-                <Button
+                <LiquidButton
                   label={mode === "signIn" ? t.auth.signIn : t.auth.signUp}
                   onPress={submit}
                   loading={pending === "email"}

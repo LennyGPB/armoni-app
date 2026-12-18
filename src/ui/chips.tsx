@@ -158,7 +158,8 @@ export function ChipGroup({
             ? options.slice(1).map((option, i) => {
                 const a = boxes[options[i].value];
                 const b = boxes[option.value];
-                if (!a || !b) return null;
+                // Puces sur deux lignes : pas de fil (il traverserait la rangée en diagonale).
+                if (!a || !b || Math.abs(a.y - b.y) > 4) return null;
                 const active =
                   selectedKnown.includes(options[i].value) ||
                   selectedKnown.includes(option.value);

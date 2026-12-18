@@ -14,6 +14,7 @@ import { useTheme } from "@/theme/theme";
 import { Backdrop } from "./backdrop";
 import { Entity } from "./entity";
 import { ArrowLeftIcon } from "./icons";
+import { bottomSpace } from "@/ui/bottom-space";
 
 /**
  * Écran empilé (hors onglets) : fond, goutte de retour + titre sur une ligne, contenu défilant.
@@ -44,7 +45,7 @@ export function Page({
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingBottom: insets.bottom + (footer ? 120 : 40),
+          paddingBottom: insets.bottom + (footer ? 136 : 40),
         }}
         contentContainerClassName="gap-6 px-5"
         keyboardShouldPersistTaps="handled"
@@ -99,7 +100,7 @@ export function Page({
         <View
           pointerEvents="box-none"
           className="absolute inset-x-0 bottom-0 px-5"
-          style={{ paddingBottom: insets.bottom + 16 }}
+          style={{ paddingBottom: bottomSpace(insets.bottom) }}
         >
           {footer}
         </View>

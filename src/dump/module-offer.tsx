@@ -53,7 +53,7 @@ export function ModuleOffers({
               enable.reset();
               setOpenKey(suggestion.module);
             }}
-            className="flex-row items-center gap-3.5 rounded-3xl border border-fg/10 p-3.5"
+            className="flex-row items-center gap-3.5 rounded-4xl border border-fg/12 py-3 pl-3.5 pr-3 active:opacity-80"
           >
             <BubbleIcon tone={def.tone} icon={def.icon} size={44} />
             <View className="flex-1 gap-0.5">

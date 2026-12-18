@@ -33,7 +33,6 @@ type Data = NonNullable<ReturnType<typeof useProgress>["data"]>;
 /** Progression (comme le web) : niveau et titre, puis quêtes, série, badges, XP des 7 jours reliés. */
 export default function ProgressTab() {
   const tabs = useT();
-  const t = useProgressT();
   const client = useQueryClient();
   const { data, isPending, isError, isRefetching } = useProgress();
   const [quest, setQuest] = useState<QuestView | null>(null);
@@ -205,10 +204,7 @@ function QuestRow({
       className={`gap-2 py-2 active:opacity-70 ${state.failed ? "opacity-55" : ""}`}
     >
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text
-          numberOfLines={1}
-          className="flex-1 font-medium text-sm text-fg"
-        >
+        <Text numberOfLines={1} className="flex-1 font-medium text-sm text-fg">
           {questGoal(t, quest)}
         </Text>
         {reward}

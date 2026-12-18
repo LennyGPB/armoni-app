@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import {
   useCallback,
   useEffect,
@@ -41,7 +40,7 @@ import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
 import { GlassSheet } from "@/ui/glass-sheet";
 import { HighlightedText } from "@/ui/highlighted-text";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/ui/icons";
+import { ArrowLeftIcon } from "@/ui/icons";
 
 import { WelcomeEntity } from "./entity-hero";
 import {
@@ -68,6 +67,8 @@ import {
   type OnboardingStep,
 } from "./model";
 import { ModuleQuestions } from "./module-questions";
+import { bottomSpace } from "@/ui/bottom-space";
+import { LiquidButton } from "@/ui/liquid-button";
 
 export const ONBOARDING_KEY = ["onboarding"] as const;
 
@@ -80,7 +81,6 @@ const GENERATING_LINES = ["line1", "line2", "line3", "line4"] as const;
  */
 export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const t = useOnboardingT();
-  const { colors } = useTheme();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -376,7 +376,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
             flexGrow: 1,
             paddingHorizontal: 20,
             paddingTop: 24,
-            paddingBottom: 140 + insets.bottom,
+            paddingBottom: 24,
             justifyContent: centered ? "center" : "flex-start",
           }}
         >
@@ -493,18 +493,12 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
 
         {step !== "generate" ? (
           <BottomBar>
-            <Button
+            <LiquidButton
               label={cta}
-              variant={skippable ? "secondary" : "primary"}
+              quiet={skippable}
               onPress={() => void next()}
               disabled={!canContinue()}
               loading={pending}
-              trailing={
-                <ArrowRightIcon
-                  size={20}
-                  color={skippable ? colors.fg : colors.onAccent}
-                />
-              }
             />
           </BottomBar>
         ) : null}
@@ -536,24 +530,15 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   );
 }
 
-/** Bas d'écran : le bouton principal, sur un fondu qui laisse défiler le contenu dessous. */
+/** Bas d'écran : le bouton principal, sous le contenu (rien ne recouvre le dégradé du fond). */
 function BottomBar({ children }: { children: React.ReactNode }) {
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={[`${colors.bg}00`, `${colors.bg}e6`, colors.bg]}
-        locations={[0, 0.45, 1]}
-        style={{ position: "absolute", left: 0, right: 0, top: -28, bottom: 0 }}
-      />
-      <View
-        className="px-5 pt-2"
-        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-      >
-        {children}
-      </View>
+    <View
+      className="px-5 pt-3"
+      style={{ paddingBottom: bottomSpace(insets.bottom) }}
+    >
+      {children}
     </View>
   );
 }

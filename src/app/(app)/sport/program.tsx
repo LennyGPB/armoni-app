@@ -62,54 +62,54 @@ export default function ProgramScreen() {
                 </Text>
               ) : null}
               <LinkedBlocks>
-              {plan.sessions.map((s) => (
-                <ToneBlock
-                  key={s.id}
-                  tone="sport"
-                  icon={DumbbellIcon}
-                  title={`${weekdayName(s.day)}${s.moment ? ` · ${moments[s.moment]}` : ""}`}
-                  aside={
-                    <TonePill
-                      label={`${s.durationMin} min`}
-                      color={colors.sport}
-                    />
-                  }
-                >
-                  <View className="gap-1">
-                    <Text className="font-display text-xl text-fg">
-                      {s.title}
-                    </Text>
-                    {s.focus ? (
-                      <Text className="text-sm text-muted">{s.focus}</Text>
-                    ) : null}
-                  </View>
-                  <View>
-                    {s.exercises.map((e, i) => (
-                      <View
-                        key={e.key}
-                        className={`gap-1 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                      >
-                        <View className="flex-row items-baseline justify-between gap-3">
-                          <Text className="flex-1 font-medium text-base text-fg">
-                            {e.name}
-                          </Text>
-                          <Text className="font-display text-sm text-sport">
-                            {target(e)}
+                {plan.sessions.map((s) => (
+                  <ToneBlock
+                    key={s.id}
+                    tone="sport"
+                    icon={DumbbellIcon}
+                    title={`${weekdayName(s.day)}${s.moment ? ` · ${moments[s.moment]}` : ""}`}
+                    aside={
+                      <TonePill
+                        label={`${s.durationMin} min`}
+                        color={colors.sport}
+                      />
+                    }
+                  >
+                    <View className="gap-1">
+                      <Text className="font-display text-xl text-fg">
+                        {s.title}
+                      </Text>
+                      {s.focus ? (
+                        <Text className="text-sm text-muted">{s.focus}</Text>
+                      ) : null}
+                    </View>
+                    <View>
+                      {s.exercises.map((e, i) => (
+                        <View
+                          key={e.key}
+                          className={`gap-1 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
+                        >
+                          <View className="flex-row items-baseline justify-between gap-3">
+                            <Text className="flex-1 font-medium text-base text-fg">
+                              {e.name}
+                            </Text>
+                            <Text className="font-display text-sm text-sport">
+                              {target(e)}
+                            </Text>
+                          </View>
+                          {e.description ? (
+                            <Text className="text-sm text-muted">
+                              {e.description}
+                            </Text>
+                          ) : null}
+                          <Text className="text-xs text-muted">
+                            {fmt(t.program.rest, { seconds: e.restSec })}
                           </Text>
                         </View>
-                        {e.description ? (
-                          <Text className="text-sm text-muted">
-                            {e.description}
-                          </Text>
-                        ) : null}
-                        <Text className="text-xs text-muted">
-                          {fmt(t.program.rest, { seconds: e.restSec })}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                </ToneBlock>
-              ))}
+                      ))}
+                    </View>
+                  </ToneBlock>
+                ))}
               </LinkedBlocks>
               <ProgramChange />
             </>

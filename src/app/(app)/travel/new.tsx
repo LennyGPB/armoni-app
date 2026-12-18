@@ -13,6 +13,7 @@ import {
   useTravelMutation,
   type DestinationIdea,
 } from "@/modules/travel/model";
+import { LinkedBlocks } from "@/modules/routines/liquid-parts";
 import { Failed, Working } from "@/modules/travel/parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
@@ -71,57 +72,59 @@ export default function NewTripScreen() {
         <Working text={t.searching} />
       ) : ideas && ideas.length > 0 ? (
         <View className="gap-4">
-          {ideas.map((idea, index) => (
-            <Animated.View
-              key={idea.destination}
-              entering={FadeInDown.delay(index * 100).duration(300)}
-              className="gap-3 rounded-4xl border border-fg/12 p-5"
-            >
-              <View className="gap-0.5">
-                <Text className="font-display text-2xl text-fg">
-                  {idea.destination}
+          <LinkedBlocks>
+            {ideas.map((idea, index) => (
+              <Animated.View
+                key={idea.destination}
+                entering={FadeInDown.delay(index * 100).duration(300)}
+                className="gap-3 rounded-4xl border border-fg/12 p-5"
+              >
+                <View className="gap-0.5">
+                  <Text className="font-display text-2xl tracking-tight text-fg">
+                    {idea.destination}
+                  </Text>
+                  <Text className="text-sm text-muted">{idea.country}</Text>
+                </View>
+                <Text className="text-base leading-6 text-soft">
+                  {idea.reason}
                 </Text>
-                <Text className="text-sm text-muted">{idea.country}</Text>
-              </View>
-              <Text className="text-base leading-6 text-soft">
-                {idea.reason}
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {idea.highlights.map((h) => (
-                  <View key={h} className="rounded-full bg-trip/12 px-3 py-1">
-                    <Text className="text-sm" style={{ color: colors.trip }}>
-                      {h}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-              <Text className="text-sm text-soft">
-                {fmt(t.bestPeriod, { period: idea.bestPeriod })}
-              </Text>
-              <Text className="text-sm font-medium text-fg">
-                {fmt(t.estimate, {
-                  min: whole(idea.budgetMin),
-                  max: whole(idea.budgetMax),
-                })}
-              </Text>
-              <Button
-                label={fmt(t.choose, { name: idea.destination })}
-                loading={
-                  choose.isPending &&
-                  choose.variables?.destination === idea.destination
-                }
-                disabled={choose.isPending}
-                onPress={() =>
-                  choose.mutate(idea, {
-                    onSuccess: (result) => {
-                      if (result.ok && result.id)
-                        router.replace(`/travel/${result.id}` as Href);
-                    },
-                  })
-                }
-              />
-            </Animated.View>
-          ))}
+                <View className="flex-row flex-wrap gap-2">
+                  {idea.highlights.map((h) => (
+                    <View key={h} className="rounded-full bg-trip/12 px-3 py-1">
+                      <Text className="text-sm" style={{ color: colors.trip }}>
+                        {h}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+                <Text className="text-sm text-soft">
+                  {fmt(t.bestPeriod, { period: idea.bestPeriod })}
+                </Text>
+                <Text className="text-sm font-medium text-fg">
+                  {fmt(t.estimate, {
+                    min: whole(idea.budgetMin),
+                    max: whole(idea.budgetMax),
+                  })}
+                </Text>
+                <Button
+                  label={fmt(t.choose, { name: idea.destination })}
+                  loading={
+                    choose.isPending &&
+                    choose.variables?.destination === idea.destination
+                  }
+                  disabled={choose.isPending}
+                  onPress={() =>
+                    choose.mutate(idea, {
+                      onSuccess: (result) => {
+                        if (result.ok && result.id)
+                          router.replace(`/travel/${result.id}` as Href);
+                      },
+                    })
+                  }
+                />
+              </Animated.View>
+            ))}
+          </LinkedBlocks>
           <Text className="text-xs text-muted">{t.estimateHint}</Text>
           <Button
             label={t.again}
@@ -132,6 +135,7 @@ export default function NewTripScreen() {
       ) : (
         <View className="gap-7">
           <ChipGroup
+            linked
             label={t.days}
             options={DAYS.map((value) => ({
               value,
@@ -196,7 +200,9 @@ function Field({
 }) {
   return (
     <View className="gap-1">
-      <Text className="font-display text-xl text-fg">{label}</Text>
+      <Text className="font-display text-lg tracking-tight text-fg">
+        {label}
+      </Text>
       {children}
     </View>
   );

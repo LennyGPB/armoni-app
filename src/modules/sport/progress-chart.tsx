@@ -39,13 +39,17 @@ export function ProgressChart({
   const y = (v: number) =>
     PAD.top + (1 - (v - min) / span) * (H - PAD.top - PAD.bottom);
   const path = points
-    .map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`)
+    .map(
+      (p, i) =>
+        `${i === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`,
+    )
     .join(" ");
   const label = (v: number) =>
     fmt(t.progress.unit[unit], {
       value: Number.isInteger(v) ? v : v.toFixed(1),
     });
-  const date = (day: string) => formatDay(day, { day: "numeric", month: "short" });
+  const date = (day: string) =>
+    formatDay(day, { day: "numeric", month: "short" });
   const last = points.length - 1;
   const shown = active ?? last;
   const slot = width / Math.max(1, points.length);
@@ -53,7 +57,10 @@ export function ProgressChart({
   return (
     <View className="gap-2 rounded-3xl border border-fg/8 p-4">
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="flex-1 text-sm font-semibold text-fg" numberOfLines={1}>
+        <Text
+          className="flex-1 text-sm font-semibold text-fg"
+          numberOfLines={1}
+        >
           {title}
         </Text>
         <Text className="text-sm text-soft">
@@ -105,7 +112,13 @@ export function ProgressChart({
             </Svg>
             {/* Zones de tap, plus larges que les points. */}
             <View
-              style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                right: 0,
+                bottom: 0,
+              }}
               className="flex-row"
             >
               {points.map((p, i) => (

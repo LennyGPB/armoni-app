@@ -6,6 +6,7 @@ import { deviceLocale } from "@/i18n";
 import { DUMP_MESSAGES } from "@/i18n/dump-messages";
 import { useTravelT } from "@/i18n/travel-messages";
 import { rpcOk } from "@/lib/rpc";
+import { FieldBox, LiquidTube } from "@/modules/routines/liquid-parts";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
@@ -30,8 +31,10 @@ export function Working({ text }: { text: string }) {
       accessibilityRole="progressbar"
       className="flex-row items-center gap-5 rounded-4xl border border-fg/12 p-5"
     >
-      <Entity size="sm" lively />
-      <Text className="flex-1 font-display text-lg text-soft">{text}</Text>
+      <Entity size="md" lively />
+      <Text className="flex-1 font-display text-lg tracking-tight text-soft">
+        {text}
+      </Text>
     </View>
   );
 }
@@ -89,41 +92,47 @@ export function SettingsSheet({
         style={{ maxHeight: 560 }}
       >
         <Text className="font-display text-2xl text-fg">{t.trip.settings}</Text>
-        <View className="flex-row gap-4">
-          <View className="flex-1 gap-1">
+        <View className="gap-5">
+          <View className="gap-2">
             <Label>{t.trip.start}</Label>
-            <BareInput
-              accessibilityLabel={t.trip.start}
-              placeholder="2027-03-14"
-              value={form.start}
-              maxLength={10}
-              keyboardType="numbers-and-punctuation"
-              onChangeText={(start) => setForm((f) => ({ ...f, start }))}
-            />
+            <FieldBox>
+              <BareInput
+                accessibilityLabel={t.trip.start}
+                placeholder="2027-03-14"
+                value={form.start}
+                maxLength={10}
+                keyboardType="numbers-and-punctuation"
+                onChangeText={(start) => setForm((f) => ({ ...f, start }))}
+              />
+            </FieldBox>
           </View>
-          <View className="flex-1 gap-1">
+          <View className="gap-2">
             <Label>{t.trip.end}</Label>
-            <BareInput
-              accessibilityLabel={t.trip.end}
-              placeholder="2027-03-21"
-              value={form.end}
-              maxLength={10}
-              keyboardType="numbers-and-punctuation"
-              onChangeText={(end) => setForm((f) => ({ ...f, end }))}
-            />
+            <FieldBox>
+              <BareInput
+                accessibilityLabel={t.trip.end}
+                placeholder="2027-03-21"
+                value={form.end}
+                maxLength={10}
+                keyboardType="numbers-and-punctuation"
+                onChangeText={(end) => setForm((f) => ({ ...f, end }))}
+              />
+            </FieldBox>
           </View>
         </View>
-        <View className="gap-1">
+        <View className="gap-2">
           <Label>{t.trip.budget}</Label>
-          <BareInput
-            accessibilityLabel={t.trip.budget}
-            placeholder="1200"
-            value={form.budget}
-            keyboardType="decimal-pad"
-            onChangeText={(v) =>
-              setForm((f) => ({ ...f, budget: cleanAmount(v) }))
-            }
-          />
+          <FieldBox>
+            <BareInput
+              accessibilityLabel={t.trip.budget}
+              placeholder="1200"
+              value={form.budget}
+              keyboardType="decimal-pad"
+              onChangeText={(v) =>
+                setForm((f) => ({ ...f, budget: cleanAmount(v) }))
+              }
+            />
+          </FieldBox>
         </View>
         <Button
           label={t.trip.save}
@@ -209,28 +218,32 @@ export function BookingSheet({
             next[0] && setForm((f) => ({ ...f, kind: next[0] as BookingKind }))
           }
         />
-        <View className="flex-row gap-4">
-          <View className="flex-1 gap-1">
+        <View className="flex-row gap-3">
+          <View className="flex-[3] gap-2">
             <Label>{t.bookings.date}</Label>
-            <BareInput
-              accessibilityLabel={t.bookings.date}
-              placeholder="2027-03-14"
-              value={form.date}
-              maxLength={10}
-              keyboardType="numbers-and-punctuation"
-              onChangeText={(date) => setForm((f) => ({ ...f, date }))}
-            />
+            <FieldBox>
+              <BareInput
+                accessibilityLabel={t.bookings.date}
+                placeholder="2027-03-14"
+                value={form.date}
+                maxLength={10}
+                keyboardType="numbers-and-punctuation"
+                onChangeText={(date) => setForm((f) => ({ ...f, date }))}
+              />
+            </FieldBox>
           </View>
-          <View className="flex-1 gap-1">
+          <View className="flex-[2] gap-2">
             <Label>{t.bookings.time}</Label>
-            <BareInput
-              accessibilityLabel={t.bookings.time}
-              placeholder="09:30"
-              value={form.time}
-              maxLength={5}
-              keyboardType="numbers-and-punctuation"
-              onChangeText={(time) => setForm((f) => ({ ...f, time }))}
-            />
+            <FieldBox>
+              <BareInput
+                accessibilityLabel={t.bookings.time}
+                placeholder="09:30"
+                value={form.time}
+                maxLength={5}
+                keyboardType="numbers-and-punctuation"
+                onChangeText={(time) => setForm((f) => ({ ...f, time }))}
+              />
+            </FieldBox>
           </View>
         </View>
         <BareInput
@@ -270,18 +283,8 @@ export function Gauge({
 }) {
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (
-    <View
-      className="gap-2"
-      accessibilityRole="progressbar"
-      accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: 100, now: percent }}
-    >
-      <View className="h-2.5 overflow-hidden rounded-full bg-fg/8">
-        <View
-          className="h-full rounded-full"
-          style={{ width: `${percent}%`, backgroundColor: color }}
-        />
-      </View>
+    <View className="gap-2.5">
+      <LiquidTube percent={percent} color={color} label={label} />
       <Text className="text-sm text-muted">
         {label} · {percent} %
       </Text>

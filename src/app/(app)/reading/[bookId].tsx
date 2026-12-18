@@ -23,7 +23,11 @@ import {
   type ReadingStatus,
 } from "@/modules/reading/model";
 import { BookCover, RatingStars } from "@/modules/reading/parts";
-import { LinkedBlocks, LiquidTube } from "@/modules/routines/liquid-parts";
+import {
+  FieldBox,
+  LinkedBlocks,
+  LiquidTube,
+} from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
@@ -136,9 +140,20 @@ export default function BookScreen() {
                 accessibilityIgnoresInvertColors
               />
               <LinearGradient
-                colors={[colors.bg, `${colors.bg}80`, `${colors.bg}80`, colors.bg]}
+                colors={[
+                  colors.bg,
+                  `${colors.bg}80`,
+                  `${colors.bg}80`,
+                  colors.bg,
+                ]}
                 locations={[0, 0.2, 0.55, 1]}
-                style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                }}
               />
             </View>
           ) : null}
@@ -332,14 +347,16 @@ function ProgressBlock({ bookId, data }: { bookId: string; data: BookPage }) {
         label={fmt(t.progressLabel, { title: data.book.title })}
       />
       <View className="flex-row items-end gap-3">
-        <View className="w-20">
-          <BareInput
-            accessibilityLabel={t.detail.pageInput}
-            placeholder={t.detail.pagePlaceholder}
-            keyboardType="number-pad"
-            value={page}
-            onChangeText={(text) => setPage(text.replace(/\D/g, ""))}
-          />
+        <View className="w-24">
+          <FieldBox>
+            <BareInput
+              accessibilityLabel={t.detail.pageInput}
+              placeholder={t.detail.pagePlaceholder}
+              keyboardType="number-pad"
+              value={page}
+              onChangeText={(text) => setPage(text.replace(/\D/g, ""))}
+            />
+          </FieldBox>
         </View>
         <Text className="mb-3 flex-1 text-sm text-muted" numberOfLines={2}>
           {hint}

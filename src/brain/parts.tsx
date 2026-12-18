@@ -269,7 +269,7 @@ export function AskField({
         className={
           docked
             ? "max-h-40 min-h-11 flex-1 py-2.5 text-[15px] leading-6 text-fg"
-            : "max-h-48 min-h-12 flex-1 py-2 font-display text-xl leading-snug text-fg"
+            : "max-h-48 min-h-12 flex-1 py-2 font-display text-xl text-fg"
         }
         style={{ outlineStyle: "none" } as object}
       />

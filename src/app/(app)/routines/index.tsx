@@ -85,7 +85,9 @@ export default function RoutinesScreen() {
               tone="routine"
               icon={ListIcon}
               title={t.mine}
-              aside={<Text className="text-sm text-muted">{habits.length}</Text>}
+              aside={
+                <Text className="text-sm text-muted">{habits.length}</Text>
+              }
             >
               <View>
                 {habits.map((habit, i) => (
@@ -95,7 +97,10 @@ export default function RoutinesScreen() {
                     onPress={() => router.push(`/routines/${habit.id}`)}
                     className={`gap-0.5 py-2.5 active:opacity-60 ${i > 0 ? "border-t border-fg/8" : ""} ${habit.status === "PAUSED" ? "opacity-60" : ""}`}
                   >
-                    <Text className="text-base leading-snug text-fg" numberOfLines={2}>
+                    <Text
+                      className="text-base leading-snug text-fg"
+                      numberOfLines={2}
+                    >
                       {habit.name}
                     </Text>
                     <Text className="text-xs text-muted" numberOfLines={1}>
@@ -167,7 +172,9 @@ function TodayBlock({
             label={t.todayLabel}
           />
           {GROUPS.map((group) => {
-            const items = habits.filter((h) => (h.moment ?? "ANYTIME") === group);
+            const items = habits.filter(
+              (h) => (h.moment ?? "ANYTIME") === group,
+            );
             if (items.length === 0) return null;
             return (
               <View key={group} className="gap-1">

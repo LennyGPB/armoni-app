@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { useBudgetT } from "@/i18n/budget-messages";
+import { Drop } from "@/modules/routines/liquid-parts";
+import { useTheme } from "@/theme/theme";
 
 import { money, type ExpenseView } from "./model";
 
@@ -78,6 +80,7 @@ export function ExpenseRow({
   onPress: () => void;
 }) {
   const t = useBudgetT();
+  const { colors } = useTheme();
   const sub =
     detail ??
     (e.kind === "REFUND"
@@ -90,8 +93,9 @@ export function ExpenseRow({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="flex-row items-center gap-3 py-2.5"
+      className="flex-row items-center gap-3 py-2.5 active:opacity-60"
     >
+      {detail ? null : <Drop color={colors.budget} />}
       <View className="flex-1">
         <Text className="text-base text-fg" numberOfLines={1}>
           {e.label}
@@ -114,7 +118,9 @@ export function ExpenseRow({
 export function Figure({ value, label }: { value: string; label: string }) {
   return (
     <View className="flex-1 gap-0.5 rounded-3xl border border-fg/12 px-4 py-3">
-      <Text className="font-display text-2xl text-fg">{value}</Text>
+      <Text className="font-display text-2xl tracking-tight text-fg">
+        {value}
+      </Text>
       <Text className="text-xs text-muted" numberOfLines={1}>
         {label}
       </Text>
@@ -123,5 +129,5 @@ export function Figure({ value, label }: { value: string; label: string }) {
 }
 
 export function Muted({ children }: { children: ReactNode }) {
-  return <Text className="text-base text-muted">{children}</Text>;
+  return <Text className="text-sm text-muted">{children}</Text>;
 }

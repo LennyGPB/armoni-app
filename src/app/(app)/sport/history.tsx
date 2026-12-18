@@ -63,81 +63,83 @@ export default function HistoryScreen() {
       ) : (
         <Animated.View entering={FadeInDown.duration(300)}>
           <LinkedBlocks>
-          {byMonth(entries).map((group) => (
-            <ToneBlock
-              key={group.month}
-              tone="sport"
-              icon={ListIcon}
-              title={formatDay(`${group.month}-15`, {
-                month: "long",
-                year: "numeric",
-              })}
-            >
-              {group.entries.map((entry, i) => (
-                <View
-                  key={entry.id}
-                  className={`flex-row items-center gap-4 py-2.5 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                >
-                  <Drop
-                    size={12}
-                    color={
-                      entry.kind === "PLANNED"
-                        ? colors.sport
-                        : `${colors.sport}73`
-                    }
-                  />
-                  <View className="flex-1 gap-0.5">
-                    <Text
-                      className="font-medium text-base text-fg"
-                      numberOfLines={1}
-                    >
-                      {entry.title}
-                    </Text>
-                    <Text className="text-xs text-muted" numberOfLines={1}>
-                      {[
-                        formatDay(entry.date, {
-                          weekday: "long",
-                          day: "numeric",
-                          month: "long",
-                        }),
-                        entry.kind === "PLANNED"
-                          ? t.history.planned
-                          : t.history.free,
-                        entry.durationMin
-                          ? fmt(t.history.minutes, { count: entry.durationMin })
-                          : null,
-                        entry.distanceKm
-                          ? fmt(t.history.km, { value: entry.distanceKm })
-                          : null,
-                        entry.sets
-                          ? fmt(t.history.sets, { count: entry.sets })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Text>
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t.history.delete}
-                    hitSlop={8}
-                    onPress={() => {
-                      setRemoved((ids) => [...ids, entry.id]);
-                      remove.mutate(entry.id, {
-                        onError: () =>
-                          setRemoved((ids) =>
-                            ids.filter((id) => id !== entry.id),
-                          ),
-                      });
-                    }}
-                    className="size-9 items-center justify-center rounded-full"
+            {byMonth(entries).map((group) => (
+              <ToneBlock
+                key={group.month}
+                tone="sport"
+                icon={ListIcon}
+                title={formatDay(`${group.month}-15`, {
+                  month: "long",
+                  year: "numeric",
+                })}
+              >
+                {group.entries.map((entry, i) => (
+                  <View
+                    key={entry.id}
+                    className={`flex-row items-center gap-4 py-2.5 ${i > 0 ? "border-t border-fg/8" : ""}`}
                   >
-                    <CloseIcon size={18} color={colors.muted} />
-                  </Pressable>
-                </View>
-              ))}
-            </ToneBlock>
-          ))}
+                    <Drop
+                      size={12}
+                      color={
+                        entry.kind === "PLANNED"
+                          ? colors.sport
+                          : `${colors.sport}73`
+                      }
+                    />
+                    <View className="flex-1 gap-0.5">
+                      <Text
+                        className="font-medium text-base text-fg"
+                        numberOfLines={1}
+                      >
+                        {entry.title}
+                      </Text>
+                      <Text className="text-xs text-muted" numberOfLines={1}>
+                        {[
+                          formatDay(entry.date, {
+                            weekday: "long",
+                            day: "numeric",
+                            month: "long",
+                          }),
+                          entry.kind === "PLANNED"
+                            ? t.history.planned
+                            : t.history.free,
+                          entry.durationMin
+                            ? fmt(t.history.minutes, {
+                                count: entry.durationMin,
+                              })
+                            : null,
+                          entry.distanceKm
+                            ? fmt(t.history.km, { value: entry.distanceKm })
+                            : null,
+                          entry.sets
+                            ? fmt(t.history.sets, { count: entry.sets })
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </Text>
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t.history.delete}
+                      hitSlop={8}
+                      onPress={() => {
+                        setRemoved((ids) => [...ids, entry.id]);
+                        remove.mutate(entry.id, {
+                          onError: () =>
+                            setRemoved((ids) =>
+                              ids.filter((id) => id !== entry.id),
+                            ),
+                        });
+                      }}
+                      className="size-9 items-center justify-center rounded-full"
+                    >
+                      <CloseIcon size={18} color={colors.muted} />
+                    </Pressable>
+                  </View>
+                ))}
+              </ToneBlock>
+            ))}
           </LinkedBlocks>
         </Animated.View>
       )}

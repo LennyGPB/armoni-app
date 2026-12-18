@@ -33,6 +33,7 @@ import {
   toDraft,
   type ExpenseDraft,
 } from "@/modules/budget/sheets";
+import { LinkedBlocks, LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { ChipGroup } from "@/ui/chips";
@@ -112,6 +113,7 @@ export default function BudgetMoreScreen() {
       }
     >
       <ChipGroup
+        linked
         options={BUDGET_PERIODS.map((p) => ({
           value: p,
           label: t.budget.period[p],
@@ -131,13 +133,15 @@ export default function BudgetMoreScreen() {
       ) : isError || !data ? (
         <Muted>{t.budget.sheet.error}</Muted>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
-          <Hero data={data} open={setSheet} />
-          {data.suggestions.length > 0 ? <Suggestions data={data} /> : null}
-          <Categories data={data} />
-          <Expenses data={data} open={setSheet} />
-          <Goals data={data} open={setSheet} />
-          <Subscriptions data={data} open={setSheet} />
+        <Animated.View entering={FadeInDown.duration(300)} className="gap-6">
+          <LinkedBlocks>
+            <Hero data={data} open={setSheet} />
+            {data.suggestions.length > 0 ? <Suggestions data={data} /> : null}
+            <Categories data={data} />
+            <Expenses data={data} open={setSheet} />
+            <Goals data={data} open={setSheet} />
+            <Subscriptions data={data} open={setSheet} />
+          </LinkedBlocks>
           <Pressable
             accessibilityRole="link"
             onPress={() =>
@@ -145,10 +149,10 @@ export default function BudgetMoreScreen() {
             }
             className="flex-row items-center gap-2 self-start py-2"
           >
-            <Text className="text-[15px] font-semibold text-fg">
+            <Text className="font-medium text-sm text-muted">
               {t.budget.summary.link}
             </Text>
-            <ArrowRightIcon size={18} color={colors.fg} />
+            <ArrowRightIcon size={16} color={colors.muted} />
           </Pressable>
         </Animated.View>
       )}
@@ -179,13 +183,14 @@ export default function BudgetMoreScreen() {
 function Hero({ data, open }: { data: BudgetPage; open: Open }) {
   const t = useBudgetT();
   const h = t.budget.hero;
+  const { colors } = useTheme();
   const m = (minor: number) => money(minor, data.mainCurrency);
   const env = data.envelope;
   return (
     <ToneBlock tone="budget" icon={WalletIcon} title={h.spent}>
       <View className="gap-1">
         <View className="flex-row flex-wrap items-baseline gap-x-2">
-          <Text className="font-display text-5xl leading-[56px] text-fg">
+          <Text className="font-display text-5xl leading-[56px] tracking-tight text-fg">
             {m(data.totals.total)}
           </Text>
           {env ? (
@@ -204,8 +209,12 @@ function Hero({ data, open }: { data: BudgetPage; open: Open }) {
         ) : null}
       </View>
       {env ? (
-        <View className="gap-2.5">
-          <Gauge ratio={env.status.ratio} label={h.gauge} />
+        <View className="gap-3 pt-2">
+          <LiquidTube
+            percent={env.status.ratio * 100}
+            color={colors.budget}
+            label={h.gauge}
+          />
           <Text
             className={`text-sm font-medium ${env.status.level === "over" ? "text-danger" : "text-soft"}`}
           >
@@ -219,7 +228,9 @@ function Hero({ data, open }: { data: BudgetPage; open: Open }) {
             </Text>
           ) : null}
         </View>
-      ) : null}
+      ) : (
+        <Text className="text-sm text-muted">{h.noEnvelope}</Text>
+      )}
       <TextAction
         label={env ? h.editEnvelope : h.setEnvelope}
         onPress={() =>
@@ -267,7 +278,7 @@ function Suggestions({ data }: { data: BudgetPage }) {
     .join(" ");
   return (
     <ToneBlock tone="entity" icon={BoltIcon} title={s.title}>
-      <Text className="text-base leading-6 text-soft">{text}</Text>
+      <Text className="text-sm leading-6 text-soft">{text}</Text>
       <Button
         label={s.accept}
         variant="secondary"
@@ -327,9 +338,9 @@ function Expenses({ data, open }: { data: BudgetPage; open: Open }) {
       {days.size === 0 ? (
         <Muted>{t.budget.expenses.empty}</Muted>
       ) : (
-        [...days].map(([day, lines]) => (
-          <View key={day}>
-            <Text className="pt-1 text-xs font-semibold uppercase tracking-widest text-muted">
+        [...days].map(([day, lines], i) => (
+          <View key={day} className={i > 0 ? "border-t border-fg/8 pt-2" : ""}>
+            <Text className="pt-1 text-xs font-semibold uppercase tracking-[2px] text-muted">
               {dayLabel(day)}
             </Text>
             {lines.map((e) => (
@@ -350,6 +361,7 @@ function Expenses({ data, open }: { data: BudgetPage; open: Open }) {
 function Goals({ data, open }: { data: BudgetPage; open: Open }) {
   const t = useBudgetT();
   const g = t.budget.goals;
+  const { colors } = useTheme();
   const m = (minor: number) => money(minor, data.mainCurrency);
   return (
     <ToneBlock
@@ -369,10 +381,13 @@ function Goals({ data, open }: { data: BudgetPage; open: Open }) {
       }
     >
       {data.goals.length === 0 ? <Muted>{g.empty}</Muted> : null}
-      {data.goals.map((goal) => {
+      {data.goals.map((goal, i) => {
         const p = goal.progress;
         return (
-          <View key={goal.id} className="gap-3 border-t border-fg/8 pt-3">
+          <View
+            key={goal.id}
+            className={`gap-4 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
+          >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${g.edit} · ${goal.name}`}
@@ -389,7 +404,9 @@ function Goals({ data, open }: { data: BudgetPage; open: Open }) {
               }
               className="gap-0.5"
             >
-              <Text className="font-display text-lg text-fg">{goal.name}</Text>
+              <Text className="font-display text-lg tracking-tight text-fg">
+                {goal.name}
+              </Text>
               <Text className="text-sm text-soft">
                 {p.target > 0
                   ? fmt(g.saved, { saved: m(p.saved), target: m(p.target) })
@@ -397,8 +414,9 @@ function Goals({ data, open }: { data: BudgetPage; open: Open }) {
               </Text>
             </Pressable>
             {p.target > 0 ? (
-              <Gauge
-                ratio={p.ratio}
+              <LiquidTube
+                percent={p.ratio * 100}
+                color={colors.budget}
                 label={fmt(g.gauge, { name: goal.name })}
               />
             ) : null}
@@ -451,10 +469,13 @@ function Subscriptions({ data, open }: { data: BudgetPage; open: Open }) {
       }
     >
       {data.subscriptions.length === 0 ? <Muted>{s.empty}</Muted> : null}
-      {data.subscriptions.map((sub) => (
-        <View key={sub.id} className="flex-row items-center gap-3 py-1.5">
+      {data.subscriptions.map((sub, i) => (
+        <View
+          key={sub.id}
+          className={`flex-row items-center gap-3 py-2 ${i > 0 ? "border-t border-fg/8" : ""}`}
+        >
           <View className="flex-1">
-            <Text className="text-base text-fg" numberOfLines={1}>
+            <Text className="font-medium text-base text-fg" numberOfLines={1}>
               {sub.name}
             </Text>
             <Text

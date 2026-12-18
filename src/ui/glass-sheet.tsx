@@ -10,6 +10,7 @@ import Animated, { FadeIn, SlideInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/theme/theme";
+import { bottomSpace } from "@/ui/bottom-space";
 
 /**
  * Feuille du bas classique : collée au bas de l'écran, opaque, coins du haut arrondis,
@@ -59,7 +60,7 @@ export function GlassSheet({
             backgroundColor: colors.bg,
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
-            paddingBottom: Math.max(insets.bottom, 16),
+            paddingBottom: bottomSpace(insets.bottom),
           }}
         >
           <View

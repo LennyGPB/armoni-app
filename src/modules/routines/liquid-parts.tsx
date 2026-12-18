@@ -223,7 +223,12 @@ export function OutlineNeck() {
         zIndex: 1,
       }}
     >
-      <Svg width={112} height={24} viewBox="0 0 120 32" preserveAspectRatio="none">
+      <Svg
+        width={112}
+        height={24}
+        viewBox="0 0 120 32"
+        preserveAspectRatio="none"
+      >
         <Path
           d="M0-2H120V0C88 0 78 9 74 16C78 23 88 32 120 32V34H0V32C32 32 42 23 46 16C42 9 32 0 0 0Z"
           fill={colors.bg}
@@ -289,6 +294,18 @@ export function Stat({
       <Text className="text-xs text-muted" numberOfLines={2}>
         {label}
       </Text>
+    </View>
+  );
+}
+
+/**
+ * Cadre d'un champ court (page, montant, date) : `BareInput` n'a plus de trait, un petit champ
+ * prérempli doit quand même se lire comme un champ.
+ */
+export function FieldBox({ children }: { children: ReactNode }) {
+  return (
+    <View className="rounded-2xl border border-fg/12 bg-surface pl-1 pr-2">
+      {children}
     </View>
   );
 }

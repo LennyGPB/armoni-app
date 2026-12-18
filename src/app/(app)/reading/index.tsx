@@ -77,7 +77,10 @@ export default function ReadingScreen() {
         <Text className="flex-1 text-base text-muted" numberOfLines={1}>
           {t.add.trigger}
         </Text>
-        <View className="size-11 items-center justify-center bg-accent" style={BLOB}>
+        <View
+          className="size-11 items-center justify-center bg-accent"
+          style={BLOB}
+        >
           <PlusIcon size={18} color={colors.onAccent} strokeWidth={2.4} />
         </View>
       </Pressable>
@@ -315,7 +318,10 @@ function Recos({ recos }: { recos: Recommendation[] }) {
                 onPress={() => setOpened(reco)}
                 className="h-[368px] overflow-hidden rounded-[28px] p-4 active:opacity-90"
               >
-                <AmbientCover uri={reco.book.coverUrl} scrim={[0.1, 0.2, 0.8]} />
+                <AmbientCover
+                  uri={reco.book.coverUrl}
+                  scrim={[0.1, 0.2, 0.8]}
+                />
                 <View className="flex-row items-start justify-between gap-2">
                   <MediaPill label={t.recos.short[reco.category]} />
                   <Pressable
@@ -327,7 +333,11 @@ function Recos({ recos }: { recos: Recommendation[] }) {
                     onPress={() => respond(reco, "add")}
                     className="-mr-1 -mt-1 size-10 items-center justify-center rounded-full bg-accent active:opacity-80"
                   >
-                    <PlusIcon size={18} color={colors.onAccent} strokeWidth={2.4} />
+                    <PlusIcon
+                      size={18}
+                      color={colors.onAccent}
+                      strokeWidth={2.4}
+                    />
                   </Pressable>
                 </View>
                 <View className="mt-3 items-center">

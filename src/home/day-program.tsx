@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
-import { deviceLocale } from "@/i18n";
+import { deviceLocale, useT } from "@/i18n";
 import { MODULES } from "@/onboarding/model";
 import {
   DumbbellIcon,
@@ -100,7 +100,13 @@ function CheckLine({
 }
 
 /** Heure (ou date du retard) en pastille, largeur fixe : les titres s'alignent. */
-function TimePill({ when, overdue }: { when: string | null; overdue: boolean }) {
+function TimePill({
+  when,
+  overdue,
+}: {
+  when: string | null;
+  overdue: boolean;
+}) {
   const box = overdue ? "bg-accent/12" : when ? "bg-fg/6" : "";
   const text = overdue ? "text-accent" : when ? "text-soft" : "text-muted";
   return (
@@ -116,6 +122,7 @@ function TimePill({ when, overdue }: { when: string | null; overdue: boolean }) 
  */
 export function DayProgram({ data }: { data: HomeData }) {
   const t = useHomeT();
+  const tc = useT();
   const taskStatus = useTaskStatus();
   const habitToggle = useHabitToggle();
 
@@ -183,6 +190,18 @@ export function DayProgram({ data }: { data: HomeData }) {
               {fmt(t.brief.todayCount, { done, total })}
             </Text>
           </View>
+        ) : null}
+        {/* Journée déjà remplie : « + » pour ajouter (sinon la ligne « journée libre » l'a déjà). */}
+        {visible.length + data.overdue.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tc.tabs.dump}
+            hitSlop={8}
+            onPress={() => router.push("/dump")}
+            className="ml-auto active:opacity-70"
+          >
+            <BlobAction tone="entity" icon={PlusIcon} />
+          </Pressable>
         ) : null}
       </View>
 

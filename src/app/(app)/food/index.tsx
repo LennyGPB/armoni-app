@@ -232,7 +232,9 @@ function Planned({
                           {meal.recipe.title}
                         </Text>
                         <Text className="text-xs text-muted">
-                          {(meal.slot === "LUNCH" ? t.week.lunch : t.week.dinner) +
+                          {(meal.slot === "LUNCH"
+                            ? t.week.lunch
+                            : t.week.dinner) +
                             (meal.status !== "PLANNED"
                               ? ` · ${t.week.status[meal.status]}`
                               : "")}
@@ -386,7 +388,9 @@ function Tonight({ data }: { data: FoodPage }) {
               <View className="gap-3">
                 <Button
                   label={t.tonight.recipe}
-                  trailing={<ArrowRightIcon size={18} color={colors.onAccent} />}
+                  trailing={
+                    <ArrowRightIcon size={18} color={colors.onAccent} />
+                  }
                   onPress={() =>
                     router.push(`/food/recipe/${tonight.id}` as Href)
                   }

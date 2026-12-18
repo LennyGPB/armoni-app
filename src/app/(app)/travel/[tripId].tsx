@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useTravelT } from "@/i18n/travel-messages";
+import { TonePill } from "@/modules/routines/liquid-parts";
 import { daysUntil, fmt, formatDay, useTrip } from "@/modules/travel/model";
 import { SettingsSheet } from "@/modules/travel/parts";
 import {
@@ -14,7 +15,6 @@ import {
   PrepSection,
 } from "@/modules/travel/sections";
 import { useTheme } from "@/theme/theme";
-import { Pill } from "@/ui/check-row";
 import { ChipGroup } from "@/ui/chips";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
@@ -40,7 +40,8 @@ export default function TripScreen() {
       onRefresh={() => void refetch()}
       aside={
         trip && data ? (
-          <Pill
+          <TonePill
+            color={colors.trip}
             label={
               trip.phase === "UPCOMING" && trip.startDate
                 ? fmt(t.countdown, {
@@ -97,6 +98,7 @@ export default function TripScreen() {
           </View>
 
           <ChipGroup
+            linked
             options={TABS.map((value) => ({
               value,
               label: t.trip.tabs[value],

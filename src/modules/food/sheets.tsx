@@ -49,55 +49,6 @@ export function WishSheet({
   );
 }
 
-/** Modifier la semaine en langage naturel, ou refaire le planning. */
-export function ChangeSheet({
-  open,
-  onClose,
-  onSubmit,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onSubmit: (instruction: string | null) => void;
-}) {
-  const t = useFoodT().change;
-  const [text, setText] = useState("");
-  const submit = (value: string | null) => {
-    onSubmit(value);
-    setText("");
-    onClose();
-  };
-  return (
-    <GlassSheet open={open} onClose={onClose}>
-      <View className="gap-5">
-        <View className="gap-1.5">
-          <Text className="font-display text-2xl text-fg">{t.title}</Text>
-          <Text className="text-sm text-muted">{t.hint}</Text>
-        </View>
-        <BareInput
-          accessibilityLabel={t.title}
-          placeholder={t.placeholder}
-          value={text}
-          onChangeText={setText}
-          maxLength={300}
-          autoFocus
-        />
-        <View className="gap-2">
-          <Button
-            label={t.apply}
-            disabled={!text.trim()}
-            onPress={() => submit(text.trim())}
-          />
-          <Button
-            label={t.regenerate}
-            variant="ghost"
-            onPress={() => submit(null)}
-          />
-        </View>
-      </View>
-    </GlassSheet>
-  );
-}
-
 /** Préférences : personnes, repas à planifier, goûts, budget courses. */
 export function PrefsSheet({
   open,

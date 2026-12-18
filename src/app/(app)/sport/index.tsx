@@ -180,7 +180,12 @@ function Today({ data }: { data: SportPage }) {
               borderBottomLeftRadius: 20,
             }}
           >
-            <Svg width={20} height={20} viewBox="0 0 24 24" style={{ marginLeft: 2 }}>
+            <Svg
+              width={20}
+              height={20}
+              viewBox="0 0 24 24"
+              style={{ marginLeft: 2 }}
+            >
               <Path d="M8 5.5v13l11-6.5z" fill={colors.onAccent} />
             </Svg>
           </View>
@@ -228,7 +233,11 @@ function Drop({
       : status === "free"
         ? { backgroundColor: `${color}73` }
         : status === "today"
-          ? { borderWidth: 2, borderStyle: "dashed" as const, borderColor: color }
+          ? {
+              borderWidth: 2,
+              borderStyle: "dashed" as const,
+              borderColor: color,
+            }
           : status === "upcoming"
             ? { borderWidth: 2, borderColor: `${color}99` }
             : { backgroundColor: muted };
