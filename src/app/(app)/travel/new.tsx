@@ -3,12 +3,12 @@ import { LiquidButton } from "@/ui/liquid-button";
 import { PlaneIcon } from "@/ui/icons";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import { View } from "react-native";
 
 import { useTravelT } from "@/i18n/travel-messages";
+import { useTravelOwnT } from "@/i18n/travel-own-messages";
 import { rpc } from "@/lib/rpc";
-import { money } from "@/modules/cards";
+import { IdeaSlider } from "@/modules/travel/idea-slider";
 import {
   cleanAmount,
   fmt,
@@ -16,19 +16,17 @@ import {
   useTravelMutation,
   type DestinationIdea,
 } from "@/modules/travel/model";
-import { LinkedBlocks } from "@/modules/routines/liquid-parts";
-import { Failed } from "@/modules/travel/parts";
-import { useTheme } from "@/theme/theme";
+import { Failed, Field } from "@/modules/travel/parts";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { Page } from "@/ui/page";
 
 const DAYS = ["3", "5", "7", "10", "14"];
 
-/** Assistant « trouver une destination » : quelques questions, puis 3 propositions. */
+/** Assistant « trouver une destination » : quelques questions, puis 3 propositions, une par carte. */
 export default function NewTripScreen() {
   const t = useTravelT().assistant;
-  const { colors } = useTheme();
+  const own = useTravelOwnT();
   const currency = useTravelCurrency().data?.currency ?? "EUR";
   const [form, setForm] = useState({
     days: "5",
@@ -47,93 +45,66 @@ export default function NewTripScreen() {
       from: form.from.trim() || null,
     }),
   );
-  const choose = useTravelMutation((idea: DestinationIdea) =>
-    rpc<{ ok: boolean; id?: string }>("travel", "chooseDestination", {
-      ...idea,
-      period: form.month.trim() || null,
-    }),
-  );
-  const whole = (value: number) => money(Math.round(value * 100), currency);
+  const [index, setIndex] = useState(0);
+  const choose = useTravelMutation(async (idea: DestinationIdea) => {
+    const result = await rpc<{ ok: boolean; id?: string }>(
+      "travel",
+      "chooseDestination",
+      { ...idea, period: form.month.trim() || null },
+    );
+    if (!result.ok || !result.id) throw new Error("choose_destination");
+    return result.id;
+  });
+  const found = !search.isPending && ideas && ideas.length > 0 ? ideas : null;
+  const shown = found?.[index];
 
   const run = () =>
     search.mutate(undefined, {
-      onSuccess: (result) => setIdeas(result),
+      onSuccess: (result) => {
+        setIndex(0);
+        setIdeas(result);
+      },
       onError: () => setIdeas([]),
     });
 
   return (
     <Page
-      title={t.title}
+      title={found ? fmt(own.ideas, { count: found.length }) : t.title}
       backLabel={t.back}
       footer={
-        !search.isPending && !(ideas && ideas.length > 0) ? (
+        search.isPending ? null : shown ? (
+          <LiquidButton
+            label={fmt(t.choose, { name: shown.destination })}
+            loading={choose.isPending}
+            onPress={() =>
+              choose.mutate(shown, {
+                onSuccess: (id) => router.replace(`/travel/${id}` as Href),
+              })
+            }
+          />
+        ) : (
           <LiquidButton label={t.search} onPress={run} />
-        ) : null
+        )
       }
     >
       {search.isPending ? (
         <Hero tone="trip" icon={PlaneIcon} title={t.searching} />
-      ) : ideas && ideas.length > 0 ? (
-        <View className="gap-4">
-          <LinkedBlocks>
-            {ideas.map((idea, index) => (
-              <Animated.View
-                key={idea.destination}
-                entering={FadeInDown.delay(index * 100).duration(300)}
-                className="gap-3 rounded-4xl border border-fg/12 p-5"
-              >
-                <View className="gap-0.5">
-                  <Text className="font-display text-2xl tracking-tight text-fg">
-                    {idea.destination}
-                  </Text>
-                  <Text className="text-sm text-muted">{idea.country}</Text>
-                </View>
-                <Text className="text-base leading-6 text-soft">
-                  {idea.reason}
-                </Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {idea.highlights.map((h) => (
-                    <View key={h} className="rounded-full bg-trip/12 px-3 py-1">
-                      <Text className="text-sm" style={{ color: colors.trip }}>
-                        {h}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-                <Text className="text-sm text-soft">
-                  {fmt(t.bestPeriod, { period: idea.bestPeriod })}
-                </Text>
-                <Text className="text-sm font-medium text-fg">
-                  {fmt(t.estimate, {
-                    min: whole(idea.budgetMin),
-                    max: whole(idea.budgetMax),
-                  })}
-                </Text>
-                <Button
-                  label={fmt(t.choose, { name: idea.destination })}
-                  loading={
-                    choose.isPending &&
-                    choose.variables?.destination === idea.destination
-                  }
-                  disabled={choose.isPending}
-                  onPress={() =>
-                    choose.mutate(idea, {
-                      onSuccess: (result) => {
-                        if (result.ok && result.id)
-                          router.replace(`/travel/${result.id}` as Href);
-                      },
-                    })
-                  }
-                />
-              </Animated.View>
-            ))}
-          </LinkedBlocks>
-          <Text className="text-xs text-muted">{t.estimateHint}</Text>
-          <Button
-            label={t.again}
-            variant="ghost"
-            onPress={() => setIdeas(null)}
-          />
+      ) : found ? (
+        <View className="gap-5">
+          <IdeaSlider ideas={found} currency={currency} onIndex={setIndex} />
+          {choose.isError ? <Failed text={own.error} /> : null}
+          <View className="flex-row flex-wrap justify-center">
+            <Button
+              label={t.again}
+              variant="ghost"
+              onPress={() => setIdeas(null)}
+            />
+            <Button
+              label={own.create}
+              variant="ghost"
+              onPress={() => router.push("/travel/edit" as Href)}
+            />
+          </View>
         </View>
       ) : (
         <View className="gap-7">
@@ -191,22 +162,5 @@ export default function NewTripScreen() {
         </View>
       )}
     </Page>
-  );
-}
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <View className="gap-1">
-      <Text className="font-display text-lg tracking-tight text-fg">
-        {label}
-      </Text>
-      {children}
-    </View>
   );
 }

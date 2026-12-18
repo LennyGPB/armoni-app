@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { HOME_KEY } from "@/home/model";
 import { useTravelT } from "@/i18n/travel-messages";
+import { useTravelOwnT } from "@/i18n/travel-own-messages";
 import { rpc, rpcOk } from "@/lib/rpc";
 import { money } from "@/modules/cards";
 import {
@@ -419,6 +420,7 @@ export function BookingsSection({ data }: Props) {
 
 export function BudgetSection({ data }: Props) {
   const t = useTravelT().budget;
+  const own = useTravelOwnT();
   const { colors } = useTheme();
   const { trip, currency } = data;
   const cash = (minor: number) => money(minor, currency);
@@ -459,7 +461,7 @@ export function BudgetSection({ data }: Props) {
               </Text>
             </>
           ) : (
-            <Text className="text-sm text-muted">{t.none}</Text>
+            <Text className="text-sm text-muted">{own.noBudget}</Text>
           )}
         </ToneBlock>
       </LinkedBlocks>

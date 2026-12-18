@@ -1,12 +1,12 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useTravelT } from "@/i18n/travel-messages";
+import { useTravelOwnT } from "@/i18n/travel-own-messages";
 import { TonePill } from "@/modules/routines/liquid-parts";
 import { daysUntil, fmt, formatDay, useTrip } from "@/modules/travel/model";
-import { SettingsSheet } from "@/modules/travel/parts";
 import {
   BookingsSection,
   BudgetSection,
@@ -25,11 +25,11 @@ type Tab = (typeof TABS)[number];
 /** Un voyage : en-tête (dates, réglages), puis une partie à la fois. */
 export default function TripScreen() {
   const t = useTravelT();
+  const own = useTravelOwnT();
   const { colors } = useTheme();
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
   const { data, isPending, isError, refetch, isRefetching } = useTrip(tripId);
   const [picked, setPicked] = useState<Tab | null>(null);
-  const [settings, setSettings] = useState(false);
   const trip = data?.trip;
   const tab: Tab = picked ?? (trip?.phase === "DONE" ? "journal" : "itinerary");
 
@@ -69,8 +69,13 @@ export default function TripScreen() {
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t.trip.settings}
-              onPress={() => setSettings(true)}
+              accessibilityLabel={own.edit}
+              onPress={() =>
+                router.push({
+                  pathname: "/travel/edit",
+                  params: { id: trip.id },
+                } as Href)
+              }
               className="flex-row items-center gap-2 self-start"
             >
               {trip.startDate || trip.period ? (
@@ -87,7 +92,7 @@ export default function TripScreen() {
                 className="text-sm font-semibold"
                 style={{ color: colors.trip }}
               >
-                {t.trip.settings}
+                {own.editShort}
               </Text>
             </Pressable>
             {trip.notes ? (
@@ -118,14 +123,6 @@ export default function TripScreen() {
           ) : (
             <JournalSection data={data} />
           )}
-
-          {settings ? (
-            <SettingsSheet
-              open
-              onClose={() => setSettings(false)}
-              trip={trip}
-            />
-          ) : null}
         </Animated.View>
       )}
     </Page>

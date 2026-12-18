@@ -33,6 +33,7 @@ const GUARDED = [
   "food/recipe/[mealId]",
   "travel/index",
   "travel/new",
+  "travel/edit",
   "travel/[tripId]",
 ] as const;
 

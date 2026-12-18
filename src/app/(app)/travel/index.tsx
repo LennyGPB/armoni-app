@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useTravelT } from "@/i18n/travel-messages";
+import { useTravelOwnT } from "@/i18n/travel-own-messages";
 import { LinkedBlocks, TonePill } from "@/modules/routines/liquid-parts";
 import { Gauge } from "@/modules/travel/parts";
 import {
@@ -16,7 +17,14 @@ import {
   type TripSummary,
 } from "@/modules/travel/model";
 import { useTheme } from "@/theme/theme";
-import { ArrowRightIcon, ListIcon, PlaneIcon, SunIcon } from "@/ui/icons";
+import { Button } from "@/ui/button";
+import {
+  ArrowRightIcon,
+  ListIcon,
+  PlaneIcon,
+  PlusIcon,
+  SunIcon,
+} from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -26,6 +34,7 @@ const open = (id: string) => router.push(`/travel/${id}` as Href);
 /** Voyage : le prochain voyage en grand, les idées, les voyages passés. */
 export default function TravelScreen() {
   const t = useTravelT();
+  const own = useTravelOwnT();
   const { colors } = useTheme();
   const { data, isPending, isError, refetch, isRefetching } = useTravel();
 
@@ -165,6 +174,13 @@ export default function TravelScreen() {
               ) : null,
             )}
           </LinkedBlocks>
+
+          <Button
+            label={own.create}
+            variant="secondary"
+            icon={<PlusIcon size={18} color={colors.fg} />}
+            onPress={() => router.push("/travel/edit" as Href)}
+          />
         </Animated.View>
       )}
     </Page>

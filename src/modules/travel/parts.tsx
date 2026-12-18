@@ -1,6 +1,5 @@
 import { PlaneIcon } from "@/ui/icons";
-import { router, type Href } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { deviceLocale } from "@/i18n";
@@ -15,11 +14,9 @@ import { GlassSheet } from "@/ui/glass-sheet";
 
 import {
   BOOKING_KINDS,
-  cleanAmount,
   isDay,
   useTravelMutation,
   type BookingKind,
-  type TripView,
 } from "./model";
 
 export const bookingKindLabel = (kind: string) =>
@@ -55,107 +52,21 @@ function Label({ children }: { children: string }) {
   return <Text className="text-sm font-semibold text-muted">{children}</Text>;
 }
 
-/** Dates (AAAA-MM-JJ) et budget, suppression du voyage. */
-export function SettingsSheet({
-  open,
-  onClose,
-  trip,
+/** Une question et son champ « page blanche ». */
+export function Field({
+  label,
+  children,
 }: {
-  open: boolean;
-  onClose: () => void;
-  trip: TripView;
+  label: string;
+  children: ReactNode;
 }) {
-  const t = useTravelT();
-  const [form, setForm] = useState({
-    start: trip.startDate ?? "",
-    end: trip.endDate ?? "",
-    budget: trip.budgetMinor ? String(trip.budgetMinor / 100) : "",
-  });
-  const save = useTravelMutation(() =>
-    rpcOk("travel", "updateTrip", trip.id, {
-      startDate: form.start || null,
-      endDate: form.end || null,
-      budget: Number(form.budget) > 0 ? Number(form.budget) : null,
-    }),
-  );
-  const remove = useTravelMutation(() =>
-    rpcOk("travel", "deleteTrip", trip.id),
-  );
-  const valid =
-    (!form.start || isDay(form.start)) &&
-    (!form.end || (isDay(form.end) && (!form.start || form.end >= form.start)));
-
   return (
-    <GlassSheet open={open} onClose={onClose}>
-      <ScrollView
-        contentContainerClassName="gap-5 pb-2"
-        keyboardShouldPersistTaps="handled"
-        style={{ maxHeight: 560 }}
-      >
-        <Text className="font-display text-2xl text-fg">{t.trip.settings}</Text>
-        <View className="gap-5">
-          <View className="gap-2">
-            <Label>{t.trip.start}</Label>
-            <FieldBox>
-              <BareInput
-                accessibilityLabel={t.trip.start}
-                placeholder="2027-03-14"
-                value={form.start}
-                maxLength={10}
-                keyboardType="numbers-and-punctuation"
-                onChangeText={(start) => setForm((f) => ({ ...f, start }))}
-              />
-            </FieldBox>
-          </View>
-          <View className="gap-2">
-            <Label>{t.trip.end}</Label>
-            <FieldBox>
-              <BareInput
-                accessibilityLabel={t.trip.end}
-                placeholder="2027-03-21"
-                value={form.end}
-                maxLength={10}
-                keyboardType="numbers-and-punctuation"
-                onChangeText={(end) => setForm((f) => ({ ...f, end }))}
-              />
-            </FieldBox>
-          </View>
-        </View>
-        <View className="gap-2">
-          <Label>{t.trip.budget}</Label>
-          <FieldBox>
-            <BareInput
-              accessibilityLabel={t.trip.budget}
-              placeholder="1200"
-              value={form.budget}
-              keyboardType="decimal-pad"
-              onChangeText={(v) =>
-                setForm((f) => ({ ...f, budget: cleanAmount(v) }))
-              }
-            />
-          </FieldBox>
-        </View>
-        <Button
-          label={t.trip.save}
-          disabled={!valid}
-          loading={save.isPending}
-          onPress={() => save.mutate(undefined, { onSuccess: onClose })}
-        />
-        <Button
-          label={t.trip.delete}
-          variant="ghost"
-          loading={remove.isPending}
-          onPress={() =>
-            remove.mutate(undefined, {
-              onSuccess: () => {
-                onClose();
-                router.replace("/travel" as Href);
-              },
-            })
-          }
-        />
-      </ScrollView>
-    </GlassSheet>
+    <View className="gap-1">
+      <Text className="font-display text-lg tracking-tight text-fg">
+        {label}
+      </Text>
+      {children}
+    </View>
   );
 }
 
