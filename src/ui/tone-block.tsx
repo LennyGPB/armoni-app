@@ -23,16 +23,22 @@ export function ToneBlock({
   icon,
   title,
   aside,
+  grow = false,
   children,
 }: {
   tone: ModuleTone | "entity";
   icon: IconComponent;
   title: string;
   aside?: ReactNode;
+  /** Prend toute la hauteur disponible (cartes côte à côte). */
+  grow?: boolean;
   children: ReactNode;
 }) {
   return (
-    <View className="gap-2 rounded-4xl border border-fg/12 px-5 pb-3 pt-4">
+    <View
+      className="gap-2 rounded-4xl border border-fg/12 px-5 pb-3 pt-4"
+      style={{ flexGrow: grow ? 1 : 0 }}
+    >
       <View className="flex-row items-center gap-2.5">
         <BubbleIcon tone={tone} icon={icon} size={36} />
         <Text
