@@ -8,6 +8,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useRoutinesT } from "@/i18n/routines-messages";
 import { useSportT } from "@/i18n/sport-messages";
+import { useSportSessionT } from "@/i18n/sport-session-messages";
 import {
   fmt,
   formatDay,
@@ -32,6 +33,8 @@ import {
   LeafIcon,
   RepeatIcon,
 } from "@/ui/icons";
+import { AddRow } from "@/ui/add-row";
+import { Button } from "@/ui/button";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -92,6 +95,7 @@ function LinkRow({ label, href }: { label: string; href: string }) {
 
 function Today({ data }: { data: SportPage }) {
   const t = useSportT();
+  const own = useSportSessionT();
   const moments = useRoutinesT().moments;
   const { colors } = useTheme();
   const session = data.session;
@@ -161,8 +165,8 @@ function Today({ data }: { data: SportPage }) {
         {/* Le parcours de la séance, exercice après exercice. */}
         <ThreadList
           color={colors.sport}
-          items={session.exercises.map((exercise) => ({
-            key: exercise.key,
+          items={session.exercises.map((exercise, i) => ({
+            key: `${i}-${exercise.key}`,
             content: (
               <Text className="text-base text-fg" numberOfLines={1}>
                 {exercise.name}
@@ -170,10 +174,17 @@ function Today({ data }: { data: SportPage }) {
             ),
           }))}
         />
-        <LiquidButton
-          label={t.today.start}
-          onPress={() => router.push("/sport/session" as Href)}
-        />
+        <View className="gap-2">
+          <LiquidButton
+            label={t.today.start}
+            onPress={() => router.push("/sport/session" as Href)}
+          />
+          <Button
+            label={own.other}
+            variant="ghost"
+            onPress={() => router.push("/sport/program" as Href)}
+          />
+        </View>
       </View>
     </ToneBlock>
   );
@@ -190,6 +201,7 @@ const WEEK_STATE: Record<WeekDayStatus, WeekDay["state"]> = {
 
 function Week({ data }: { data: SportPage }) {
   const t = useSportT();
+  const own = useSportSessionT();
   const { colors } = useTheme();
   return (
     <ToneBlock
@@ -215,6 +227,10 @@ function Week({ data }: { data: SportPage }) {
           state: WEEK_STATE[day.status],
           today: day.day === data.today,
         }))}
+      />
+      <AddRow
+        label={own.create}
+        onPress={() => router.push("/sport/edit" as Href)}
       />
     </ToneBlock>
   );

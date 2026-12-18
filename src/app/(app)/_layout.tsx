@@ -26,6 +26,7 @@ const GUARDED = [
   "sport/program",
   "sport/history",
   "sport/session",
+  "sport/edit",
   "food/index",
   "food/shopping",
   "food/favorites",

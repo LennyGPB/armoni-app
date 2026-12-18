@@ -23,10 +23,11 @@ import {
   type ExpenseDraft,
 } from "@/modules/budget/sheets";
 import { useTheme } from "@/theme/theme";
+import { AddRow, RemoveButton } from "@/ui/add-row";
 import { CheckChain } from "@/ui/check-chain";
 import { Drop, LiquidTube } from "@/modules/routines/liquid-parts";
 import { ChipGroup } from "@/ui/chips";
-import { ArrowRightIcon, CloseIcon, PlusIcon } from "@/ui/icons";
+import { ArrowRightIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -191,46 +192,6 @@ function Amount({
 }
 
 /** Ligne d'ajout discrète en bas d'une liste. */
-function AddRow({ label, onPress }: { label: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      className="flex-row items-center gap-3.5 py-2"
-    >
-      <View
-        className="size-10 items-center justify-center rounded-full"
-        style={{ backgroundColor: `${colors.accent}1f` }}
-      >
-        <PlusIcon size={16} color={colors.accent} strokeWidth={2.4} />
-      </View>
-      <Text className="text-base font-semibold text-accent">{label}</Text>
-    </Pressable>
-  );
-}
-
-function RemoveButton({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={10}
-      onPress={onPress}
-      className="pl-2"
-    >
-      <CloseIcon size={16} color={colors.muted} />
-    </Pressable>
-  );
-}
-
 function Card({ children }: { children: React.ReactNode }) {
   return (
     <View className="gap-1 rounded-4xl border border-fg/12 bg-bg/60 p-5">

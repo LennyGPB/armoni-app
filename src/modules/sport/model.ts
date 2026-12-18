@@ -29,6 +29,13 @@ export type PlanSession = {
   durationMin: number;
   moment: SportMoment | null;
   exercises: Exercise[];
+  /** Créée ou modifiée par l'utilisateur : l'IA n'y touche pas. */
+  custom?: boolean;
+};
+
+/** Exercice écrit par l'utilisateur (l'API en déduit la clé, et le type s'il manque). */
+export type ExerciseInput = Omit<Exercise, "key" | "kind"> & {
+  kind?: Exercise["kind"];
 };
 
 export type TodaySession = PlanSession & { moved: boolean; light: boolean };
@@ -174,12 +181,19 @@ export function formatDay(day: string, options: Intl.DateTimeFormatOptions) {
   );
 }
 
-/** Objectif d'un exercice : « 3 × 10 · 20 kg » ou « 3 × 30 s ». */
-export function target(exercise: Exercise): string {
+/** Objectif d'un exercice : « 3 × 10 · 20 kg », « 3 × 30 s » ou « 20 min ». */
+export function target(
+  exercise: Pick<Exercise, "sets" | "reps" | "durationSec" | "weightKg">,
+): string {
+  const seconds = exercise.durationSec ?? 0;
+  const time =
+    seconds >= 120 ? `${Math.round(seconds / 60)} min` : `${seconds} s`;
   return [
     exercise.reps !== null
       ? `${exercise.sets} × ${exercise.reps}`
-      : `${exercise.sets} × ${exercise.durationSec ?? 0} s`,
+      : exercise.sets === 1
+        ? time
+        : `${exercise.sets} × ${time}`,
     exercise.weightKg ? `${exercise.weightKg} kg` : null,
   ]
     .filter(Boolean)

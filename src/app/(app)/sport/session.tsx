@@ -1,9 +1,9 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { useSportT } from "@/i18n/sport-messages";
-import { useSport, type TodaySession } from "@/modules/sport/model";
+import { useProgram, useSport, type TodaySession } from "@/modules/sport/model";
 import { SessionRunner } from "@/modules/sport/session-runner";
 import { Backdrop } from "@/ui/backdrop";
 import { Button } from "@/ui/button";
@@ -12,14 +12,25 @@ import { DumbbellIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
-/** Séance du jour (plein écran). */
+/** Séance du jour, ou une autre du programme (`?id=`), en plein écran. */
 export default function SessionScreen() {
   const t = useSportT();
-  const { data, isPending } = useSport();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const today = useSport();
+  const program = useProgram();
+  // Celle du jour, même choisie par son nom, garde ses objectifs ajustés.
+  const chosen = program.data?.plan?.sessions.find((s) => s.id === id);
+  const wanted =
+    !id || today.data?.session?.id === id
+      ? today.data?.session
+      : today.data && chosen
+        ? { ...chosen, moved: false, light: false }
+        : null;
+  const isPending = today.isPending || (Boolean(id) && program.isPending);
   // La séance est figée au démarrage : une fois enregistrée, le rechargement de la vue
   // ne renvoie plus de séance du jour, mais le récapitulatif doit rester affiché.
   const [session, setSession] = useState<TodaySession | null>(null);
-  if (!session && data?.session) setSession(data.session);
+  if (!session && wanted) setSession(wanted);
 
   if (session)
     return (

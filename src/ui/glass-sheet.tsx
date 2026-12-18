@@ -56,7 +56,10 @@ export function GlassSheet({
         />
         <Animated.View
           entering={SlideInDown.duration(260)}
+          // Clavier ouvert : la feuille rétrécit (son contenu défile) au lieu de dépasser en haut.
           style={{
+            flexShrink: 1,
+            marginTop: insets.top + 24,
             backgroundColor: colors.bg,
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
@@ -74,7 +77,7 @@ export function GlassSheet({
               opacity: 0.4,
             }}
           />
-          <View className="gap-5 px-6 pt-4">{children}</View>
+          <View className="shrink gap-5 px-6 pt-4">{children}</View>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
