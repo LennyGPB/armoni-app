@@ -12,10 +12,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/theme";
 
 import { Backdrop } from "./backdrop";
+import { Entity } from "./entity";
 import { ArrowLeftIcon } from "./icons";
 
 /**
- * Écran empilé (hors onglets) : fond, bouton retour, titre, contenu défilant.
+ * Écran empilé (hors onglets) : fond, goutte de retour + titre sur une ligne, contenu défilant.
  * `footer` : bouton flottant en bas (ex. « Nouvelle habitude »).
  */
 export function Page({
@@ -42,7 +43,7 @@ export function Page({
       <Backdrop />
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + 8,
+          paddingTop: insets.top + 12,
           paddingBottom: insets.bottom + (footer ? 120 : 40),
         }}
         contentContainerClassName="gap-6 px-5"
@@ -57,28 +58,41 @@ export function Page({
           ) : undefined
         }
       >
-        <View className="flex-row items-center justify-between py-1">
+        {/* Comme le web : goutte verte (retour) et titre sur la même ligne. */}
+        <View className="flex-row items-center gap-4">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={backLabel}
-            hitSlop={10}
+            hitSlop={8}
             onPress={() =>
               router.canGoBack() ? router.back() : router.replace("/")
             }
-            className="size-11 items-center justify-center rounded-full bg-fg/6"
+            className="active:opacity-80"
           >
-            <ArrowLeftIcon color={colors.fg} />
+            <Entity
+              size={44}
+              fixed
+              gradient={[colors.accent, colors.accent, colors.accent]}
+            >
+              <ArrowLeftIcon
+                size={20}
+                color={colors.onAccent}
+                strokeWidth={2.2}
+              />
+            </Entity>
           </Pressable>
+          <View className="flex-1">
+            {title ? (
+              <Text
+                accessibilityRole="header"
+                className="font-display text-[28px] leading-[34px] tracking-tight text-fg"
+              >
+                {title}
+              </Text>
+            ) : null}
+          </View>
           {aside}
         </View>
-        {title ? (
-          <Text
-            accessibilityRole="header"
-            className="font-display text-[32px] leading-10 tracking-tight text-fg"
-          >
-            {title}
-          </Text>
-        ) : null}
         {children}
       </ScrollView>
       {footer ? (

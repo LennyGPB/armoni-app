@@ -15,6 +15,7 @@ import {
   ScrollView,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 import Animated, {
   FadeIn,
@@ -82,6 +83,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const { colors } = useTheme();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const [identity, setIdentity] = useState(initial.identity);
@@ -314,6 +316,23 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
             <WelcomeEntity />
           </Animated.View>
         </View>
+      ) : step !== "generate" ? (
+        // Ensuite (comme le web) : l'entité reste en haut, petite et estompée, derrière le contenu.
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: height * 0.09,
+            alignItems: "center",
+            opacity: 0.35,
+          }}
+        >
+          <Animated.View entering={FadeIn.duration(700)}>
+            <Entity size="md" lively />
+          </Animated.View>
+        </View>
       ) : null}
 
       <KeyboardAvoidingView
@@ -391,7 +410,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
               >
                 <Text
                   accessibilityRole="header"
-                  className={`font-display text-fg ${centered ? "text-center text-[40px] leading-[44px]" : "text-[36px] leading-[40px]"}`}
+                  className={`font-display tracking-tight text-fg ${centered ? "text-center text-[44px] leading-[46px]" : "text-[40px] leading-[42px]"}`}
                 >
                   {header.title}
                 </Text>
@@ -595,38 +614,50 @@ function ModuleHero({
   const screens = module.screens.length;
   const tone = colors[module.tone];
   return (
-    <Animated.View
-      entering={FadeInDown.duration(380)}
-      className="flex-row items-center gap-4"
-    >
-      <BubbleIcon tone={module.tone} icon={module.icon} size={64} />
-      <View className="flex-1 gap-1.5">
-        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">
-          {label}
-        </Text>
-        <Text
-          accessibilityRole="header"
-          className="font-display text-[34px] leading-[38px] text-fg"
-        >
-          {name}
-        </Text>
-        <View className="flex-row gap-1.5">
-          {Array.from({ length: screens }, (_, i) => (
-            <View
-              key={i}
-              className={`h-1.5 rounded-full ${i === screen ? "w-8" : "w-3"} ${i > screen ? "bg-fg/15" : ""}`}
-              style={
-                i <= screen
-                  ? { backgroundColor: tone, opacity: i === screen ? 1 : 0.4 }
-                  : undefined
-              }
-            />
-          ))}
+    <Animated.View entering={FadeInDown.duration(380)} className="gap-5">
+      <View className="flex-row items-center gap-4">
+        <BubbleIcon tone={module.tone} icon={module.icon} size={64} />
+        <View className="flex-1">
+          <Text
+            className={`font-semibold text-xs uppercase tracking-[2.4px] ${TONE_TEXT[module.tone]}`}
+          >
+            {label}
+          </Text>
+          <Text
+            accessibilityRole="header"
+            className="font-display text-[40px] leading-[42px] tracking-tight text-fg"
+          >
+            {name}
+          </Text>
         </View>
+      </View>
+      {/* Progression dans le module : écran en cours allongé, écrans faits estompés. */}
+      <View className="flex-row gap-1.5">
+        {Array.from({ length: screens }, (_, i) => (
+          <View
+            key={i}
+            className={`h-1.5 rounded-full ${i === screen ? "w-8" : "w-3"} ${i > screen ? "bg-fg/15" : ""}`}
+            style={
+              i <= screen
+                ? { backgroundColor: tone, opacity: i === screen ? 1 : 0.4 }
+                : undefined
+            }
+          />
+        ))}
       </View>
     </Animated.View>
   );
 }
+
+/** Couleur de texte de chaque module (chaînes complètes pour NativeWind). */
+const TONE_TEXT = {
+  read: "text-read",
+  food: "text-food",
+  trip: "text-trip",
+  sport: "text-sport",
+  routine: "text-routine",
+  budget: "text-budget",
+} as const;
 
 /** Pendant la génération : une phrase qui change toutes les 2 s, puis « Réessayer » en cas d'échec. */
 function GeneratingStatus({

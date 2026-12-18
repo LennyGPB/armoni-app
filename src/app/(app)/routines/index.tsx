@@ -7,7 +7,9 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useRoutinesT } from "@/i18n/routines-messages";
 import { rpcOk } from "@/lib/rpc";
 import {
+  describeFrequency,
   fmt,
+  HABIT_MOMENTS,
   suggestIdeas,
   useRoutines,
   useRoutinesMutation,
@@ -15,11 +17,19 @@ import {
   type HabitView,
 } from "@/modules/routines/model";
 import { HabitSheet } from "@/modules/routines/habit-sheet";
+import {
+  BlobCheck,
+  BlobPlus,
+  Eyebrow,
+  LinkedBlocks,
+  LiquidTube,
+  TonePill,
+  tick,
+} from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { CheckRow, Pill } from "@/ui/check-row";
 import { Entity } from "@/ui/entity";
-import { ListIcon, PlusIcon, RepeatIcon } from "@/ui/icons";
+import { LeafIcon, ListIcon, PlusIcon, RepeatIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -62,69 +72,54 @@ export default function RoutinesScreen() {
       ) : habits.length === 0 ? (
         <Ideas />
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
-          <ToneBlock
-            tone="routine"
-            icon={RepeatIcon}
-            title={t.today}
-            aside={
-              today.length > 0 ? (
-                <Pill
-                  label={fmt(t.todayCount, {
-                    done: today.filter((h) => h.doneToday).length,
-                    total: today.length,
-                  })}
-                />
-              ) : null
-            }
-          >
-            {today.length === 0 ? (
-              <Text className="text-base text-soft">{t.restDay}</Text>
-            ) : (
-              today.map((habit) => (
-                <CheckRow
-                  key={habit.id}
-                  title={habit.name}
-                  done={habit.doneToday}
-                  color={colors.routine}
-                  label={fmt(habit.doneToday ? t.markUndo : t.markDone, {
-                    name: habit.name,
-                  })}
-                  onToggle={() =>
-                    toggle.mutate({ habitId: habit.id, done: !habit.doneToday })
-                  }
-                  pills={<StreakPill habit={habit} />}
-                />
-              ))
-            )}
-          </ToneBlock>
-
-          {adjust?.adjustment ? <AdjustCard habit={adjust} /> : null}
-
-          <ToneBlock
-            tone="routine"
-            icon={ListIcon}
-            title={t.mine}
-            aside={<Text className="text-sm text-muted">{habits.length}</Text>}
-          >
-            {habits.map((habit) => (
-              <Pressable
-                key={habit.id}
-                accessibilityRole="button"
-                onPress={() => router.push(`/routines/${habit.id}`)}
-                className="flex-row items-center gap-3 py-2.5"
-              >
-                <Text className="flex-1 text-base text-fg" numberOfLines={1}>
-                  {habit.name}
-                </Text>
-                {habit.status === "PAUSED" ? (
-                  <Pill label={t.paused} />
-                ) : (
-                  <StreakPill habit={habit} />
-                )}
-              </Pressable>
-            ))}
-          </ToneBlock>
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <LinkedBlocks>
+            <TodayBlock
+              habits={today}
+              onToggle={(habit) =>
+                toggle.mutate({ habitId: habit.id, done: !habit.doneToday })
+              }
+            />
+            {adjust?.adjustment ? <AdjustCard habit={adjust} /> : null}
+            <ToneBlock
+              tone="routine"
+              icon={ListIcon}
+              title={t.mine}
+              aside={<Text className="text-sm text-muted">{habits.length}</Text>}
+            >
+              <View>
+                {habits.map((habit, i) => (
+                  <Pressable
+                    key={habit.id}
+                    accessibilityRole="button"
+                    onPress={() => router.push(`/routines/${habit.id}`)}
+                    className={`gap-0.5 py-2.5 active:opacity-60 ${i > 0 ? "border-t border-fg/8" : ""} ${habit.status === "PAUSED" ? "opacity-60" : ""}`}
+                  >
+                    <Text className="text-base leading-snug text-fg" numberOfLines={2}>
+                      {habit.name}
+                    </Text>
+                    <Text className="text-xs text-muted" numberOfLines={1}>
+                      {habit.status === "PAUSED"
+                        ? t.paused
+                        : [
+                            describeFrequency(habit, t),
+                            habit.streak.current > 0
+                              ? fmt(
+                                  habit.streak.unit === "weeks"
+                                    ? t.streakWeeks
+                                    : t.streakDays,
+                                  { count: habit.streak.current },
+                                )
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </ToneBlock>
+          </LinkedBlocks>
         </Animated.View>
       )}
 
@@ -137,22 +132,98 @@ export default function RoutinesScreen() {
   );
 }
 
-function StreakPill({ habit }: { habit: HabitView }) {
+const GROUPS = [...HABIT_MOMENTS, "ANYTIME"] as const;
+
+/** « Aujourd'hui » : jauge liquide, puis les habitudes prévues par moment ; la goutte se remplit. */
+function TodayBlock({
+  habits,
+  onToggle,
+}: {
+  habits: HabitView[];
+  onToggle: (habit: HabitView) => void;
+}) {
   const t = useRoutinesT();
-  if (habit.streak.current === 0) return null;
+  const { colors } = useTheme();
+  const done = habits.filter((h) => h.doneToday).length;
+  const count = fmt(t.todayCount, { done, total: habits.length });
   return (
-    <Pill
-      label={fmt(
-        habit.streak.unit === "weeks" ? t.streakShortWeeks : t.streakShortDays,
-        {
-          count: habit.streak.current,
-        },
+    <ToneBlock
+      tone="routine"
+      icon={RepeatIcon}
+      title={t.today}
+      aside={
+        habits.length > 0 ? (
+          <TonePill label={count} color={colors.routine} />
+        ) : null
+      }
+    >
+      {habits.length === 0 ? (
+        <Text className="text-sm text-soft">{t.restDay}</Text>
+      ) : (
+        <View className="gap-4 pt-2">
+          <LiquidTube
+            percent={(done / habits.length) * 100}
+            color={colors.routine}
+            label={t.todayLabel}
+          />
+          {GROUPS.map((group) => {
+            const items = habits.filter((h) => (h.moment ?? "ANYTIME") === group);
+            if (items.length === 0) return null;
+            return (
+              <View key={group} className="gap-1">
+                <Eyebrow>{t.moments[group]}</Eyebrow>
+                {items.map((habit, i) => (
+                  <Pressable
+                    key={habit.id}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: habit.doneToday }}
+                    accessibilityLabel={fmt(
+                      habit.doneToday ? t.markUndo : t.markDone,
+                      { name: habit.name },
+                    )}
+                    onPress={() => {
+                      tick();
+                      onToggle(habit);
+                    }}
+                    className={`flex-row items-center gap-3 py-1.5 ${i > 0 ? "border-t border-fg/8" : ""}`}
+                  >
+                    <View className="flex-1 gap-0.5">
+                      <Text
+                        className={`text-base ${habit.doneToday ? "text-muted line-through" : "text-fg"}`}
+                        numberOfLines={1}
+                      >
+                        {habit.name}
+                      </Text>
+                      {habit.targetMinutes ? (
+                        <Text className="text-xs text-muted">
+                          {fmt(t.minutes, { count: habit.targetMinutes })}
+                        </Text>
+                      ) : null}
+                    </View>
+                    {habit.doneToday ? (
+                      <TonePill
+                        color={colors.routine}
+                        label={fmt(
+                          habit.streak.unit === "weeks"
+                            ? t.streakShortWeeks
+                            : t.streakShortDays,
+                          { count: Math.max(1, habit.streak.current) },
+                        )}
+                      />
+                    ) : null}
+                    <BlobCheck done={habit.doneToday} color={colors.routine} />
+                  </Pressable>
+                ))}
+              </View>
+            );
+          })}
+        </View>
       )}
-    />
+    </ToneBlock>
   );
 }
 
-/** Proposition d'allègement d'une habitude peu tenue. */
+/** Proposition d'allègement d'une habitude peu tenue (suggestion de l'entité). */
 function AdjustCard({ habit }: { habit: HabitView }) {
   const t = useRoutinesT();
   const apply = useRoutinesMutation(() =>
@@ -169,17 +240,9 @@ function AdjustCard({ habit }: { habit: HabitView }) {
         ? fmt(t.adjust.duration, { name: habit.name, minutes: a.minutes })
         : fmt(t.adjust.pause, { name: habit.name });
   return (
-    <View className="gap-4 rounded-4xl border border-fg/12 p-5">
-      <Text className="font-display text-xl text-fg">{t.adjust.title}</Text>
-      <Text className="text-base leading-6 text-soft">{text}</Text>
-      <View className="flex-row gap-2">
-        <Button
-          label={t.adjust.apply}
-          loading={apply.isPending}
-          disabled={dismiss.isPending}
-          onPress={() => apply.mutate(undefined)}
-          className="flex-1"
-        />
+    <ToneBlock tone="entity" icon={LeafIcon} title={t.adjust.title}>
+      <Text className="text-sm leading-6 text-soft">{text}</Text>
+      <View className="flex-row justify-end gap-2">
         <Button
           label={t.adjust.dismiss}
           variant="ghost"
@@ -187,12 +250,18 @@ function AdjustCard({ habit }: { habit: HabitView }) {
           disabled={apply.isPending}
           onPress={() => dismiss.mutate(undefined)}
         />
+        <Button
+          label={t.adjust.apply}
+          loading={apply.isPending}
+          disabled={dismiss.isPending}
+          onPress={() => apply.mutate(undefined)}
+        />
       </View>
-    </View>
+    </ToneBlock>
   );
 }
 
-/** Sans habitude : trois idées de l'IA, ajoutées d'un tap. */
+/** Sans habitude : trois idées de l'IA, ajoutées d'un tap (le « + » en goutte). */
 function Ideas() {
   const t = useRoutinesT();
   const { colors } = useTheme();
@@ -208,54 +277,83 @@ function Ideas() {
   );
 
   return (
-    <View className="gap-4">
-      <View className="gap-1.5">
-        <Text className="font-display text-2xl text-fg">{t.ideas.title}</Text>
-        <Text className="text-base text-muted">{t.ideas.hint}</Text>
-      </View>
+    <ToneBlock tone="routine" icon={LeafIcon} title={t.ideas.title}>
+      <Text className="text-sm text-soft">{t.ideas.hint}</Text>
       {ideas.isPending ? (
-        <View className="items-center gap-4 py-8">
+        <View className="flex-row items-center gap-5 py-4">
           <Entity size="md" lively />
-          <Text className="text-base text-soft">{t.ideas.loading}</Text>
+          <Text className="flex-1 font-display text-lg leading-6 text-soft">
+            {t.ideas.loading}
+          </Text>
         </View>
       ) : !ideas.data || ideas.data.length === 0 ? (
-        <View className="gap-3">
-          <Text className="text-base text-muted">{t.ideas.failed}</Text>
-          <Button
-            label={t.ideas.retry}
-            variant="secondary"
+        <View className="items-start gap-2 py-2">
+          <Text className="text-sm text-soft">{t.ideas.failed}</Text>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
             onPress={() => void ideas.refetch()}
-          />
+          >
+            <Text className="font-medium text-sm text-accent">
+              {t.ideas.retry}
+            </Text>
+          </Pressable>
         </View>
       ) : (
-        ideas.data.map((idea) => {
-          const done = added.includes(idea.name);
-          return (
-            <Pressable
-              key={idea.name}
-              accessibilityRole="button"
-              accessibilityLabel={fmt(done ? t.ideas.added : t.ideas.add, {
-                name: idea.name,
-              })}
-              disabled={done}
-              onPress={() =>
-                add.mutate(idea, {
-                  onSuccess: () => setAdded((a) => [...a, idea.name]),
-                })
-              }
-              className="flex-row items-center gap-3 rounded-3xl border border-fg/12 bg-surface px-4 py-4"
-            >
-              <Text className="flex-1 text-base text-fg">{idea.name}</Text>
-              <View
-                className="size-8 items-center justify-center rounded-full"
-                style={{ backgroundColor: done ? colors.routine : undefined }}
+        <View>
+          {ideas.data.map((idea, i) => {
+            const done = added.includes(idea.name);
+            return (
+              <Animated.View
+                key={idea.name}
+                entering={FadeInDown.delay(i * 80).duration(300)}
               >
-                <PlusIcon size={18} color={done ? "#fff" : colors.routine} />
-              </View>
-            </Pressable>
-          );
-        })
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={fmt(done ? t.ideas.added : t.ideas.add, {
+                    name: idea.name,
+                  })}
+                  disabled={done}
+                  onPress={() =>
+                    add.mutate(idea, {
+                      onSuccess: () => setAdded((a) => [...a, idea.name]),
+                    })
+                  }
+                  className={`flex-row items-center gap-4 py-4 ${i > 0 ? "border-t border-fg/8" : ""} ${done ? "opacity-60" : ""}`}
+                >
+                  <View className="flex-1 gap-1">
+                    <Text className="font-display text-lg leading-6 tracking-tight text-fg">
+                      {idea.name}
+                    </Text>
+                    <Text className="text-sm text-muted">
+                      {[
+                        describeFrequency(idea, t),
+                        idea.moment ? t.moments[idea.moment] : null,
+                        idea.targetMinutes
+                          ? fmt(t.minutes, { count: idea.targetMinutes })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Text>
+                    {idea.aspiration ? (
+                      <View className="mt-1 self-start">
+                        <TonePill
+                          color={colors.routine}
+                          label={fmt(t.detail.linkedTo, {
+                            aspiration: idea.aspiration,
+                          })}
+                        />
+                      </View>
+                    ) : null}
+                  </View>
+                  <BlobPlus done={done} color={colors.routine} />
+                </Pressable>
+              </Animated.View>
+            );
+          })}
+        </View>
       )}
-    </View>
+    </ToneBlock>
   );
 }

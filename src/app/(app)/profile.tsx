@@ -5,7 +5,8 @@ import { useT } from "@/i18n";
 import { useProfileT } from "@/i18n/profile-messages";
 import { useAuth } from "@/lib/auth";
 import { useOnboardingT } from "@/onboarding/model";
-import { useProfile } from "@/profile/model";
+import { ProfileBlock } from "@/profile/block";
+import { fmt, useProfile } from "@/profile/model";
 import { ModulesBlock } from "@/profile/modules";
 import {
   PortraitBlock,
@@ -20,7 +21,6 @@ import {
 import { Button } from "@/ui/button";
 import { Entity } from "@/ui/entity";
 import { Page } from "@/ui/page";
-import { Block } from "@/ui/screen";
 import { SkeletonCard } from "@/ui/skeleton";
 
 /**
@@ -36,11 +36,27 @@ export default function ProfileScreen() {
 
   return (
     <Page
-      title={t.title}
       backLabel={back}
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
     >
+      {/* En-tête (comme le web) : l'entité, le titre et le titre de départ. */}
+      <View className="flex-row items-center gap-5">
+        <Entity size="md" />
+        <View className="flex-1 gap-1">
+          <Text
+            accessibilityRole="header"
+            className="font-display text-3xl tracking-tight text-fg"
+          >
+            {t.title}
+          </Text>
+          {data?.startTitle ? (
+            <Text className="font-display text-lg text-accent">
+              {data.startTitle}
+            </Text>
+          ) : null}
+        </View>
+      </View>
       {isPending ? (
         <>
           <SkeletonCard lines={4} />
@@ -57,15 +73,7 @@ export default function ProfileScreen() {
           />
         </View>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
-          {data.startTitle ? (
-            <View className="flex-row items-center gap-3">
-              <Entity size="sm" />
-              <Text className="flex-1 font-display text-lg text-accent">
-                {data.startTitle}
-              </Text>
-            </View>
-          ) : null}
+        <Animated.View entering={FadeInDown.duration(300)} className="gap-10">
           <PortraitBlock aiSummary={data.aiSummary} />
           {data.suggestions.length > 0 ? (
             <SuggestionsBlock suggestions={data.suggestions} />
@@ -81,16 +89,19 @@ export default function ProfileScreen() {
           />
           <AppearanceBlock accents={data.accents} serverAccent={data.accent} />
           <RegionBlock timeZone={data.timeZone} />
-          <Block title={t.account}>
+          <ProfileBlock title={t.account}>
             {me?.email ? (
-              <Text className="text-base text-soft">{me.email}</Text>
+              <Text className="text-sm text-soft">
+                {fmt(t.signedInAs, { email: me.email })}
+              </Text>
             ) : null}
             <Button
               variant="secondary"
               label={t.signOut}
               onPress={() => void signOut()}
+              className="self-start"
             />
-          </Block>
+          </ProfileBlock>
         </Animated.View>
       )}
     </Page>

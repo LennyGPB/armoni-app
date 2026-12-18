@@ -12,8 +12,8 @@ import { Button } from "@/ui/button";
 import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
 import { CheckIcon, MinusIcon, PlusIcon } from "@/ui/icons";
-import { Block } from "@/ui/screen";
 
+import { ProfileBlock } from "./block";
 import { fmt, shiftTime, useProfileMutation, type ProfilePage } from "./model";
 
 // ─── Brief du matin / check-in du soir ───────────────────────
@@ -42,7 +42,7 @@ export function DailyTimesBlock({ initial }: { initial: Times }) {
   }
 
   return (
-    <Block title={t.title}>
+    <ProfileBlock title={t.title} hint={t.hint}>
       {(["briefTime", "checkinTime"] as const).map((key) => (
         <TimeStepper
           key={key}
@@ -56,7 +56,7 @@ export function DailyTimesBlock({ initial }: { initial: Times }) {
           {t.error}
         </Text>
       ) : null}
-    </Block>
+    </ProfileBlock>
   );
 }
 
@@ -142,7 +142,7 @@ export function AppearanceBlock({
   }
 
   return (
-    <Block title={t.settings.appearance}>
+    <ProfileBlock title={t.settings.appearance}>
       <ChipGroup
         options={MODES.map((value) => ({
           value,
@@ -214,7 +214,7 @@ export function AppearanceBlock({
           {t.page.saveError}
         </Text>
       ) : null}
-    </Block>
+    </ProfileBlock>
   );
 }
 
@@ -247,7 +247,7 @@ export function RegionBlock({ timeZone }: { timeZone: string }) {
   }
 
   return (
-    <Block title={t.settings.language.label}>
+    <ProfileBlock title={t.settings.language.label}>
       <ChipGroup
         options={LOCALES.map((value) => ({
           value,
@@ -277,6 +277,6 @@ export function RegionBlock({ timeZone }: { timeZone: string }) {
           />
         </View>
       ) : null}
-    </Block>
+    </ProfileBlock>
   );
 }

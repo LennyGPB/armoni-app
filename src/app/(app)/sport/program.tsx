@@ -10,7 +10,8 @@ import {
   ProgramChange,
   SportPreferences,
 } from "@/modules/sport/program-editor";
-import { Pill } from "@/ui/check-row";
+import { LinkedBlocks, TonePill } from "@/modules/routines/liquid-parts";
+import { useTheme } from "@/theme/theme";
 import { DumbbellIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
@@ -20,6 +21,7 @@ import { ToneBlock } from "@/ui/tone-block";
 export default function ProgramScreen() {
   const t = useSportT();
   const moments = useRoutinesT().moments;
+  const { colors } = useTheme();
   const { data, isPending, isError, refetch, isRefetching } = useProgram();
   const plan = data?.plan;
 
@@ -38,10 +40,10 @@ export default function ProgramScreen() {
       ) : isError || !data ? (
         <Text className="text-base text-muted">{t.program.failed}</Text>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
+        <Animated.View entering={FadeInDown.duration(300)} className="gap-6">
           {plan ? (
             <>
-              <Text className="-mt-4 text-sm text-muted">
+              <Text className="-mt-6 text-sm text-muted">
                 {fmt(t.program.since, {
                   date: new Intl.DateTimeFormat(deviceLocale, {
                     day: "numeric",
@@ -50,17 +52,28 @@ export default function ProgramScreen() {
                 })}
               </Text>
               {plan.note ? (
-                <Text className="text-base leading-6 text-soft">
+                <Text className="rounded-3xl border border-fg/12 px-5 py-4 text-sm leading-6 text-soft">
                   {plan.note}
                 </Text>
               ) : null}
+              {plan.instruction ? (
+                <Text className="text-sm text-muted">
+                  {fmt(t.program.asked, { text: plan.instruction })}
+                </Text>
+              ) : null}
+              <LinkedBlocks>
               {plan.sessions.map((s) => (
                 <ToneBlock
                   key={s.id}
                   tone="sport"
                   icon={DumbbellIcon}
                   title={`${weekdayName(s.day)}${s.moment ? ` · ${moments[s.moment]}` : ""}`}
-                  aside={<Pill label={`${s.durationMin} min`} />}
+                  aside={
+                    <TonePill
+                      label={`${s.durationMin} min`}
+                      color={colors.sport}
+                    />
+                  }
                 >
                   <View className="gap-1">
                     <Text className="font-display text-xl text-fg">
@@ -71,22 +84,33 @@ export default function ProgramScreen() {
                     ) : null}
                   </View>
                   <View>
-                    {s.exercises.map((e) => (
+                    {s.exercises.map((e, i) => (
                       <View
                         key={e.key}
-                        className="flex-row items-baseline justify-between gap-3 py-2"
+                        className={`gap-1 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
                       >
-                        <Text className="flex-1 text-base text-fg">
-                          {e.name}
-                        </Text>
-                        <Text className="text-sm font-semibold text-sport">
-                          {target(e)}
+                        <View className="flex-row items-baseline justify-between gap-3">
+                          <Text className="flex-1 font-medium text-base text-fg">
+                            {e.name}
+                          </Text>
+                          <Text className="font-display text-sm text-sport">
+                            {target(e)}
+                          </Text>
+                        </View>
+                        {e.description ? (
+                          <Text className="text-sm text-muted">
+                            {e.description}
+                          </Text>
+                        ) : null}
+                        <Text className="text-xs text-muted">
+                          {fmt(t.program.rest, { seconds: e.restSec })}
                         </Text>
                       </View>
                     ))}
                   </View>
                 </ToneBlock>
               ))}
+              </LinkedBlocks>
               <ProgramChange />
             </>
           ) : (

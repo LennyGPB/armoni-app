@@ -13,7 +13,7 @@ type Variant = "primary" | "secondary" | "ghost";
 
 const BOX: Record<Variant, string> = {
   primary: "bg-accent",
-  secondary: "border border-fg/12 bg-surface",
+  secondary: "border border-fg/8 bg-surface",
   ghost: "",
 };
 const LABEL: Record<Variant, string> = {
@@ -70,7 +70,7 @@ export function Button({
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             onPress();
           }}
-          className={`h-14 flex-row items-center justify-center gap-2.5 rounded-full px-7 ${BOX[variant]} ${inactive ? "opacity-50" : ""}`}
+          className={`h-14 flex-row items-center justify-center gap-2.5 rounded-full px-7 ${BOX[variant]} ${inactive && !loading ? "opacity-40" : ""}`}
         >
           {loading ? (
             <ActivityIndicator
@@ -79,7 +79,7 @@ export function Button({
           ) : (
             <View className="flex-row items-center gap-2.5">
               {icon}
-              <Text className={`font-semibold text-base ${LABEL[variant]}`}>
+              <Text className={`font-medium text-base ${LABEL[variant]}`}>
                 {label}
               </Text>
               {trailing}

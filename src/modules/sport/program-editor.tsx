@@ -40,6 +40,7 @@ export function ProgramChange() {
   return (
     <ToneBlock tone="entity" icon={BoltIcon} title={t.program.change}>
       <View className="gap-4">
+        <Text className="text-sm text-muted">{t.program.changeHint}</Text>
         <BareInput
           placeholder={t.program.changePlaceholder}
           accessibilityLabel={t.program.change}
@@ -122,6 +123,7 @@ export function SportPreferences({
             {t.program.maxMinutes}
           </Text>
           <ChipGroup
+            linked
             options={[
               { value: "none", label: t.program.noLimit },
               ...DURATIONS.map((minutes) => ({

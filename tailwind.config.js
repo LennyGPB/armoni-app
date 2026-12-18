@@ -17,6 +17,7 @@ module.exports = {
       fontFamily: {
         display: ['Outfit_600SemiBold'],
         'display-bold': ['Outfit_700Bold'],
+        'display-regular': ['Outfit_400Regular'],
         sans: ['Inter_400Regular'],
         medium: ['Inter_500Medium'],
         semibold: ['Inter_600SemiBold'],

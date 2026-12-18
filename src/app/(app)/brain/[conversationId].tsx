@@ -28,7 +28,7 @@ import { useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
 import { Entity } from "@/ui/entity";
 import { ArrowLeftIcon } from "@/ui/icons";
-import { SkeletonCard } from "@/ui/skeleton";
+import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 
 /** Une conversation avec son cerveau (« new » + ?q= : nouvelle question). */
 export default function ConversationScreen() {
@@ -90,11 +90,22 @@ function Shell({
           onPress={() =>
             router.canGoBack() ? router.back() : router.replace("/brain")
           }
-          className="size-11 items-center justify-center rounded-full active:opacity-70"
+          hitSlop={8}
+          className="active:opacity-80"
         >
-          <ArrowLeftIcon size={22} color={colors.fg} />
+          {/* Comme le web : la goutte verte de retour. */}
+          <Entity
+            size={44}
+            fixed
+            gradient={[colors.accent, colors.accent, colors.accent]}
+          >
+            <ArrowLeftIcon size={20} color={colors.onAccent} strokeWidth={2.2} />
+          </Entity>
         </Pressable>
-        <Text numberOfLines={1} className="flex-1 font-display text-lg text-fg">
+        <Text
+          numberOfLines={1}
+          className="flex-1 font-display text-lg tracking-tight text-fg"
+        >
           {title}
         </Text>
         {aside}
@@ -226,18 +237,32 @@ function Chat({
             ),
           )}
           {pending ? (
-            <Animated.View
-              entering={FadeIn}
-              className="flex-row items-center gap-3"
-            >
-              <Entity size={32} lively />
-              <Text className="text-sm font-medium text-accent">
-                {t.thinking}
-              </Text>
+            <Animated.View entering={FadeIn} className="flex-row gap-3">
+              <Entity size={36} lively />
+              <View className="flex-1 gap-2">
+                <View className="flex-row items-center gap-2 pt-2">
+                  <Text className="font-medium text-xs text-accent">
+                    {t.thinking}
+                  </Text>
+                  <View className="flex-row gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <View
+                        key={i}
+                        className="size-1.5 rounded-full bg-accent"
+                        style={{ opacity: 0.4 + i * 0.25 }}
+                      />
+                    ))}
+                  </View>
+                </View>
+                <View className="gap-2.5 rounded-4xl rounded-tl-lg bg-surface/70 px-5 py-4">
+                  <Skeleton width="90%" height={12} />
+                  <Skeleton width="60%" height={12} />
+                </View>
+              </View>
             </Animated.View>
           ) : null}
           {error ? (
-            <View className="flex-row flex-wrap items-center gap-3 rounded-3xl bg-surface px-4 py-3">
+            <View className="flex-row flex-wrap items-center gap-3 rounded-4xl bg-surface/70 px-5 py-4">
               <Text className="flex-1 text-sm text-soft">
                 {t.errors[error.key]}
               </Text>
@@ -252,7 +277,7 @@ function Chat({
                     void ask(question);
                   }}
                 >
-                  <Text className="text-sm font-semibold text-accent">
+                  <Text className="font-medium text-sm text-accent">
                     {t.retry}
                   </Text>
                 </Pressable>
@@ -269,9 +294,10 @@ function Chat({
             onChange={setDraft}
             onSubmit={() => void ask(draft)}
             disabled={pending || remaining === 0}
+            docked
           />
           {remaining <= 10 ? (
-            <Text className="text-xs text-muted">
+            <Text className="px-5 text-[11px] text-muted">
               {fmt(t.quotaLeft, { count: remaining })}
             </Text>
           ) : null}

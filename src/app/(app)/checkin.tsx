@@ -10,12 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
-import Animated, {
-  FadeIn,
-  FadeInRight,
-  LinearTransition,
-  ZoomIn,
-} from "react-native-reanimated";
+import Animated, { FadeIn, FadeInRight, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
@@ -27,11 +22,12 @@ import {
   type CheckinStep,
 } from "@/home/model";
 import { api } from "@/lib/api";
+import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { CheckIcon } from "@/ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/ui/icons";
 
 type TaskOutcome = "done" | "postpone" | "skip";
 type HabitOutcome = "done" | "not_today";
@@ -58,32 +54,6 @@ const EMPTY: Answers = {
   expenses: "",
   more: "",
 };
-
-/** Petite pilule de choix (une par ligne de tâche ou d'habitude). */
-function Choice({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      className={`rounded-full border px-3.5 py-2 ${selected ? "border-accent bg-accent" : "border-fg/12 bg-surface"}`}
-    >
-      <Text
-        className={`text-sm font-semibold ${selected ? "text-on-accent" : "text-soft"}`}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
 
 /**
  * Check-in du soir : une question par écran, on avance tout seul après un choix simple.
@@ -209,33 +179,26 @@ export default function CheckinScreen() {
   // L'humeur est la seule réponse obligatoire.
   const canContinue = step?.kind !== "mood" || answers.mood.trim() !== "";
   const optional = step !== undefined && step.kind !== "mood";
+  const answered = step ? stepAnswered(step, answers) : false;
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       className="flex-1 bg-bg"
     >
-      <View className="px-6 pt-6">
-        <View
-          className="h-1.5 overflow-hidden rounded-full bg-fg/8"
-          accessibilityLabel={fmt(t.checkin.progress, {
+      <View className="px-6 pt-8">
+        <LiquidTube
+          percent={((index + 1) / Math.max(steps.length, 1)) * 100}
+          color={colors.accent}
+          label={fmt(t.checkin.progress, {
             current: index + 1,
             total: steps.length,
           })}
-        >
-          <Animated.View
-            layout={LinearTransition.duration(300)}
-            style={{
-              width: `${((index + 1) / Math.max(steps.length, 1)) * 100}%`,
-              backgroundColor: colors.accent,
-            }}
-            className="h-full rounded-full"
-          />
-        </View>
+        />
       </View>
 
       <ScrollView
-        contentContainerClassName="gap-6 px-6 pb-6 pt-8"
+        contentContainerClassName="gap-6 px-6 pb-6 pt-7"
         keyboardShouldPersistTaps="handled"
       >
         {step ? (
@@ -260,34 +223,80 @@ export default function CheckinScreen() {
       </ScrollView>
 
       <View
-        className="flex-row items-center gap-2 px-6 pt-3"
+        className="flex-row items-center justify-between gap-3 px-6 pt-3"
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
         {index > 0 ? (
-          <Button label={t.checkin.back} variant="ghost" onPress={back} />
-        ) : null}
-        <View className="flex-1" />
-        {optional && !last ? (
-          <Button label={t.checkin.skip} variant="ghost" onPress={next} />
-        ) : null}
-        <Button
-          label={last ? t.checkin.finish : t.checkin.next}
-          disabled={!canContinue || !step}
-          loading={save.isPending}
-          onPress={next}
-        />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.checkin.back}
+            hitSlop={6}
+            disabled={save.isPending}
+            onPress={back}
+            className="size-11 items-center justify-center rounded-full active:bg-fg/6"
+          >
+            <ArrowLeftIcon size={20} color={colors.soft} />
+          </Pressable>
+        ) : (
+          <View />
+        )}
+        {last ? (
+          <Button
+            label={t.checkin.finish}
+            disabled={!canContinue || !step}
+            loading={save.isPending}
+            onPress={next}
+          />
+        ) : (
+          <Button
+            label={answered || !optional ? t.checkin.next : t.checkin.skip}
+            variant={answered ? "primary" : "secondary"}
+            disabled={!canContinue || !step}
+            onPress={next}
+            trailing={
+              <ArrowRightIcon
+                size={18}
+                color={answered ? colors.onAccent : colors.fg}
+              />
+            }
+          />
+        )}
       </View>
     </KeyboardAvoidingView>
   );
 }
 
+/** Une réponse est-elle donnée à cette étape ? (« Suivant » plutôt que « Passer ».) */
+function stepAnswered(step: CheckinStep, a: Answers): boolean {
+  switch (step.kind) {
+    case "mood":
+      return a.mood.trim() !== "";
+    case "energy":
+      return a.energy !== null;
+    case "reading":
+      return a.reading !== null;
+    case "tasks":
+      return Object.keys(a.tasks).length > 0;
+    case "habits":
+      return Object.keys(a.habits).length > 0;
+    case "workout":
+      return a.workout !== null;
+    case "expenses":
+      return a.expenses.trim() !== "";
+    case "meal":
+      return a.meal !== null;
+    case "more":
+      return a.more.trim() !== "";
+  }
+}
+
 function Title({ title, hint }: { title: string; hint?: string }) {
   return (
     <View className="gap-1.5">
-      <Text className="font-display text-3xl tracking-tight text-fg">
+      <Text className="font-display text-2xl tracking-tight text-fg">
         {title}
       </Text>
-      {hint ? <Text className="text-base text-muted">{hint}</Text> : null}
+      {hint ? <Text className="text-sm text-muted">{hint}</Text> : null}
     </View>
   );
 }
@@ -312,6 +321,7 @@ function StepView({
         <>
           <Title title={t.checkin.mood.title} />
           <ChipGroup
+            linked
             options={MOODS.map((m) => ({
               value: m,
               label: t.checkin.mood.options[m],
@@ -333,10 +343,11 @@ function StepView({
       return (
         <>
           <Title title={t.checkin.energy.title} />
-          <View className="gap-3">
-            <View className="flex-row items-end justify-between px-2">
-              {[1, 2, 3, 4, 5].map((value) => {
-                const size = 28 + value * 7;
+          <View className="gap-5">
+            <View className="flex-row items-end justify-between gap-2">
+              {/* Bulles de plus en plus grandes : l'énergie qui monte. */}
+              {[44, 48, 56, 60, 64].map((size, i) => {
+                const value = i + 1;
                 const selected = answers.energy === value;
                 return (
                   <Pressable
@@ -344,7 +355,7 @@ function StepView({
                     accessibilityRole="radio"
                     accessibilityState={{ selected }}
                     accessibilityLabel={fmt(t.checkin.energy.value, { value })}
-                    hitSlop={6}
+                    hitSlop={4}
                     onPress={() => {
                       void Haptics.selectionAsync();
                       set({ energy: selected ? null : value });
@@ -353,17 +364,28 @@ function StepView({
                     style={{
                       width: size,
                       height: size,
-                      backgroundColor: selected ? colors.accent : undefined,
-                      opacity: answers.energy === null || selected ? 1 : 0.5,
+                      backgroundColor: selected ? colors.accent : colors.surface,
+                      borderWidth: selected ? 0 : 1,
+                      borderColor: `${colors.fg}0f`,
+                      borderTopLeftRadius: size * 0.58,
+                      borderTopRightRadius: size * 0.42,
+                      borderBottomRightRadius: size * 0.55,
+                      borderBottomLeftRadius: size * 0.45,
                     }}
-                    className={`rounded-full ${selected ? "" : "bg-accent/20"}`}
-                  />
+                    className="items-center justify-center active:opacity-80"
+                  >
+                    <Text
+                      className={`font-display text-lg ${selected ? "text-on-accent" : "text-soft"}`}
+                    >
+                      {value}
+                    </Text>
+                  </Pressable>
                 );
               })}
             </View>
             <View className="flex-row justify-between">
-              <Text className="text-sm text-muted">{t.checkin.energy.low}</Text>
-              <Text className="text-sm text-muted">
+              <Text className="text-xs text-muted">{t.checkin.energy.low}</Text>
+              <Text className="text-xs text-muted">
                 {t.checkin.energy.high}
               </Text>
             </View>
@@ -373,8 +395,12 @@ function StepView({
     case "reading":
       return (
         <>
-          <Title title={t.checkin.reading.title} hint={step.book.title} />
+          <Title
+            title={t.checkin.reading.title}
+            hint={`« ${step.book.title} »`}
+          />
           <ChipGroup
+            linked
             options={(["no", "little", "yes"] as const).map((v) => ({
               value: v,
               label: t.checkin.reading.options[v],
@@ -419,6 +445,7 @@ function StepView({
             hint={fmt(t.workout.hint, { title: step.session.title })}
           />
           <ChipGroup
+            linked
             options={[
               { value: "yes", label: t.workout.yes },
               { value: "no", label: t.workout.no },
@@ -441,6 +468,7 @@ function StepView({
             hint={fmt(t.meal.hint, { title: step.meal.title })}
           />
           <ChipGroup
+            linked
             options={(["COOKED", "OTHER", "OUT"] as const).map((v) => ({
               value: v,
               label: t.meal[v],
@@ -457,30 +485,32 @@ function StepView({
       return (
         <>
           <Title title={t.habits.title} hint={t.habits.hint} />
-          <View className="gap-4">
-            {step.habits.map((habit) => {
+          <View>
+            {step.habits.map((habit, i) => {
               const outcome = answers.habits[habit.id];
-              const pick = (value: HabitOutcome) => {
+              const pick = (value: HabitOutcome | undefined) => {
                 const habits = { ...answers.habits };
-                if (outcome === value) delete habits[habit.id];
+                if (!value) delete habits[habit.id];
                 else habits[habit.id] = value;
                 set({ habits });
               };
               return (
-                <View key={habit.id} className="gap-2">
-                  <Text className="text-base text-fg">{habit.name}</Text>
-                  <View className="flex-row gap-2">
-                    <Choice
-                      label={t.habits.done}
-                      selected={outcome === "done"}
-                      onPress={() => pick("done")}
-                    />
-                    <Choice
-                      label={t.habits.notToday}
-                      selected={outcome === "not_today"}
-                      onPress={() => pick("not_today")}
-                    />
-                  </View>
+                <View
+                  key={habit.id}
+                  className={`gap-2.5 py-3.5 ${i > 0 ? "border-t border-fg/6" : ""}`}
+                >
+                  <Text className="font-medium text-base text-fg">
+                    {habit.name}
+                  </Text>
+                  <ChipGroup
+                    linked
+                    options={[
+                      { value: "done", label: t.habits.done },
+                      { value: "not_today", label: t.habits.notToday },
+                    ]}
+                    value={outcome ? [outcome] : []}
+                    onChange={(v) => pick(v[0] as HabitOutcome | undefined)}
+                  />
                 </View>
               );
             })}
@@ -491,28 +521,38 @@ function StepView({
       return (
         <>
           <Title title={t.checkin.tasks.title} hint={t.checkin.tasks.hint} />
-          <View className="gap-4">
-            {step.tasks.map((task) => {
+          <View>
+            {step.tasks.map((task, i) => {
               const outcome = answers.tasks[task.id];
-              const pick = (value: TaskOutcome) => {
+              const pick = (value: TaskOutcome | undefined) => {
                 const tasks = { ...answers.tasks };
-                if (outcome === value) delete tasks[task.id];
+                if (!value) delete tasks[task.id];
                 else tasks[task.id] = value;
                 set({ tasks });
               };
               return (
-                <View key={task.id} className="gap-2">
-                  <Text className="text-base text-fg">{task.title}</Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {(["done", "postpone", "skip"] as const).map((value) => (
-                      <Choice
-                        key={value}
-                        label={t.checkin.tasks[value]}
-                        selected={outcome === value}
-                        onPress={() => pick(value)}
-                      />
-                    ))}
+                <View
+                  key={task.id}
+                  className={`gap-2.5 py-3.5 ${i > 0 ? "border-t border-fg/6" : ""}`}
+                >
+                  <View className="flex-row items-baseline gap-3">
+                    {task.time ? (
+                      <Text className="font-display text-sm text-muted">
+                        {task.time}
+                      </Text>
+                    ) : null}
+                    <Text className="flex-1 font-medium text-base text-fg">
+                      {task.title}
+                    </Text>
                   </View>
+                  <ChipGroup
+                    linked
+                    options={(["done", "postpone", "skip"] as const).map(
+                      (value) => ({ value, label: t.checkin.tasks[value] }),
+                    )}
+                    value={outcome ? [outcome] : []}
+                    onChange={(v) => pick(v[0] as TaskOutcome | undefined)}
+                  />
                 </View>
               );
             })}

@@ -155,6 +155,7 @@ function FreeTime({ tripId }: { tripId: string }) {
   return (
     <ToneBlock tone="trip" icon={SunIcon} title={t.free}>
       <ChipGroup
+        linked
         options={["1", "2", "3", "4"].map((value) => ({
           value,
           label: fmt(t.hours, { count: Number(value) }),

@@ -16,7 +16,7 @@ import { Entity } from "./entity";
 import { UserIcon } from "./icons";
 
 /**
- * Écran d'onglet : fond dégradé, en-tête (petite entité + titre + profil), contenu défilant
+ * Écran d'onglet : fond dégradé, en-tête fixe (petite entité + titre + profil), contenu défilant
  * avec la place de la barre du bas. Tirer vers le bas rafraîchit si `onRefresh` est fourni.
  */
 export function Screen({
@@ -36,9 +36,36 @@ export function Screen({
   return (
     <View className="flex-1 bg-bg">
       <Backdrop />
+      {/* En-tête fixe (comme la barre du haut du web) : petite entité, titre, profil. */}
+      <View
+        style={{ paddingTop: insets.top }}
+        className="border-b border-fg/8 bg-bg/90 px-5"
+      >
+        <View className="h-16 flex-row items-center justify-between gap-4">
+          <View className="flex-1 flex-row items-center gap-2.5">
+            <Entity size="xs" />
+            <Text
+              accessibilityRole="header"
+              numberOfLines={1}
+              className="flex-1 font-display text-lg uppercase tracking-[3.2px] text-fg"
+            >
+              {title}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.profile.title}
+            hitSlop={6}
+            onPress={() => router.push("/profile")}
+            className="size-11 items-center justify-center rounded-full active:bg-fg/6"
+          >
+            <UserIcon color={colors.soft} />
+          </Pressable>
+        </View>
+      </View>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + 8,
+          paddingTop: 24,
           paddingBottom: insets.bottom + 120,
         }}
         contentContainerClassName="gap-6 px-5"
@@ -52,26 +79,6 @@ export function Screen({
           ) : undefined
         }
       >
-        <View className="flex-row items-center justify-between py-2">
-          <View className="flex-row items-center gap-3">
-            <Entity size="xs" />
-            <Text
-              accessibilityRole="header"
-              className="font-display-bold text-base uppercase tracking-[3px] text-fg"
-            >
-              {title}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.profile.title}
-            hitSlop={10}
-            onPress={() => router.push("/profile")}
-            className="size-10 items-center justify-center rounded-full"
-          >
-            <UserIcon color={colors.soft} />
-          </Pressable>
-        </View>
         {children}
       </ScrollView>
     </View>

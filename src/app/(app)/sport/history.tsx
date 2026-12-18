@@ -11,6 +11,7 @@ import {
   useSportMutation,
   type HistoryEntry,
 } from "@/modules/sport/model";
+import { Drop, LinkedBlocks } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { CloseIcon, ListIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
@@ -56,9 +57,12 @@ export default function HistoryScreen() {
       ) : isError ? (
         <Text className="text-base text-muted">{t.session.error}</Text>
       ) : entries.length === 0 ? (
-        <Text className="text-base text-muted">{t.history.empty}</Text>
+        <Text className="rounded-4xl border border-fg/12 px-5 py-4 text-sm text-muted">
+          {t.history.empty}
+        </Text>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <LinkedBlocks>
           {byMonth(entries).map((group) => (
             <ToneBlock
               key={group.month}
@@ -69,27 +73,32 @@ export default function HistoryScreen() {
                 year: "numeric",
               })}
             >
-              {group.entries.map((entry) => (
+              {group.entries.map((entry, i) => (
                 <View
                   key={entry.id}
-                  className="flex-row items-center gap-3 py-2"
+                  className={`flex-row items-center gap-4 py-2.5 ${i > 0 ? "border-t border-fg/8" : ""}`}
                 >
-                  <View
-                    className="size-2.5 rounded-full"
-                    style={{
-                      backgroundColor: colors.sport,
-                      opacity: entry.kind === "PLANNED" ? 1 : 0.45,
-                    }}
+                  <Drop
+                    size={12}
+                    color={
+                      entry.kind === "PLANNED"
+                        ? colors.sport
+                        : `${colors.sport}73`
+                    }
                   />
                   <View className="flex-1 gap-0.5">
-                    <Text className="text-base text-fg" numberOfLines={1}>
+                    <Text
+                      className="font-medium text-base text-fg"
+                      numberOfLines={1}
+                    >
                       {entry.title}
                     </Text>
                     <Text className="text-xs text-muted" numberOfLines={1}>
                       {[
                         formatDay(entry.date, {
-                          weekday: "short",
+                          weekday: "long",
                           day: "numeric",
+                          month: "long",
                         }),
                         entry.kind === "PLANNED"
                           ? t.history.planned
@@ -129,6 +138,7 @@ export default function HistoryScreen() {
               ))}
             </ToneBlock>
           ))}
+          </LinkedBlocks>
         </Animated.View>
       )}
     </Page>

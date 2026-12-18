@@ -85,6 +85,7 @@ export function HabitSheet({
         <View className="gap-2">
           <Label>{t.sheet.frequency}</Label>
           <ChipGroup
+            linked
             options={HABIT_FREQUENCIES.map((f) => ({
               value: f,
               label: t.frequencyOptions[f],
@@ -98,6 +99,7 @@ export function HabitSheet({
           <View className="gap-2">
             <Label>{t.sheet.times}</Label>
             <ChipGroup
+              linked
               options={[1, 2, 3, 4, 5, 6].map((n) => ({
                 value: String(n),
                 label: fmt(t.timesOption, { count: n }),
@@ -131,8 +133,9 @@ export function HabitSheet({
         <View className="gap-2">
           <Label>{t.sheet.moment}</Label>
           <ChipGroup
+            linked
             options={[
-              { value: NONE, label: t.sheet.none },
+              { value: NONE, label: t.moments.ANYTIME },
               ...HABIT_MOMENTS.map((m) => ({ value: m, label: t.moments[m] })),
             ]}
             value={[form.moment ?? NONE]}
@@ -148,6 +151,7 @@ export function HabitSheet({
         <View className="gap-2">
           <Label>{t.sheet.duration}</Label>
           <ChipGroup
+            linked
             options={[
               { value: NONE, label: t.sheet.none },
               ...DURATIONS.map((m) => ({
@@ -166,6 +170,7 @@ export function HabitSheet({
           <View className="gap-2">
             <Label>{t.sheet.aspiration}</Label>
             <ChipGroup
+              linked
               options={[
                 { value: NONE, label: t.sheet.none },
                 ...aspirations.map((a) => ({ value: a, label: a })),
@@ -179,7 +184,9 @@ export function HabitSheet({
         ) : null}
 
         {save.isError ? (
-          <Text className="text-sm text-danger">{t.sheet.error}</Text>
+          <Text className="rounded-2xl bg-danger/12 px-4 py-3 text-sm text-danger">
+            {t.sheet.error}
+          </Text>
         ) : null}
       </ScrollView>
       <Button

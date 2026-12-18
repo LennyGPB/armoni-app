@@ -18,6 +18,7 @@ import {
   type Recipe,
 } from "@/modules/food/model";
 import { WishSheet } from "@/modules/food/sheets";
+import { LinkedBlocks, Stat } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { ChipGroup } from "@/ui/chips";
@@ -80,7 +81,7 @@ export default function RecipeScreen() {
           {swap.isPending ? (
             <AiWorking label={t.tonight.working} />
           ) : (
-            <Text className="font-display text-[32px] leading-10 tracking-tight text-fg">
+            <Text className="font-display text-[32px] leading-[34px] tracking-tight text-fg">
               {r.title}
             </Text>
           )}
@@ -96,50 +97,52 @@ export default function RecipeScreen() {
                 label: t.recipe.for,
               },
             ].map((stat) => (
-              <View
-                key={stat.label}
-                className="flex-1 gap-0.5 rounded-3xl border px-4 py-3"
-                style={{ borderColor: colors.food }}
-              >
-                <Text className="font-display text-2xl text-fg">
-                  {stat.value}
-                </Text>
-                <Text className="text-xs text-muted">{stat.label}</Text>
-              </View>
+              <Stat key={stat.label} {...stat} color={colors.fg} />
             ))}
           </View>
 
-          <ToneBlock tone="food" icon={LeafIcon} title={t.recipe.ingredients}>
-            {r.ingredients.map((i) => (
-              <View
-                key={i.name}
-                className="flex-row items-baseline justify-between gap-3 py-1.5"
-              >
-                <Text className="flex-1 text-base text-fg">{i.name}</Text>
-                <Text className="text-sm text-muted">{quantityLabel(i)}</Text>
+          <LinkedBlocks>
+            <ToneBlock tone="food" icon={LeafIcon} title={t.recipe.ingredients}>
+              <View>
+                {r.ingredients.map((i, index) => (
+                  <View
+                    key={i.name}
+                    className={`flex-row items-baseline justify-between gap-3 py-2.5 ${index > 0 ? "border-t border-fg/8" : ""}`}
+                  >
+                    <Text className="flex-1 text-base text-fg">{i.name}</Text>
+                    <Text className="text-sm text-muted">
+                      {quantityLabel(i)}
+                    </Text>
+                  </View>
+                ))}
               </View>
-            ))}
-          </ToneBlock>
-
-          <ToneBlock tone="food" icon={ListIcon} title={t.recipe.steps}>
-            {r.steps.map((step, index) => (
-              <View key={index} className="flex-row gap-4 py-2">
-                <Text
-                  className="w-5 font-display text-xl"
-                  style={{ color: colors.food }}
-                >
-                  {index + 1}
-                </Text>
-                <Text className="flex-1 text-base leading-6 text-fg">
-                  {step}
-                </Text>
+            </ToneBlock>
+            <ToneBlock tone="food" icon={ListIcon} title={t.recipe.steps}>
+              <View>
+                {r.steps.map((step, index) => (
+                  <View
+                    key={index}
+                    className={`flex-row gap-4 py-3 ${index > 0 ? "border-t border-fg/8" : ""}`}
+                  >
+                    <Text
+                      className="w-5 font-display text-xl leading-7"
+                      style={{ color: colors.food }}
+                    >
+                      {index + 1}
+                    </Text>
+                    <Text className="flex-1 text-base leading-7 text-fg">
+                      {step}
+                    </Text>
+                  </View>
+                ))}
               </View>
-            ))}
-          </ToneBlock>
+            </ToneBlock>
+          </LinkedBlocks>
 
           <View className="gap-2">
             <Label>{t.recipe.moveLegend}</Label>
             <ChipGroup
+              linked
               options={WEEKDAYS.map((d) => ({
                 value: String(d),
                 label: dayName(d),
@@ -153,6 +156,7 @@ export default function RecipeScreen() {
           </View>
 
           <ChipGroup
+            linked
             options={MEAL_STATUSES.map((s) => ({
               value: s,
               label: t.week.status[s],
@@ -165,7 +169,9 @@ export default function RecipeScreen() {
           />
 
           {swap.isError ? (
-            <Text className="text-sm text-danger">{t.tonight.failed}</Text>
+            <Text className="rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger">
+              {t.tonight.failed}
+            </Text>
           ) : null}
           <View className="gap-2">
             <Button

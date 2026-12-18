@@ -197,3 +197,13 @@ export const CloseIcon = (p: IconProps) => (
     <Path d="M6 6l12 12M18 6 6 18" />
   </Base>
 );
+export const PencilIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M14.5 5.5l4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z" />
+  </Base>
+);
+export const SparkIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M12 4.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6zM18.5 16.5c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z" />
+  </Base>
+);

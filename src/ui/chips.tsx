@@ -1,5 +1,5 @@
 import * as Haptics from "expo-haptics";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Pressable,
   Text,
@@ -8,17 +8,22 @@ import {
   type LayoutRectangle,
 } from "react-native";
 import Animated, {
+  Easing,
   FadeInDown,
+  ZoomIn,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
+  withRepeat,
   withSequence,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import Svg from "react-native-svg";
 
 import { useTheme } from "@/theme/theme";
 
-import type { IconComponent } from "./icons";
+import { CheckIcon, type IconComponent } from "./icons";
 import { Thread, type Box } from "./threads";
 
 export type ChipOption = { value: string; label: string; icon?: IconComponent };
@@ -56,6 +61,9 @@ export function ChipGroup({
   linked?: boolean;
 }) {
   const { colors } = useTheme();
+  // Choix unique : toujours relié à ses voisines (fils verts autour de la puce choisie).
+  // Choix multiple : les puces choisies se relient dans l'ordre du choix.
+  const neighbours = linked || !multiple;
   const known = new Set(options.map((o) => o.value));
   const otherValue = value.find((v) => !known.has(v)) ?? "";
   const [otherOpen, setOtherOpen] = useState(otherValue !== "");
@@ -124,7 +132,9 @@ export function ChipGroup({
     <View className="gap-4">
       {label ? (
         <View className="gap-1">
-          <Text className="font-display text-xl text-fg">{label}</Text>
+          <Text className="font-display text-lg tracking-tight text-fg">
+            {label}
+          </Text>
           {hint ? <Text className="text-sm text-muted">{hint}</Text> : null}
         </View>
       ) : null}
@@ -144,7 +154,7 @@ export function ChipGroup({
           style={{ position: "absolute", left: 0, top: 0 }}
           pointerEvents="none"
         >
-          {linked
+          {neighbours
             ? options.slice(1).map((option, i) => {
                 const a = boxes[options[i].value];
                 const b = boxes[option.value];
@@ -152,6 +162,8 @@ export function ChipGroup({
                 const active =
                   selectedKnown.includes(options[i].value) ||
                   selectedKnown.includes(option.value);
+                // Choix simple : seuls les fils de la puce choisie (ils se tracent au clic).
+                if (!active && !linked) return null;
                 return (
                   <Thread
                     key={`${options[i].value}>${option.value}:${active}`}
@@ -164,7 +176,7 @@ export function ChipGroup({
                 );
               })
             : null}
-          {(linked ? [] : placed.slice(1)).map((box, i) => (
+          {(neighbours ? [] : placed.slice(1)).map((box, i) => (
             <Thread
               key={`${selectedKeys[i]}>${selectedKeys[i + 1]}`}
               from={center(placed[i])}
@@ -180,6 +192,7 @@ export function ChipGroup({
             label={option.label}
             icon={option.icon}
             pressed={selectedKnown.includes(option.value)}
+            compact={linked}
             disabled={!selectedKnown.includes(option.value) && full}
             onPress={() => toggle(option.value)}
             onLayout={measure(option.value)}
@@ -216,6 +229,7 @@ function Chip({
   label,
   icon: Icon,
   pressed,
+  compact = false,
   disabled,
   onPress,
   onLayout,
@@ -223,6 +237,8 @@ function Chip({
   label: string;
   icon?: IconComponent;
   pressed: boolean;
+  /** Petite puce de filtre (onglets) : sans coche. */
+  compact?: boolean;
   disabled?: boolean;
   onPress: () => void;
   onLayout: (layout: LayoutRectangle) => void;
@@ -254,15 +270,25 @@ function Chip({
             scale.set(withSequence(withSpring(1.06), withSpring(1)));
           onPress();
         }}
-        className={`h-11 flex-row items-center gap-2 rounded-full px-4 ${
-          pressed ? "bg-accent" : "border border-fg/10 bg-surface"
-        } ${disabled ? "opacity-40" : ""}`}
+        className={`flex-row items-center gap-2 rounded-full border ${
+          compact ? "h-9 px-4" : "min-h-12 px-5"
+        } ${pressed ? "border-accent bg-accent" : "border-fg/8 bg-surface"} ${
+          disabled ? "opacity-35" : ""
+        }`}
       >
+        {pressed && !compact ? (
+          <Animated.View
+            entering={ZoomIn.springify().damping(12)}
+            className="-ml-1"
+          >
+            <CheckIcon size={16} color={colors.onAccent} strokeWidth={2.4} />
+          </Animated.View>
+        ) : null}
         {Icon ? (
-          <Icon size={18} color={pressed ? colors.onAccent : colors.soft} />
+          <Icon size={20} color={pressed ? colors.onAccent : colors.soft} />
         ) : null}
         <Text
-          className={`font-medium text-[15px] ${pressed ? "text-on-accent" : "text-fg"}`}
+          className={`font-medium ${compact ? "text-sm" : "text-[15px]"} ${pressed ? "text-on-accent" : "text-soft"}`}
         >
           {label}
         </Text>
@@ -271,33 +297,78 @@ function Chip({
   );
 }
 
-/** Champ « page blanche » : grand texte, simple trait dessous qui s'allume au focus. */
+/**
+ * Champ « page blanche » (miroir de BareInput, fluid-web) : sans cadre, grand texte.
+ * Vide et inactif, un curseur vert clignote devant le texte d'exemple.
+ */
 export function BareInput({
   multiline,
   ...props
 }: React.ComponentProps<typeof TextInput>) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
+  const [typed, setTyped] = useState(Boolean(props.defaultValue));
+  const empty = props.value !== undefined ? props.value === "" : !typed;
   return (
-    <TextInput
-      placeholderTextColor={colors.muted}
-      selectionColor={colors.accent}
-      multiline={multiline}
-      {...props}
-      onFocus={(e) => {
-        setFocused(true);
-        props.onFocus?.(e);
-      }}
-      onBlur={(e) => {
-        setFocused(false);
-        props.onBlur?.(e);
-      }}
-      className={`border-b-2 pb-2 font-sans text-xl text-fg ${focused ? "border-accent" : "border-fg/12"}`}
-      // Web : pas de contour de focus du navigateur (le trait du bas suffit).
-      style={[
-        { outlineWidth: 0 },
-        multiline ? { minHeight: 110, textAlignVertical: "top" } : null,
-      ]}
-    />
+    <View>
+      {empty && !focused ? <Caret multiline={multiline} /> : null}
+      <TextInput
+        placeholderTextColor={`${colors.muted}b3`}
+        selectionColor={colors.accent}
+        cursorColor={colors.accent}
+        multiline={multiline}
+        {...props}
+        onChangeText={(text) => {
+          setTyped(text !== "");
+          props.onChangeText?.(text);
+        }}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
+        className={`pl-2 font-display-regular text-2xl text-fg ${multiline ? "leading-8" : "min-h-12"}`}
+        // Web : pas de contour de focus du navigateur.
+        style={[
+          { outlineWidth: 0 },
+          multiline
+            ? { minHeight: 110, textAlignVertical: "top", paddingTop: 0 }
+            : null,
+        ]}
+      />
+    </View>
   );
+}
+
+/** Curseur qui clignote net, comme dans un éditeur (1,05 s). */
+function Caret({ multiline }: { multiline?: boolean }) {
+  const { colors } = useTheme();
+  const on = useSharedValue(1);
+  useEffect(() => {
+    const step = { duration: 0, easing: Easing.linear };
+    on.set(
+      withRepeat(
+        withSequence(
+          withDelay(525, withTiming(0, step)),
+          withDelay(525, withTiming(1, step)),
+        ),
+        -1,
+      ),
+    );
+  }, [on]);
+  // Tout le style dans le style animé (Android).
+  const style = useAnimatedStyle(() => ({
+    position: "absolute",
+    left: 0,
+    top: multiline ? 4 : 10,
+    width: 2,
+    height: 28,
+    borderRadius: 1,
+    backgroundColor: colors.accent,
+    opacity: on.get(),
+  }));
+  return <Animated.View pointerEvents="none" style={style} />;
 }

@@ -16,9 +16,10 @@ import {
   PlaneIcon,
   RepeatIcon,
   SmileIcon,
-  SunIcon,
   WalletIcon,
 } from "@/ui/icons";
+
+import { SparkIcon, StarIcon } from "./icons";
 
 /** Miroir de armoni-api/src/progress (service.ts, level.ts, badges.ts) et de /views/progress. */
 export type QuestView = {
@@ -135,9 +136,9 @@ export const BADGE_ICONS = {
   wallet: WalletIcon,
   plane: PlaneIcon,
   bolt: BoltIcon,
-  star: SunIcon,
+  star: StarIcon,
   smile: SmileIcon,
-  spark: SunIcon,
+  spark: SparkIcon,
   list: ListIcon,
 } as const;
 

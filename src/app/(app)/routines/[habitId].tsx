@@ -1,18 +1,19 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { deviceLocale } from "@/i18n";
 import { useRoutinesT } from "@/i18n/routines-messages";
 import { rpcOk } from "@/lib/rpc";
 import { HabitSheet } from "@/modules/routines/habit-sheet";
+import { Drop, Stat } from "@/modules/routines/liquid-parts";
 import {
+  describeFrequency,
   fmt,
   toInput,
   useHabit,
   useRoutinesMutation,
-  weekdayShort,
   type DayStatus,
   type HabitStatus,
   type HabitView,
@@ -20,7 +21,7 @@ import {
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { Pill } from "@/ui/check-row";
-import { RepeatIcon } from "@/ui/icons";
+import { ListIcon, RepeatIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -29,16 +30,8 @@ function describe(
   habit: HabitView,
   t: ReturnType<typeof useRoutinesT>,
 ): string {
-  const frequency =
-    habit.frequency === "WEEKLY"
-      ? fmt(t.frequencyWeekly, { count: habit.timesPerWeek ?? 1 })
-      : habit.frequency === "WEEKDAYS"
-        ? fmt(t.frequencyWeekdays, {
-            days: habit.weekdays.map(weekdayShort).join(", "),
-          })
-        : t.frequencyDaily;
   return [
-    frequency,
+    describeFrequency(habit, t),
     habit.moment ? t.moments[habit.moment] : null,
     habit.targetMinutes ? fmt(t.minutes, { count: habit.targetMinutes }) : null,
   ]
@@ -55,6 +48,9 @@ export default function HabitScreen() {
   const [editing, setEditing] = useState(false);
   const status = useRoutinesMutation((next: HabitStatus) =>
     rpcOk("routines", "setHabitStatus", habitId, next),
+  );
+  const undo = useRoutinesMutation((day: string) =>
+    rpcOk("routines", "toggleHabitCheck", { habitId, done: false, day }),
   );
   const habit = data?.habit;
 
@@ -119,17 +115,7 @@ export default function HabitScreen() {
                 label: t.detail.jokers,
               },
             ].map((stat) => (
-              <View
-                key={stat.label}
-                className="flex-1 items-center gap-1 rounded-3xl border border-fg/12 px-2 py-4"
-              >
-                <Text className="font-display text-2xl text-fg">
-                  {stat.value}
-                </Text>
-                <Text className="text-center text-xs text-muted">
-                  {stat.label}
-                </Text>
-              </View>
+              <Stat key={stat.label} {...stat} color={colors.routine} />
             ))}
           </View>
 
@@ -138,14 +124,17 @@ export default function HabitScreen() {
             <View className="flex-row flex-wrap gap-4">
               {(["done", "joker", "missed"] as const).map((key) => (
                 <View key={key} className="flex-row items-center gap-1.5">
-                  <Dot status={key} />
+                  <Drop
+                    color={key === "missed" ? `${colors.fg}1a` : colors.routine}
+                    outline={key === "joker"}
+                  />
                   <Text className="text-xs text-muted">{t.legend[key]}</Text>
                 </View>
               ))}
             </View>
           </ToneBlock>
 
-          <View className="gap-2">
+          <View className="flex-row flex-wrap gap-2">
             {habit.status !== "ARCHIVED" ? (
               <Button
                 label={t.detail.edit}
@@ -153,16 +142,18 @@ export default function HabitScreen() {
                 onPress={() => setEditing(true)}
               />
             ) : null}
-            <Button
-              label={
-                habit.status === "ACTIVE" ? t.detail.pause : t.detail.resume
-              }
-              variant="secondary"
-              loading={status.isPending && status.variables !== "ARCHIVED"}
-              onPress={() =>
-                status.mutate(habit.status === "ACTIVE" ? "PAUSED" : "ACTIVE")
-              }
-            />
+            {habit.status !== "ARCHIVED" ? (
+              <Button
+                label={
+                  habit.status === "ACTIVE" ? t.detail.pause : t.detail.resume
+                }
+                variant="secondary"
+                loading={status.isPending && status.variables !== "ARCHIVED"}
+                onPress={() =>
+                  status.mutate(habit.status === "ACTIVE" ? "PAUSED" : "ACTIVE")
+                }
+              />
+            ) : null}
             {habit.status !== "ARCHIVED" ? (
               <Button
                 label={t.detail.archive}
@@ -175,35 +166,48 @@ export default function HabitScreen() {
             ) : null}
           </View>
 
-          <View className="gap-3">
-            <Text className="text-sm font-semibold text-muted">
-              {t.detail.history}
-            </Text>
+          <ToneBlock tone="routine" icon={ListIcon} title={t.detail.history}>
             {data.checks.length === 0 ? (
-              <Text className="text-base text-muted">{t.detail.noHistory}</Text>
+              <Text className="text-sm text-muted">{t.detail.noHistory}</Text>
             ) : (
-              data.checks.map((check) => (
-                <View
-                  key={check.day}
-                  className="flex-row items-center justify-between py-1"
-                >
-                  <Text className="text-base text-fg">
-                    {new Intl.DateTimeFormat(deviceLocale, {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                      timeZone: "UTC",
-                    }).format(new Date(`${check.day}T12:00:00Z`))}
-                  </Text>
-                  <Text className="text-sm text-muted">
-                    {t.detail.source[
-                      check.source as keyof typeof t.detail.source
-                    ] ?? ""}
-                  </Text>
-                </View>
-              ))
+              <View>
+                {data.checks.map((check, i) => (
+                  <View
+                    key={check.day}
+                    className={`flex-row items-center gap-3 py-1 ${i > 0 ? "border-t border-fg/8" : ""}`}
+                  >
+                    <Drop color={colors.routine} />
+                    <Text className="flex-1 text-sm text-fg" numberOfLines={1}>
+                      {capitalize(
+                        new Intl.DateTimeFormat(deviceLocale, {
+                          weekday: "long",
+                          day: "numeric",
+                          month: "long",
+                          timeZone: "UTC",
+                        }).format(new Date(`${check.day}T12:00:00Z`)),
+                      )}
+                    </Text>
+                    <Text className="text-xs text-muted">
+                      {t.detail.source[
+                        check.source as keyof typeof t.detail.source
+                      ] ?? ""}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      hitSlop={6}
+                      disabled={undo.isPending}
+                      onPress={() => undo.mutate(check.day)}
+                      className="rounded-full px-3 py-2 active:bg-fg/6"
+                    >
+                      <Text className="font-medium text-sm text-soft">
+                        {t.detail.undo}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
             )}
-          </View>
+          </ToneBlock>
 
           <HabitSheet
             open={editing}
@@ -218,25 +222,31 @@ export default function HabitScreen() {
   );
 }
 
+/** Une journée du calendrier, en goutte (pleine, contour, vide, à peine visible, pointillé). */
 function Dot({ status, size = 10 }: { status: DayStatus; size?: number }) {
   const { colors } = useTheme();
-  const filled = status === "done";
+  const r = size / 2;
   return (
     <View
       style={{
         width: size,
         height: size,
-        borderRadius: size / 2,
-        backgroundColor: filled ? colors.routine : undefined,
-        borderWidth: status === "joker" ? 2 : 0,
+        borderTopLeftRadius: r,
+        borderBottomLeftRadius: r,
+        borderBottomRightRadius: r,
+        transform: [{ rotate: "45deg" }],
+        backgroundColor:
+          status === "done"
+            ? colors.routine
+            : status === "missed"
+              ? `${colors.fg}1a`
+              : status === "off"
+                ? `${colors.fg}0a`
+                : undefined,
+        borderWidth: status === "joker" ? 2 : status === "pending" ? 1 : 0,
+        borderStyle: status === "pending" ? "dashed" : "solid",
         borderColor: colors.routine,
-        opacity: status === "off" ? 0.25 : 1,
       }}
-      className={
-        status === "missed" || status === "pending" || status === "off"
-          ? "bg-fg/10"
-          : ""
-      }
     />
   );
 }
@@ -268,3 +278,6 @@ function Calendar({ days }: { days: { day: string; status: DayStatus }[] }) {
     </View>
   );
 }
+
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);

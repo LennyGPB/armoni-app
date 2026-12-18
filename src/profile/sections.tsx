@@ -17,10 +17,12 @@ import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
 import { GlassSheet } from "@/ui/glass-sheet";
 import { HighlightedText } from "@/ui/highlighted-text";
-import { ArrowRightIcon } from "@/ui/icons";
-import { Block } from "@/ui/screen";
+import { PencilIcon, SparkIcon } from "@/ui/icons";
+
+import { Card, ProfileBlock } from "./block";
 
 import {
+  fmt,
   saveSection,
   useProfileMutation,
   type ProfilePage,
@@ -46,13 +48,17 @@ function useLabels() {
 
 export function PortraitBlock({ aiSummary }: { aiSummary: string | null }) {
   const t = useProfileT().page;
+  const { colors } = useTheme();
   const regenerate = useProfileMutation(() =>
     api("/onboarding/generate", { method: "POST", timeout: 60_000 }),
   );
   return (
-    <Block title={t.portrait}>
+    <Card>
+      <Text className="font-display text-lg tracking-tight text-fg">
+        {t.portrait}
+      </Text>
       <Text
-        className={`text-base leading-6 ${aiSummary ? "text-fg" : "text-muted"}`}
+        className={`text-base leading-relaxed ${aiSummary ? "text-fg" : "text-muted"}`}
       >
         {aiSummary ? <HighlightedText text={aiSummary} /> : t.noPortrait}
       </Text>
@@ -64,10 +70,12 @@ export function PortraitBlock({ aiSummary }: { aiSummary: string | null }) {
       <Button
         label={t.regenerate}
         variant="secondary"
+        icon={<SparkIcon size={20} color={colors.fg} />}
         loading={regenerate.isPending}
         onPress={() => regenerate.mutate(undefined)}
+        className="self-start"
       />
-    </Block>
+    </Card>
   );
 }
 
@@ -85,14 +93,17 @@ export function SuggestionsBlock({
       rpcOk("profile", "resolveSuggestion", id, accept),
   );
   return (
-    <Block title={t.page.suggestions}>
+    <ProfileBlock title={t.page.suggestions} hint={t.page.suggestionsHint} bare>
       {suggestions.map((s) => (
-        <View key={s.id} className="gap-3 py-1">
-          <View className="gap-0.5">
-            <Text className="text-xs font-semibold text-muted">
+        <View
+          key={s.id}
+          className="gap-3 rounded-[22px] rounded-bl-[8px] border border-dashed border-accent/50 bg-accent/6 p-4"
+        >
+          <View className="gap-1">
+            <Text className="font-medium text-xs text-muted">
               {t.fields[s.field]}
             </Text>
-            <Text className="text-base font-semibold text-fg">
+            <Text className="font-medium text-base text-fg">
               {s.field === "chronotype"
                 ? label.chronotype(s.value)
                 : s.field === "dailyTime"
@@ -106,19 +117,17 @@ export function SuggestionsBlock({
               label={t.page.accept}
               disabled={resolve.isPending}
               onPress={() => resolve.mutate({ id: s.id, accept: true })}
-              className="h-11 flex-1"
             />
             <Button
               label={t.page.dismiss}
               variant="ghost"
               disabled={resolve.isPending}
               onPress={() => resolve.mutate({ id: s.id, accept: false })}
-              className="h-11"
             />
           </View>
         </View>
       ))}
-    </Block>
+    </ProfileBlock>
   );
 }
 
@@ -172,24 +181,28 @@ export function SectionsBlock({ initial }: { initial: ProfileSections }) {
   }
 
   return (
-    <Block>
-      {SECTIONS.map((section) => (
-        <Pressable
-          key={section}
-          accessibilityRole="button"
-          accessibilityLabel={`${t.edit} : ${t[section]}`}
-          onPress={() => open(section)}
-          className="flex-row items-center gap-3 py-2.5"
-        >
-          <View className="flex-1 gap-0.5">
-            <Text className="text-sm text-muted">{t[section]}</Text>
-            <Text className="text-base text-fg" numberOfLines={2}>
-              {content[section]}
-            </Text>
-          </View>
-          <ArrowRightIcon size={18} color={colors.muted} />
-        </Pressable>
-      ))}
+    <View>
+      <Card padded={false}>
+        {SECTIONS.map((section, i) => (
+          <Pressable
+            key={section}
+            accessibilityRole="button"
+            accessibilityLabel={fmt(t.editSection, { section: t[section] })}
+            onPress={() => open(section)}
+            className={`flex-row items-start gap-3 py-4 pl-6 pr-3 active:bg-fg/6 ${i > 0 ? "border-t border-fg/8" : ""}`}
+          >
+            <View className="flex-1 gap-1">
+              <Text className="font-medium text-sm text-muted">
+                {t[section]}
+              </Text>
+              <Text className="text-base text-fg">{content[section]}</Text>
+            </View>
+            <View className="size-11 items-center justify-center">
+              <PencilIcon size={20} color={colors.soft} />
+            </View>
+          </Pressable>
+        ))}
+      </Card>
 
       <GlassSheet open={editing !== null} onClose={() => setEditing(null)}>
         <ScrollView
@@ -261,6 +274,6 @@ export function SectionsBlock({ initial }: { initial: ProfileSections }) {
           }}
         />
       </GlassSheet>
-    </Block>
+    </View>
   );
 }

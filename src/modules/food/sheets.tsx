@@ -142,6 +142,7 @@ export function PrefsSheet({
         <View className="gap-2">
           <Label>{t.people}</Label>
           <ChipGroup
+            linked
             options={[1, 2, 3, 4, 5, 6].map((n) => ({
               value: String(n),
               label: String(n),
@@ -153,6 +154,7 @@ export function PrefsSheet({
         <View className="gap-2">
           <Label>{t.slots}</Label>
           <ChipGroup
+            linked
             options={(["DINNER", "LUNCH", "BOTH"] as const).map((value) => ({
               value,
               label: t.slotOptions[value],

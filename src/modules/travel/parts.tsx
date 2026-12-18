@@ -199,6 +199,7 @@ export function BookingSheet({
           onChangeText={(title) => setForm((f) => ({ ...f, title }))}
         />
         <ChipGroup
+          linked
           options={BOOKING_KINDS.map((value) => ({
             value,
             label: bookingKindLabel(value),

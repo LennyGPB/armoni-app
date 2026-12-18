@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { HOME_KEY, useHome } from "@/home/model";
 import { deviceLocale, useT } from "@/i18n";
@@ -10,7 +12,6 @@ import { api } from "@/lib/api";
 import { formatIcu } from "@/lib/icu";
 import { CARDS_KEY, ModuleCards, useCards } from "@/modules/cards";
 import { MODULE_KEYS, MODULES, type ModuleKey } from "@/onboarding/model";
-import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { PlusIcon } from "@/ui/icons";
 import { Screen } from "@/ui/screen";
@@ -20,7 +21,6 @@ export default function ModulesTab() {
   const t = useT();
   const tc = useModuleCardsT();
   const to = useOnboardingT();
-  const { colors } = useTheme();
   const client = useQueryClient();
   const home = useHome();
   const cards = useCards();
@@ -48,50 +48,101 @@ export default function ModulesTab() {
         void home.refetch();
       }}
     >
-      <ModuleCards />
+      {/* Titre et compteur sur une ligne (comme le web). */}
+      <View className="flex-row items-baseline justify-between gap-3">
+        <Text
+          numberOfLines={1}
+          className="flex-1 font-display text-lg tracking-tight text-fg"
+        >
+          {tc.modules.title}
+        </Text>
+        {home.data ? (
+          <Text
+            className="text-sm text-muted"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {formatIcu(
+              tc.modules.count,
+              { active: enabled.size, total: MODULE_KEYS.length },
+              deviceLocale,
+            )}
+          </Text>
+        ) : null}
+      </View>
+      <View className="gap-3">
+        <View className="flex-row items-baseline justify-between">
+          <Text className="font-semibold text-xs uppercase tracking-[2.4px] text-muted">
+            {tc.modules.active}
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={8}
+            onPress={() => router.push("/profile")}
+          >
+            <Text className="font-medium text-sm text-muted">
+              {tc.modules.settings}
+            </Text>
+          </Pressable>
+        </View>
+        <ModuleCards />
+      </View>
       {others.length > 0 ? (
-        <View className="gap-3">
+        <View className="mt-4 gap-4">
           <View className="gap-1">
-            <Text className="font-display text-xl text-fg">
+            <Text className="font-semibold text-xs uppercase tracking-[2.4px] text-muted">
               {tc.modules.discover}
             </Text>
-            <Text className="text-sm text-muted">
-              {tc.modules.discoverHint}
-            </Text>
+            <Text className="text-sm text-soft">{tc.modules.discoverHint}</Text>
           </View>
-          {others.map((key) => {
+          {others.map((key, i) => {
             const def = MODULES[key];
             const name = to.registry[key].name;
             return (
-              <Pressable
+              <Animated.View
                 key={key}
-                accessibilityRole="button"
-                accessibilityLabel={formatIcu(
-                  tc.modules.enable,
-                  { name },
-                  deviceLocale,
-                )}
-                disabled={enable.isPending}
-                onPress={() => enable.mutate(key)}
-                className="flex-row items-center gap-3 rounded-3xl border border-fg/12 px-4 py-3 active:opacity-80"
+                entering={FadeInDown.delay(i * 60).duration(300)}
               >
-                <BubbleIcon tone={def.tone} icon={def.icon} size={36} />
-                <View className="flex-1">
-                  <Text className="text-base font-semibold text-fg">
-                    {name}
-                  </Text>
-                  <Text className="text-sm text-muted" numberOfLines={1}>
-                    {to.registry[key].description}
-                  </Text>
-                </View>
-                <View className="size-8 items-center justify-center rounded-full bg-accent/12">
-                  <PlusIcon size={18} color={colors.accent} />
-                </View>
-              </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={formatIcu(
+                    tc.modules.enable,
+                    { name },
+                    deviceLocale,
+                  )}
+                  disabled={enable.isPending}
+                  onPress={() => enable.mutate(key)}
+                  className="flex-row items-center gap-4 rounded-4xl border border-fg/12 py-3 pl-3.5 pr-3 active:bg-fg/6"
+                >
+                  <BubbleIcon tone={def.tone} icon={def.icon} size={48} />
+                  <View className="flex-1 gap-0.5">
+                    <Text className="font-display text-lg tracking-tight text-fg">
+                      {name}
+                    </Text>
+                    <Text
+                      className="text-sm leading-5 text-muted"
+                      numberOfLines={2}
+                    >
+                      {to.registry[key].description}
+                    </Text>
+                  </View>
+                  {/* Goutte d'action : la matière du module, « + » embossé. */}
+                  <View
+                    className={`size-11 items-center justify-center ${
+                      enable.isPending && enable.variables === key
+                        ? "opacity-50"
+                        : ""
+                    }`}
+                  >
+                    <BubbleIcon tone={def.tone} icon={PlusIcon} size={32} />
+                  </View>
+                </Pressable>
+              </Animated.View>
             );
           })}
           {enable.isError ? (
-            <Text className="text-sm text-danger">{tc.modules.error}</Text>
+            <View className="rounded-2xl bg-danger/10 px-4 py-3">
+              <Text className="text-sm text-danger">{tc.modules.error}</Text>
+            </View>
           ) : null}
         </View>
       ) : null}

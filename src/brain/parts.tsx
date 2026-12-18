@@ -63,19 +63,23 @@ export function AnswerText({ text }: { text: string }) {
                     style={{
                       width: 6,
                       height: 6,
-                      borderRadius: 3,
-                      marginTop: 9,
+                      marginTop: 10,
                       backgroundColor: colors.accent,
+                      borderTopLeftRadius: 1,
+                      borderTopRightRadius: 3,
+                      borderBottomRightRadius: 3,
+                      borderBottomLeftRadius: 3,
+                      transform: [{ rotate: "45deg" }],
                     }}
                   />
-                  <Text className="flex-1 text-base leading-6 text-fg">
+                  <Text className="flex-1 text-[15px] leading-6 text-fg">
                     <Inline text={line} />
                   </Text>
                 </View>
               ))}
             </View>
           ) : (
-            <Text key={index} className="text-base leading-6 text-fg">
+            <Text key={index} className="text-[15px] leading-6 text-fg">
               <Inline text={block.lines.join(" ")} />
             </Text>
           ),
@@ -88,9 +92,9 @@ export function UserBubble({ text }: { text: string }) {
   return (
     <Animated.View
       entering={FadeInDown.duration(250)}
-      className="max-w-[85%] self-end rounded-3xl rounded-br-md bg-accent/15 px-4 py-3"
+      className="max-w-[85%] self-end rounded-4xl rounded-br-lg border border-accent/20 bg-accent/15 px-5 py-3"
     >
-      <Text className="text-base leading-6 text-fg">{text}</Text>
+      <Text className="text-[15px] leading-6 text-fg">{text}</Text>
     </Animated.View>
   );
 }
@@ -103,16 +107,30 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
       entering={FadeInDown.duration(300)}
       className="flex-row gap-3"
     >
-      <Entity size={32} />
+      <Entity size={36} />
       <View className="flex-1 gap-3">
-        <View className="rounded-3xl rounded-tl-md bg-surface px-4 py-3">
+        <View className="rounded-4xl rounded-tl-lg bg-surface/70 px-5 py-4">
           <AnswerText text={message.content} />
         </View>
         {message.actions.length > 0 ? (
-          <View className="gap-3 rounded-3xl border border-accent/25 bg-accent/10 p-4">
-            <Text className="text-xs font-semibold uppercase tracking-widest text-accent">
-              {t.actionReady}
-            </Text>
+          <View className="gap-3 rounded-4xl border border-accent/25 bg-accent/10 p-4">
+            <View className="flex-row items-center gap-2.5">
+              <View
+                style={{
+                  width: 10,
+                  height: 10,
+                  backgroundColor: colors.accent,
+                  borderTopLeftRadius: 1,
+                  borderTopRightRadius: 5,
+                  borderBottomRightRadius: 5,
+                  borderBottomLeftRadius: 5,
+                  transform: [{ rotate: "45deg" }],
+                }}
+              />
+              <Text className="font-semibold text-xs uppercase tracking-[2.4px] text-accent">
+                {t.actionReady}
+              </Text>
+            </View>
             {message.actions.map((action) => (
               <Text key={action.instruction} className="text-sm text-fg">
                 {action.instruction}
@@ -129,7 +147,7 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
                   },
                 })
               }
-              className="flex-row items-center gap-1.5 self-start rounded-full bg-accent px-4 py-2.5 active:opacity-80"
+              className="h-9 flex-row items-center gap-1.5 self-start rounded-full bg-accent px-4 active:opacity-80"
             >
               <Text className="text-sm font-semibold text-on-accent">
                 {t.actionOpen}
@@ -139,14 +157,19 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
           </View>
         ) : null}
         {message.sources.length > 0 ? (
-          <View className="flex-row flex-wrap gap-2">
-            {message.sources.map((source) => (
-              <SourceChip
-                key={source.ref}
-                source={source}
-                label={t.kinds[source.kind]}
-              />
-            ))}
+          <View className="gap-2">
+            <Text className="font-semibold text-[11px] uppercase tracking-[2.2px] text-muted">
+              {t.sources}
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {message.sources.map((source) => (
+                <SourceChip
+                  key={source.ref}
+                  source={source}
+                  label={t.kinds[source.kind]}
+                />
+              ))}
+            </View>
           </View>
         ) : null}
       </View>
@@ -161,7 +184,7 @@ function SourceChip({ source, label }: { source: BrainSource; label: string }) {
       accessibilityRole={href ? "link" : undefined}
       disabled={!href}
       onPress={() => href && router.push(href)}
-      className="max-w-full flex-row items-center gap-1.5 rounded-full border border-fg/10 bg-surface px-3 py-1.5"
+      className="max-w-full flex-row items-center gap-1.5 rounded-full border border-fg/10 bg-surface/70 px-3 py-1.5"
     >
       <Text className="text-xs text-accent">{label}</Text>
       <Text numberOfLines={1} className="max-w-48 text-xs text-fg">
@@ -181,7 +204,7 @@ export function HitRow({ hit }: { hit: BrainHit }) {
       accessibilityRole={href ? "link" : undefined}
       disabled={!href}
       onPress={() => href && router.push(href)}
-      className="flex-row items-center gap-3 rounded-2xl py-2.5 active:opacity-70"
+      className="flex-row items-center gap-3 rounded-2xl px-3 py-2.5 active:bg-fg/6"
     >
       <Text numberOfLines={1} className="w-20 text-xs font-medium text-accent">
         {t.kinds[hit.kind]}
@@ -194,6 +217,14 @@ export function HitRow({ hit }: { hit: BrainHit }) {
   );
 }
 
+/** Forme organique du bouton d'envoi (goutte, comme le web). */
+const BLOB = {
+  borderTopLeftRadius: 25,
+  borderTopRightRadius: 18,
+  borderBottomRightRadius: 24,
+  borderBottomLeftRadius: 20,
+} as const;
+
 /** Champ de question + bouton d'envoi (goutte). */
 export function AskField({
   value,
@@ -201,18 +232,27 @@ export function AskField({
   onSubmit,
   disabled,
   autoFocus,
+  docked = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
   disabled: boolean;
   autoFocus?: boolean;
+  /** En conversation : pilule de verre en bas, texte courant (sinon grand champ nu). */
+  docked?: boolean;
 }) {
   const t = useBrainT().brain;
   const { colors } = useTheme();
   const canSend = value.trim().length > 0 && !disabled;
   return (
-    <View className="flex-row items-end gap-3 border-b border-fg/10 pb-2">
+    <View
+      className={
+        docked
+          ? "flex-row items-end gap-2 rounded-4xl border border-fg/10 bg-surface/80 p-2 pl-5"
+          : "flex-row items-end gap-3"
+      }
+    >
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -226,7 +266,11 @@ export function AskField({
         submitBehavior="submit"
         returnKeyType="send"
         onSubmitEditing={() => canSend && onSubmit()}
-        className="max-h-40 min-h-12 flex-1 py-2 font-display text-xl text-fg"
+        className={
+          docked
+            ? "max-h-40 min-h-11 flex-1 py-2.5 text-[15px] leading-6 text-fg"
+            : "max-h-48 min-h-12 flex-1 py-2 font-display text-xl leading-snug text-fg"
+        }
         style={{ outlineStyle: "none" } as object}
       />
       <Pressable
@@ -234,7 +278,8 @@ export function AskField({
         accessibilityLabel={t.send}
         disabled={!canSend}
         onPress={onSubmit}
-        className={`size-11 items-center justify-center rounded-full bg-accent ${canSend ? "" : "opacity-35"}`}
+        className={`size-11 items-center justify-center bg-accent active:opacity-80 ${canSend ? "" : "opacity-35"}`}
+        style={BLOB}
       >
         <View style={{ transform: [{ rotate: "-90deg" }] }}>
           <ArrowRightIcon size={20} color={colors.onAccent} />

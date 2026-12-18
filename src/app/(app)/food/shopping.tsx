@@ -12,9 +12,9 @@ import {
   useShopping,
   useToggleShopping,
 } from "@/modules/food/model";
+import { LinkedBlocks, tick } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { CheckRow } from "@/ui/check-row";
 import { BareInput } from "@/ui/chips";
 import { CheckIcon, ListIcon, PlusIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
@@ -98,45 +98,89 @@ export default function ShoppingScreen() {
           />
         </View>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
+        <Animated.View entering={FadeInDown.duration(300)} className="gap-6">
           {toBuy.length === 0 ? (
-            <Text className="text-base text-muted">{t.empty}</Text>
+            <Text className="text-sm text-muted">{t.empty}</Text>
           ) : null}
-          {AISLES.map((aisle) => {
-            const lines = toBuy.filter((i) => i.aisle === aisle);
-            if (lines.length === 0) return null;
-            return (
-              <ToneBlock
-                key={aisle}
-                tone="food"
-                icon={ListIcon}
-                title={t.aisles[aisle]}
-                aside={
-                  <Text className="text-sm text-muted">{lines.length}</Text>
-                }
-              >
-                {lines.map((item) => (
-                  <CheckRow
-                    key={item.id}
-                    title={item.name}
-                    done={item.checked}
-                    color={colors.food}
-                    label={fmt(t.check, { name: item.name })}
-                    onToggle={() =>
-                      toggle.mutate({ id: item.id, field: "checked" })
-                    }
-                    pills={
-                      quantityLabel(item) ? (
-                        <Text className="text-sm text-muted">
-                          {quantityLabel(item)}
-                        </Text>
-                      ) : null
-                    }
-                  />
-                ))}
-              </ToneBlock>
-            );
-          })}
+          <LinkedBlocks>
+            {AISLES.map((aisle) => {
+              const lines = toBuy.filter((i) => i.aisle === aisle);
+              if (lines.length === 0) return null;
+              return (
+                <ToneBlock
+                  key={aisle}
+                  tone="food"
+                  icon={ListIcon}
+                  title={t.aisles[aisle]}
+                  aside={
+                    <Text className="text-xs font-semibold text-food">
+                      {lines.length}
+                    </Text>
+                  }
+                >
+                  <View>
+                    {lines.map((item, i) => (
+                      <View
+                        key={item.id}
+                        className={`flex-row items-center gap-3 py-2 ${i > 0 ? "border-t border-fg/8" : ""}`}
+                      >
+                        <Pressable
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: item.checked }}
+                          accessibilityLabel={fmt(t.check, { name: item.name })}
+                          onPress={() => {
+                            tick();
+                            toggle.mutate({ id: item.id, field: "checked" });
+                          }}
+                          className="flex-1 flex-row items-center gap-3"
+                        >
+                          <View
+                            className={`size-8 items-center justify-center rounded-full ${item.checked ? "" : "border border-fg/12 bg-fg/6"}`}
+                            style={
+                              item.checked
+                                ? { backgroundColor: colors.food }
+                                : undefined
+                            }
+                          >
+                            {item.checked ? (
+                              <CheckIcon
+                                size={16}
+                                color="#ffffff"
+                                strokeWidth={2.6}
+                              />
+                            ) : null}
+                          </View>
+                          <Text
+                            className={`flex-1 text-base ${item.checked ? "text-muted line-through" : "text-fg"}`}
+                            numberOfLines={1}
+                          >
+                            {item.name}
+                            {quantityLabel(item) ? (
+                              <Text className="text-xs text-muted">
+                                {`  ${quantityLabel(item)}`}
+                              </Text>
+                            ) : null}
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          accessibilityRole="button"
+                          hitSlop={6}
+                          onPress={() =>
+                            toggle.mutate({ id: item.id, field: "have" })
+                          }
+                          className="rounded-full px-3 py-2 active:bg-fg/6"
+                        >
+                          <Text className="font-medium text-sm text-soft">
+                            {t.have}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    ))}
+                  </View>
+                </ToneBlock>
+              );
+            })}
+          </LinkedBlocks>
 
           {owned.length > 0 ? (
             <ToneBlock tone="food" icon={CheckIcon} title={t.owned}>

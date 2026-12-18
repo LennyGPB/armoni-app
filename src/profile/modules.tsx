@@ -12,8 +12,8 @@ import {
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { ArrowRightIcon } from "@/ui/icons";
-import { Block } from "@/ui/screen";
 
+import { ProfileBlock } from "./block";
 import { fmt, useProfileMutation, type ProfilePage } from "./model";
 
 const hasQuestions = (key: ModuleKey) =>
@@ -49,7 +49,7 @@ export function ModulesBlock({ modules }: { modules: ProfilePage["modules"] }) {
   }
 
   return (
-    <Block title={t.modules}>
+    <ProfileBlock title={t.modules} hint={t.modulesHint}>
       {toggle.error?.message === "last_module" ? (
         <Text accessibilityRole="alert" className="text-sm text-danger">
           {t.lastModule}
@@ -95,6 +95,6 @@ export function ModulesBlock({ modules }: { modules: ProfilePage["modules"] }) {
           </View>
         );
       })}
-    </Block>
+    </ProfileBlock>
   );
 }

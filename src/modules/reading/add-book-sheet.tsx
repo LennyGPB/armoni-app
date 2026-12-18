@@ -158,7 +158,7 @@ function ResultRow({
         onPress={onAdd}
         className="flex-row items-center gap-4 py-2"
       >
-        <BookCover uri={suggestion.cover} width={40} />
+        <BookCover uri={suggestion.cover} width={48} />
         <View className="flex-1 gap-0.5">
           <Text
             className="font-display text-base leading-5 text-fg"

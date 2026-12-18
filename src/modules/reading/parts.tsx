@@ -1,30 +1,35 @@
 import { Image } from "expo-image";
-import { Pressable, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Pressable, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { useTheme } from "@/theme/theme";
 import { BookIcon } from "@/ui/icons";
 
-/** Couverture (2:3) : l'image quand elle existe, sinon une plaque teintée avec un livre. */
+/**
+ * Couverture (2:3) : l'image quand elle existe, sinon une plaque aux couleurs de la Lecture
+ * avec le titre. Liseré intérieur discret pour la détacher du fond.
+ */
 export function BookCover({
   uri,
   width,
+  title,
 }: {
   uri: string | null;
   width: number;
+  title?: string;
 }) {
   const { colors } = useTheme();
   const height = Math.round(width * 1.5);
+  const radius = width >= 100 ? 14 : 10;
   return (
     <View
       style={{
         width,
         height,
-        borderRadius: 10,
+        borderRadius: radius,
         overflow: "hidden",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: `${colors.read}1f`,
+        backgroundColor: uri ? colors.surface : `${colors.read}59`,
       }}
     >
       {uri ? (
@@ -35,25 +40,104 @@ export function BookCover({
           transition={200}
           accessibilityIgnoresInvertColors
         />
+      ) : title && width >= 60 ? (
+        <View className="flex-1 justify-end p-2.5">
+          <Text
+            className="font-display text-xs leading-4 text-fg"
+            numberOfLines={4}
+          >
+            {title}
+          </Text>
+        </View>
       ) : (
-        <BookIcon size={Math.round(width / 3)} color={colors.read} />
+        <View className="flex-1 items-center justify-center">
+          <BookIcon size={Math.round(width / 3)} color={colors.read} />
+        </View>
       )}
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          borderRadius: radius,
+          borderWidth: 1,
+          borderColor: `${colors.fg}1a`,
+        }}
+      />
     </View>
   );
 }
 
-/** Barre de progression fine, couleur du module. */
-export function ProgressBar({ percent }: { percent: number }) {
+const FILL = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const;
+
+/**
+ * Fond d'ambiance : la couverture très floutée remplit le bloc, voile sombre en dégradé
+ * par-dessus (texte blanc lisible). Sans couverture : dégradé aux couleurs de la Lecture.
+ * À placer en premier dans un conteneur `overflow: hidden`.
+ */
+export function AmbientCover({
+  uri,
+  scrim = [0.15, 0.3, 0.8],
+}: {
+  uri: string | null;
+  scrim?: readonly [number, number, number];
+}) {
   const { colors } = useTheme();
   return (
-    <View className="h-2 overflow-hidden rounded-full bg-fg/8">
-      <View
-        style={{
-          width: `${Math.max(0, Math.min(100, percent))}%`,
-          backgroundColor: colors.read,
-        }}
-        className="h-full rounded-full"
+    <View pointerEvents="none" style={FILL}>
+      {uri ? (
+        <Image
+          source={{ uri }}
+          style={{ position: "absolute", left: -40, right: -40, top: -40, bottom: -40 }}
+          contentFit="cover"
+          blurRadius={40}
+          accessibilityIgnoresInvertColors
+        />
+      ) : (
+        <LinearGradient
+          colors={[colors.read, `${colors.read}b3`, "rgba(0,0,0,0.8)"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={FILL}
+        />
+      )}
+      <LinearGradient
+        colors={[
+          `rgba(0,0,0,${scrim[0]})`,
+          `rgba(0,0,0,${scrim[1]})`,
+          `rgba(0,0,0,${scrim[2]})`,
+        ]}
+        style={FILL}
       />
+    </View>
+  );
+}
+
+/** Verre posé sur une image : fond translucide clair (mêmes valeurs dans les deux thèmes). */
+export const MEDIA_GLASS = {
+  backgroundColor: "rgba(255,255,255,0.15)",
+  borderColor: "rgba(255,255,255,0.2)",
+  borderWidth: 1,
+} as const;
+
+/** Petite pastille en verre sur une image (catégorie, statut). */
+export function MediaPill({
+  label,
+  dot = false,
+}: {
+  label: string;
+  dot?: boolean;
+}) {
+  return (
+    <View
+      className="h-8 flex-row items-center gap-1.5 self-start rounded-full px-3"
+      style={MEDIA_GLASS}
+    >
+      {dot ? <View className="size-1.5 rounded-full bg-white" /> : null}
+      <Text className="font-medium text-xs text-white">{label}</Text>
     </View>
   );
 }
@@ -111,7 +195,7 @@ export function RatingStars({
             <Star
               size={22}
               filled={active}
-              color={active ? colors.read : colors.muted}
+              color={active ? colors.read : `${colors.fg}40`}
             />
           </Pressable>
         );

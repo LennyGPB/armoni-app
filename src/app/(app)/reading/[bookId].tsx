@@ -1,5 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
@@ -20,7 +22,8 @@ import {
   type NoteKind,
   type ReadingStatus,
 } from "@/modules/reading/model";
-import { BookCover, ProgressBar, RatingStars } from "@/modules/reading/parts";
+import { BookCover, RatingStars } from "@/modules/reading/parts";
+import { LinkedBlocks, LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
@@ -104,55 +107,97 @@ export default function BookScreen() {
       ) : isError || !data ? (
         <Text className="text-base text-muted">{t.errors.generic}</Text>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-6">
-          <Header data={data} />
-          {userBook ? (
-            <RatingStars
-              rating={userBook.rating}
-              disabled={rate.isPending}
-              label={(count) => fmt(t.detail.rateLabel, { count })}
-              onRate={(rating) => rate.mutate(rating)}
-            />
-          ) : null}
-          {userBook ? (
-            <ProgressBlock
-              key={userBook.progressPages ?? -1}
-              bookId={bookId}
-              data={data}
-            />
-          ) : null}
-          {data.book.description ? (
-            <About text={plainText(data.book.description)} />
-          ) : null}
-          <Notes bookId={bookId} notes={data.notes} />
-          {data.sessions.length > 0 ? (
-            <ToneBlock
-              tone="read"
-              icon={ListIcon}
-              title={t.detail.sessions}
-              aside={
-                <Text className="text-sm text-muted">
-                  {data.sessions.length}
-                </Text>
-              }
+        <Animated.View entering={FadeInDown.duration(300)} className="gap-8">
+          {/* Ambiance : la couverture floutée derrière le haut de la fiche, fondue dans le fond. */}
+          {data.book.coverUrl ? (
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                left: -20,
+                right: -20,
+                top: -24,
+                height: 520,
+                overflow: "hidden",
+              }}
             >
-              {data.sessions.map((session) => (
-                <View
-                  key={session.id}
-                  className="flex-row items-center justify-between py-1.5"
-                >
-                  <Text className="text-base capitalize text-fg">
-                    {formatDate(session.date)}
-                  </Text>
-                  <Text className="text-sm text-muted">
-                    {session.pages
-                      ? fmt(t.detail.sessionPages, { count: session.pages })
-                      : t.detail.sessionNoPages}
-                  </Text>
-                </View>
-              ))}
-            </ToneBlock>
+              <Image
+                source={{ uri: data.book.coverUrl }}
+                style={{
+                  position: "absolute",
+                  left: -40,
+                  right: -40,
+                  top: -40,
+                  bottom: -40,
+                  opacity: 0.7,
+                }}
+                contentFit="cover"
+                blurRadius={40}
+                accessibilityIgnoresInvertColors
+              />
+              <LinearGradient
+                colors={[colors.bg, `${colors.bg}80`, `${colors.bg}80`, colors.bg]}
+                locations={[0, 0.2, 0.55, 1]}
+                style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+              />
+            </View>
           ) : null}
+          <Header
+            data={data}
+            rating={
+              userBook ? (
+                <RatingStars
+                  rating={userBook.rating}
+                  disabled={rate.isPending}
+                  label={(count) => fmt(t.detail.rateLabel, { count })}
+                  onRate={(rating) => rate.mutate(rating)}
+                />
+              ) : null
+            }
+          />
+          <LinkedBlocks>
+            {userBook ? (
+              <ProgressBlock
+                key={userBook.progressPages ?? -1}
+                bookId={bookId}
+                data={data}
+              />
+            ) : null}
+            {data.book.description ? (
+              <About text={plainText(data.book.description)} />
+            ) : null}
+            <Notes bookId={bookId} notes={data.notes} />
+            {data.sessions.length > 0 ? (
+              <ToneBlock
+                tone="read"
+                icon={ListIcon}
+                title={t.detail.sessions}
+                aside={
+                  <Text className="text-sm text-muted">
+                    {data.sessions.length}
+                  </Text>
+                }
+              >
+                <View>
+                  {data.sessions.map((session, i) => (
+                    <View
+                      key={session.id}
+                      className={`flex-row items-center justify-between gap-3 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
+                    >
+                      <Text className="text-sm capitalize text-fg">
+                        {formatDate(session.date)}
+                      </Text>
+                      <Text className="text-sm text-muted">
+                        {session.pages
+                          ? fmt(t.detail.sessionPages, { count: session.pages })
+                          : t.detail.sessionNoPages}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </ToneBlock>
+            ) : null}
+          </LinkedBlocks>
         </Animated.View>
       )}
 
@@ -197,7 +242,7 @@ export default function BookScreen() {
   );
 }
 
-function Header({ data }: { data: BookPage }) {
+function Header({ data, rating }: { data: BookPage; rating: ReactNode }) {
   const t = useReadingT();
   const { colors } = useTheme();
   const { book, community } = data;
@@ -207,11 +252,27 @@ function Header({ data }: { data: BookPage }) {
   ].filter((part): part is string => part !== null);
   return (
     <View className="flex-row items-end gap-5">
-      <BookCover uri={book.coverUrl} width={110} />
-      <View className="flex-1 gap-1.5 pb-1">
+      <BookCover uri={book.coverUrl} width={128} title={book.title} />
+      <View className="flex-1 gap-2 pb-1">
+        {community ? (
+          <View className="flex-row items-center gap-1.5 self-start rounded-full border border-fg/12 bg-fg/6 px-3 py-1">
+            <Text className="text-sm" style={{ color: colors.read }}>
+              ★
+            </Text>
+            <Text className="font-display text-sm text-fg">
+              {new Intl.NumberFormat(deviceLocale, {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              }).format(community.average)}
+            </Text>
+            <Text className="text-sm text-muted">
+              {fmt(t.detail.communityCount, { count: community.count })}
+            </Text>
+          </View>
+        ) : null}
         <Text
           accessibilityRole="header"
-          className="font-display text-[26px] leading-8 tracking-tight text-fg"
+          className="font-display text-[32px] leading-[34px] tracking-tight text-fg"
         >
           {book.title}
         </Text>
@@ -221,17 +282,7 @@ function Header({ data }: { data: BookPage }) {
         {meta.length > 0 ? (
           <Text className="text-sm text-muted">{meta.join(" · ")}</Text>
         ) : null}
-        {community ? (
-          <Text className="text-sm text-muted">
-            <Text className="font-semibold" style={{ color: colors.read }}>
-              {`★ ${new Intl.NumberFormat(deviceLocale, {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              }).format(community.average)} `}
-            </Text>
-            {fmt(t.detail.communityCount, { count: community.count })}
-          </Text>
-        ) : null}
+        {rating}
       </View>
     </View>
   );
@@ -275,7 +326,11 @@ function ProgressBlock({ bookId, data }: { bookId: string; data: BookPage }) {
         </Text>
       }
     >
-      <ProgressBar percent={data.progress} />
+      <LiquidTube
+        percent={data.progress}
+        color={data.coverColor ?? colors.read}
+        label={fmt(t.progressLabel, { title: data.book.title })}
+      />
       <View className="flex-row items-end gap-3">
         <View className="w-20">
           <BareInput
@@ -396,6 +451,7 @@ function Notes({ bookId, notes }: { bookId: string; notes: BookNote[] }) {
       {content.trim() ? (
         <Animated.View entering={FadeInDown.duration(220)} className="gap-3">
           <ChipGroup
+            linked
             options={NOTE_KINDS.map((value) => ({
               value,
               label: kinds[value],

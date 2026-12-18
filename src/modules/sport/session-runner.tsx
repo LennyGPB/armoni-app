@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSportT } from "@/i18n/sport-messages";
 import { rpc } from "@/lib/rpc";
+import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { Entity } from "@/ui/entity";
@@ -232,10 +233,14 @@ export function SessionRunner({ session }: { session: TodaySession }) {
         >
           <CloseIcon color={colors.fg} />
         </Pressable>
-        <View className="h-2 flex-1 overflow-hidden rounded-full bg-fg/8">
-          <View
-            className="h-full rounded-full bg-sport"
-            style={{ width: `${(doneCount / Math.max(1, all.length)) * 100}%` }}
+        <View className="flex-1">
+          <LiquidTube
+            percent={(doneCount / Math.max(1, all.length)) * 100}
+            color={colors.sport}
+            label={fmt(t.session.of, {
+              current: index + 1,
+              total: session.exercises.length,
+            })}
           />
         </View>
       </View>
@@ -278,7 +283,13 @@ export function SessionRunner({ session }: { session: TodaySession }) {
               },
             )}
             onPress={() => toggleSet(i)}
-            className={`size-[72px] items-center justify-center rounded-full ${set.done ? "bg-sport" : "border-2 border-sport/40 bg-surface"}`}
+            className={`size-[72px] items-center justify-center ${set.done ? "bg-sport" : "border-2 border-sport/40 bg-surface"}`}
+            style={{
+              borderTopLeftRadius: 38,
+              borderTopRightRadius: 31,
+              borderBottomRightRadius: 36,
+              borderBottomLeftRadius: 33,
+            }}
           >
             {set.done ? (
               <CheckIcon size={28} color="#ffffff" strokeWidth={3} />
@@ -374,6 +385,15 @@ export function SessionRunner({ session }: { session: TodaySession }) {
           <Text className="font-display text-7xl text-fg">
             {fmt(t.session.restLeft, { seconds: restLeft })}
           </Text>
+          <View className="w-full max-w-xs">
+            <LiquidTube
+              percent={
+                (restLeft / Math.max(1, exercise.restSec)) * 100
+              }
+              color={colors.sport}
+              label={t.session.rest}
+            />
+          </View>
           <Button
             label={t.session.skipRest}
             variant="secondary"

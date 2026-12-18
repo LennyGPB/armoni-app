@@ -135,6 +135,7 @@ function CategoryChips({
     <View className="gap-2">
       <Label>{t.budget.sheet.category}</Label>
       <ChipGroup
+        linked
         options={BUDGET_CATEGORIES.map((c) => ({
           value: c,
           label: t.categories[c],
@@ -262,6 +263,7 @@ export function ExpenseSheet({
       <View className="gap-2">
         <Label>{s.kind}</Label>
         <ChipGroup
+          linked
           options={(["EXPENSE", "REFUND"] as const).map((k) => ({
             value: k,
             label: t.kinds[k],
@@ -275,6 +277,7 @@ export function ExpenseSheet({
       <View className="gap-2">
         <Label>{s.date}</Label>
         <ChipGroup
+          linked
           options={days.map((d) => ({ value: d, label: shortDay(d) }))}
           value={[form.date]}
           onChange={(v) => v[0] && set("date", v[0])}
@@ -353,6 +356,7 @@ export function EnvelopeSheet({
       <View className="gap-2">
         <Label>{s.envelopePeriod}</Label>
         <ChipGroup
+          linked
           options={BUDGET_PERIODS.map((p) => ({
             value: p,
             label: t.budget.period[p],
@@ -367,6 +371,7 @@ export function EnvelopeSheet({
       <View className="gap-2">
         <Label>{s.envelopeCategory}</Label>
         <ChipGroup
+          linked
           options={[
             { value: ALL, label: s.all },
             ...BUDGET_CATEGORIES.map((c) => ({
@@ -557,6 +562,7 @@ export function GoalSheet({
       <View className="gap-2">
         <Label>{s.deadline}</Label>
         <ChipGroup
+          linked
           options={deadlines.map((d) => ({ value: d, label: monthLabel(d) }))}
           value={form.deadline ? [form.deadline] : []}
           onChange={(v) => setForm((f) => ({ ...f, deadline: v[0] ?? "" }))}

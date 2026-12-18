@@ -15,13 +15,19 @@ import {
   type FoodPage,
 } from "@/modules/food/model";
 import { AiWorking } from "@/modules/food/ai-working";
-import { ChangeSheet, PrefsSheet, WishSheet } from "@/modules/food/sheets";
+import { PrefsSheet, WishSheet } from "@/modules/food/sheets";
+import { Drop, LinkedBlocks } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { Pill } from "@/ui/check-row";
 import { BareInput } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { ArrowRightIcon, FoodIcon, ListIcon } from "@/ui/icons";
+import {
+  ArrowRightIcon,
+  BoltIcon,
+  FoodIcon,
+  ListIcon,
+  PlusIcon,
+} from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -100,15 +106,16 @@ function Starter({
   onPrefs: () => void;
 }) {
   const t = useFoodT();
+  const { colors } = useTheme();
   const [instruction, setInstruction] = useState("");
   return (
     <Animated.View
       entering={FadeInDown.duration(300)}
-      className="items-center gap-6 pt-4"
+      className="items-center gap-6 rounded-4xl border border-fg/12 px-6 py-10"
     >
       <Entity size="lg" lively={pending} />
       <View className="items-center gap-2">
-        <Text className="text-center font-display text-2xl text-fg">
+        <Text className="text-center font-display text-2xl tracking-tight text-fg">
           {pending ? t.empty.generating : t.empty.title}
         </Text>
         {!pending ? (
@@ -126,17 +133,27 @@ function Starter({
             onChangeText={setInstruction}
             maxLength={300}
           />
-          {failed ? (
-            <Text className="text-sm text-danger">{t.empty.failed}</Text>
-          ) : null}
+          {failed ? <ErrorNote text={t.empty.failed} /> : null}
           <Button
             label={t.empty.cta}
+            icon={<PlusIcon size={18} color={colors.onAccent} />}
             onPress={() => onGenerate(instruction.trim() || null)}
           />
           <Button label={t.prefs.title} variant="ghost" onPress={onPrefs} />
         </View>
       ) : null}
     </Animated.View>
+  );
+}
+
+function ErrorNote({ text }: { text: string }) {
+  return (
+    <Text
+      accessibilityRole="alert"
+      className="rounded-2xl bg-danger/10 px-4 py-3 text-sm text-danger"
+    >
+      {text}
+    </Text>
   );
 }
 
@@ -155,136 +172,167 @@ function Planned({
 }) {
   const t = useFoodT();
   const { colors } = useTheme();
-  const [changing, setChanging] = useState(false);
   const meals = data.plan?.meals ?? [];
 
   return (
-    <Animated.View entering={FadeInDown.duration(300)} className="gap-4">
+    <Animated.View entering={FadeInDown.duration(300)} className="gap-6">
       {!data.current ? (
-        <Text className="text-sm text-muted">{t.stale}</Text>
+        <Text className="rounded-3xl bg-food/10 px-5 py-3 text-sm text-soft">
+          {t.stale}
+        </Text>
       ) : null}
 
-      {generating ? (
-        <View className="items-center gap-4 rounded-4xl border border-fg/12 p-6">
-          <Entity size="md" lively />
-          <Text className="font-display text-lg text-soft">
-            {t.change.working}
-          </Text>
-        </View>
-      ) : (
-        <Tonight data={data} />
-      )}
+      <LinkedBlocks>
+        {generating ? (
+          <View className="flex-row items-center gap-5 rounded-4xl border border-fg/12 p-6">
+            <Entity size="md" lively />
+            <Text className="flex-1 font-display text-lg tracking-tight text-soft">
+              {t.change.working}
+            </Text>
+          </View>
+        ) : (
+          <Tonight data={data} />
+        )}
 
-      <ToneBlock tone="food" icon={ListIcon} title={t.week.title}>
-        {WEEKDAYS.map((day) => {
-          const dayMeals = meals.filter((m) => m.day === day);
-          const isToday = data.current && day === data.weekday;
-          return (
-            <View key={day} className="flex-row gap-3 py-1.5">
-              <Text
-                className="w-12 pt-0.5 text-xs font-semibold uppercase"
-                style={{ color: isToday ? colors.food : colors.muted }}
-              >
-                {dayName(day)}
-              </Text>
-              <View className="flex-1 gap-1.5">
-                {dayMeals.map((meal) => (
-                  <Pressable
-                    key={meal.id}
-                    accessibilityRole="button"
-                    onPress={() =>
-                      router.push(`/food/recipe/${meal.id}` as Href)
-                    }
-                    className="flex-row items-center gap-2.5"
+        {/* La semaine, repas par repas ; la liste de courses et les favoris en pied de bloc. */}
+        <ToneBlock tone="food" icon={ListIcon} title={t.week.title}>
+          <View>
+            {WEEKDAYS.map((day, i) => {
+              const dayMeals = meals.filter((m) => m.day === day);
+              const isToday = data.current && day === data.weekday;
+              return (
+                <View
+                  key={day}
+                  className={`flex-row gap-4 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
+                >
+                  <Text
+                    className="w-12 pt-0.5 text-xs font-semibold uppercase"
+                    style={{ color: isToday ? colors.food : colors.muted }}
                   >
-                    <View
-                      className="size-2.5 rounded-full border-2"
-                      style={{
-                        borderColor: colors.food,
-                        backgroundColor:
-                          meal.status === "PLANNED" ? undefined : colors.food,
-                      }}
-                    />
-                    <Text
-                      className={`flex-1 text-base ${meal.status === "OUT" ? "text-muted line-through" : "text-fg"}`}
-                      numberOfLines={1}
-                    >
-                      {meal.recipe.title}
-                    </Text>
-                    <Text className="text-xs text-muted">
-                      {meal.slot === "LUNCH" ? t.week.lunch : t.week.dinner}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          );
-        })}
-      </ToneBlock>
+                    {dayName(day)}
+                  </Text>
+                  <View className="flex-1 gap-1.5">
+                    {dayMeals.map((meal) => (
+                      <Pressable
+                        key={meal.id}
+                        accessibilityRole="button"
+                        onPress={() =>
+                          router.push(`/food/recipe/${meal.id}` as Href)
+                        }
+                        className="flex-row items-center gap-2.5 active:opacity-60"
+                      >
+                        <Drop
+                          color={colors.food}
+                          outline={meal.status === "PLANNED"}
+                        />
+                        <Text
+                          className={`flex-1 text-base ${meal.status === "OUT" ? "text-muted line-through" : "text-fg"}`}
+                          numberOfLines={1}
+                        >
+                          {meal.recipe.title}
+                        </Text>
+                        <Text className="text-xs text-muted">
+                          {(meal.slot === "LUNCH" ? t.week.lunch : t.week.dinner) +
+                            (meal.status !== "PLANNED"
+                              ? ` · ${t.week.status[meal.status]}`
+                              : "")}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+          <View className="flex-row flex-wrap gap-x-5 gap-y-2 border-t border-fg/8 pt-3">
+            <LinkRow
+              label={`${t.links.shopping} · ${fmt(t.shoppingCount, { count: data.toBuy })}`}
+              onPress={() => router.push("/food/shopping" as Href)}
+            />
+            <LinkRow
+              label={t.links.favorites}
+              onPress={() => router.push("/food/favorites" as Href)}
+            />
+          </View>
+        </ToneBlock>
 
-      <View className="overflow-hidden rounded-4xl border border-fg/12">
-        <LinkRow
-          label={t.links.shopping}
-          aside={fmt(t.shoppingCount, { count: data.toBuy })}
-          onPress={() => router.push("/food/shopping" as Href)}
-        />
-        <View className="mx-5 h-px bg-fg/8" />
-        <LinkRow
-          label={t.links.favorites}
-          aside={data.favorites > 0 ? String(data.favorites) : undefined}
-          onPress={() => router.push("/food/favorites" as Href)}
-        />
-      </View>
-
-      {generateFailed ? (
-        <Text className="text-sm text-danger">{t.change.failed}</Text>
-      ) : null}
-      <View className="gap-2">
-        <Button
-          label={t.change.title}
-          variant="secondary"
+        <WeekChange
+          failed={generateFailed}
           disabled={generating}
-          onPress={() => setChanging(true)}
+          onSubmit={onGenerate}
         />
-        <Button label={t.prefs.title} variant="ghost" onPress={onPrefs} />
-      </View>
+      </LinkedBlocks>
 
-      <ChangeSheet
-        open={changing}
-        onClose={() => setChanging(false)}
-        onSubmit={onGenerate}
-      />
+      <Button label={t.prefs.title} variant="ghost" onPress={onPrefs} />
     </Animated.View>
   );
 }
 
-function LinkRow({
-  label,
-  aside,
-  onPress,
+/** Modifier la semaine en langage naturel, ou refaire le planning. */
+function WeekChange({
+  failed,
+  disabled,
+  onSubmit,
 }: {
-  label: string;
-  aside?: string;
-  onPress: () => void;
+  failed: boolean;
+  disabled: boolean;
+  onSubmit: (instruction: string | null) => void;
 }) {
+  const t = useFoodT().change;
+  const [text, setText] = useState("");
+  return (
+    <ToneBlock tone="food" icon={BoltIcon} title={t.title}>
+      <Text className="text-sm text-muted">{t.hint}</Text>
+      <BareInput
+        accessibilityLabel={t.title}
+        placeholder={t.placeholder}
+        value={text}
+        onChangeText={setText}
+        maxLength={300}
+        multiline
+      />
+      {failed ? <ErrorNote text={t.failed} /> : null}
+      <View className="flex-row flex-wrap justify-between gap-2">
+        <Button
+          label={t.regenerate}
+          variant="ghost"
+          disabled={disabled}
+          onPress={() => onSubmit(null)}
+        />
+        <Button
+          label={t.apply}
+          disabled={disabled || !text.trim()}
+          onPress={() => {
+            onSubmit(text.trim());
+            setText("");
+          }}
+        />
+      </View>
+    </ToneBlock>
+  );
+}
+
+/** Lien discret de pied de bloc (texte + flèche). */
+function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole="link"
       accessibilityLabel={label}
+      hitSlop={6}
       onPress={onPress}
-      className="flex-row items-center gap-3 px-5 py-4"
+      className="flex-row items-center gap-1.5 py-1 active:opacity-60"
     >
-      <Text className="flex-1 text-base font-medium text-fg">{label}</Text>
-      {aside ? <Text className="text-sm text-muted">{aside}</Text> : null}
-      <ArrowRightIcon size={18} color={colors.muted} />
+      <Text className="font-medium text-sm text-muted">{label}</Text>
+      <ArrowRightIcon size={16} color={colors.muted} />
     </Pressable>
   );
 }
 
 /** Ce soir : la recette, une autre idée (avec envie), dehors ; ou 3 idées si rien n'est prévu. */
 function Tonight({ data }: { data: FoodPage }) {
-  const t = useFoodT().tonight;
+  const t = useFoodT();
+  const { colors } = useTheme();
   const tonight = data.tonight;
   const [wishing, setWishing] = useState(false);
   const swap = useFoodAction("swapMeal", (wish: string | null) => [
@@ -294,62 +342,78 @@ function Tonight({ data }: { data: FoodPage }) {
   const out = useFoodAction("setMealStatus", (_: void) => [tonight?.id, "OUT"]);
 
   return (
-    <ToneBlock tone="food" icon={FoodIcon} title={t.label}>
+    <ToneBlock tone="food" icon={FoodIcon} title={t.tonight.label}>
       {!tonight ? (
-        <TonightIdeas />
-      ) : swap.isPending ? (
-        <AiWorking label={t.working} />
-      ) : (
         <View className="gap-4">
+          <View className="flex-row items-center gap-4">
+            <Entity size={44} />
+            <Text className="flex-1 font-display text-xl text-fg">
+              {t.tonight.none}
+            </Text>
+          </View>
+          <TonightIdeas />
+        </View>
+      ) : swap.isPending ? (
+        <AiWorking label={t.tonight.working} />
+      ) : (
+        <View className="gap-5">
           <View className="gap-2">
-            <Text className="font-display text-[28px] leading-9 tracking-tight text-fg">
+            <Text className="font-display text-[30px] leading-9 tracking-tight text-fg">
               {tonight.recipe.title}
             </Text>
-            <View className="flex-row">
-              <Pill label={fmt(t.minutes, { count: tonight.recipe.minutes })} />
+            <View className="flex-row flex-wrap gap-2">
+              <View className="rounded-full bg-fg/6 px-3 py-1">
+                <Text className="text-sm text-fg">
+                  {fmt(t.tonight.minutes, { count: tonight.recipe.minutes })}
+                </Text>
+              </View>
+              {tonight.recipe.protein ? (
+                <View className="rounded-full bg-sport/12 px-3 py-1">
+                  <Text className="text-sm text-sport">{t.recipe.protein}</Text>
+                </View>
+              ) : null}
             </View>
           </View>
           {tonight.status === "PLANNED" ? (
             <>
               <Text className="text-sm text-soft">
                 {tonight.missing.length
-                  ? fmt(t.missing, {
+                  ? fmt(t.tonight.missing, {
                       list: tonight.missing.slice(0, 5).join(", "),
                     })
-                  : t.ready}
+                  : t.tonight.ready}
               </Text>
-              <Button
-                label={t.recipe}
-                onPress={() =>
-                  router.push(`/food/recipe/${tonight.id}` as Href)
-                }
-              />
-              <View className="flex-row gap-2">
+              <View className="gap-3">
                 <Button
-                  label={t.other}
-                  variant="secondary"
-                  className="flex-1 px-4"
-                  onPress={() => setWishing(true)}
+                  label={t.tonight.recipe}
+                  trailing={<ArrowRightIcon size={18} color={colors.onAccent} />}
+                  onPress={() =>
+                    router.push(`/food/recipe/${tonight.id}` as Href)
+                  }
                 />
-                <Button
-                  label={t.out}
-                  variant="ghost"
-                  className="px-4"
-                  loading={out.isPending}
-                  onPress={() => out.mutate()}
-                />
+                <View className="flex-row flex-wrap gap-2">
+                  <Button
+                    label={t.tonight.other}
+                    variant="secondary"
+                    onPress={() => setWishing(true)}
+                  />
+                  <Button
+                    label={t.tonight.out}
+                    variant="ghost"
+                    loading={out.isPending}
+                    onPress={() => out.mutate()}
+                  />
+                </View>
               </View>
-              {swap.isError ? (
-                <Text className="text-sm text-danger">{t.failed}</Text>
-              ) : null}
+              {swap.isError ? <ErrorNote text={t.tonight.failed} /> : null}
             </>
           ) : (
             <Text className="text-base text-soft">
               {tonight.status === "OUT"
-                ? t.outDone
+                ? t.tonight.outDone
                 : tonight.status === "COOKED"
-                  ? t.cooked
-                  : t.other_done}
+                  ? t.tonight.cooked
+                  : t.tonight.other_done}
             </Text>
           )}
           <WishSheet
@@ -369,8 +433,7 @@ function TonightIdeas() {
   if (ideas.isPending) return <AiWorking label={t.ideasLoading} />;
   if (!ideas.data)
     return (
-      <View className="gap-4">
-        <Text className="font-display text-xl text-fg">{t.none}</Text>
+      <View className="items-start gap-3">
         {ideas.isError ? (
           <Text className="text-sm text-muted">{t.ideasFailed}</Text>
         ) : null}
@@ -384,14 +447,14 @@ function TonightIdeas() {
   if (ideas.data.length === 0)
     return <Text className="text-sm text-muted">{t.ideasFailed}</Text>;
   return (
-    <View>
+    <View className="border-t border-fg/8">
       {ideas.data.map((idea, i) => (
         <Animated.View
           key={idea.title}
           entering={FadeInDown.delay(i * 80).duration(260)}
-          className="gap-0.5 py-2.5"
+          className={`gap-0.5 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
         >
-          <Text className="text-base font-medium text-fg">{idea.title}</Text>
+          <Text className="font-medium text-base text-fg">{idea.title}</Text>
           <Text className="text-xs text-muted" numberOfLines={1}>
             {idea.minutes} min ·{" "}
             {idea.ingredients

@@ -19,15 +19,28 @@ import {
   type LibraryEntry,
   type Recommendation,
 } from "@/modules/reading/model";
-import { BookCover, ProgressBar } from "@/modules/reading/parts";
+import {
+  AmbientCover,
+  BookCover,
+  MEDIA_GLASS,
+  MediaPill,
+} from "@/modules/reading/parts";
+import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { RecoSheet, type RecoAnswer } from "@/modules/reading/reco-sheet";
 import { useTheme } from "@/theme/theme";
-import { Pill } from "@/ui/check-row";
 import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { SearchIcon } from "@/ui/icons";
+import { ArrowRightIcon, PlusIcon, SearchIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
+
+/** Blob vivant (forme organique figée). */
+const BLOB = {
+  borderTopLeftRadius: 24,
+  borderTopRightRadius: 19,
+  borderBottomRightRadius: 23,
+  borderBottomLeftRadius: 20,
+} as const;
 
 const openBook = (id: string) => router.push(`/reading/${id}` as Href);
 
@@ -53,10 +66,20 @@ export default function ReadingScreen() {
         accessibilityRole="search"
         accessibilityLabel={t.add.title}
         onPress={() => setAdding(true)}
-        className="h-14 flex-row items-center gap-3 rounded-full border border-fg/12 bg-surface px-5"
+        className="h-16 flex-row items-center gap-3 rounded-full border border-fg/12 bg-surface/70 pl-2.5 pr-2 active:opacity-80"
       >
-        <SearchIcon size={20} color={colors.muted} />
-        <Text className="flex-1 text-base text-muted">{t.add.placeholder}</Text>
+        <View
+          className="size-11 items-center justify-center bg-accent/15"
+          style={BLOB}
+        >
+          <SearchIcon size={20} color={colors.accent} />
+        </View>
+        <Text className="flex-1 text-base text-muted" numberOfLines={1}>
+          {t.add.trigger}
+        </Text>
+        <View className="size-11 items-center justify-center bg-accent" style={BLOB}>
+          <PlusIcon size={18} color={colors.onAccent} strokeWidth={2.4} />
+        </View>
       </Pressable>
       {isPending ? (
         <>
@@ -70,7 +93,7 @@ export default function ReadingScreen() {
       ) : isError || !data ? (
         <Text className="text-base text-muted">{t.errors.generic}</Text>
       ) : (
-        <Animated.View entering={FadeInDown.duration(300)} className="gap-8">
+        <Animated.View entering={FadeInDown.duration(300)} className="gap-12">
           <Section
             title={t.current}
             aside={
@@ -132,7 +155,10 @@ function Section({
   );
 }
 
-/** Livre en cours : couverture, titre, progression et soirs restants. */
+/**
+ * Livre en cours, en grande carte : la couverture floutée en fond, la couverture nette devant,
+ * le titre, puis un panneau de verre avec le tube liquide et les soirs restants.
+ */
 function CurrentBook({ entry }: { entry: LibraryEntry }) {
   const t = useReadingT();
   const { colors } = useTheme();
@@ -147,38 +173,51 @@ function CurrentBook({ entry }: { entry: LibraryEntry }) {
       accessibilityRole="button"
       accessibilityLabel={entry.title}
       onPress={() => openBook(entry.id)}
-      className="flex-row gap-4 rounded-4xl border border-fg/12 p-4"
+      className="min-h-[384px] overflow-hidden rounded-4xl p-5 active:opacity-90"
     >
-      <BookCover uri={entry.coverUrl} width={72} />
-      <View className="flex-1 justify-between gap-3 py-1">
-        <View className="gap-0.5">
+      <AmbientCover uri={entry.coverUrl} />
+      <View className="flex-row items-center justify-between gap-3">
+        <MediaPill label={t.statuses.READING} dot />
+        <View
+          className="size-10 items-center justify-center rounded-full"
+          style={MEDIA_GLASS}
+        >
+          <ArrowRightIcon size={16} color="#ffffff" />
+        </View>
+      </View>
+      <View className="mt-auto flex-row items-end gap-5 pt-6">
+        <View style={{ transform: [{ rotate: "-3deg" }] }}>
+          <BookCover uri={entry.coverUrl} width={112} title={entry.title} />
+        </View>
+        <View className="flex-1 gap-1 pb-1">
           <Text
-            className="font-display text-lg leading-6 text-fg"
-            numberOfLines={2}
+            className="font-display text-2xl leading-7 tracking-tight text-white"
+            numberOfLines={3}
           >
             {entry.title}
           </Text>
           {entry.author ? (
-            <Text className="text-sm text-muted" numberOfLines={1}>
+            <Text className="text-sm text-white/75" numberOfLines={1}>
               {entry.author}
             </Text>
           ) : null}
         </View>
-        <View className="gap-2">
-          <ProgressBar percent={entry.progress} />
-          <View className="flex-row items-baseline justify-between gap-2">
-            <Text
-              className="font-display text-base"
-              style={{ color: colors.read }}
-            >
-              {fmt(t.progress, { percent: entry.progress })}
+      </View>
+      <View className="mt-5 gap-3 rounded-3xl p-4" style={MEDIA_GLASS}>
+        <LiquidTube
+          percent={entry.progress}
+          color={entry.coverColor ?? colors.read}
+          label={fmt(t.progressLabel, { title: entry.title })}
+        />
+        <View className="flex-row flex-wrap items-baseline justify-between gap-2">
+          <Text className="font-display text-xl text-white">
+            {fmt(t.progress, { percent: entry.progress })}
+          </Text>
+          {hint ? (
+            <Text className="text-sm text-white/80" numberOfLines={1}>
+              {hint}
             </Text>
-            {hint ? (
-              <Text className="text-xs text-muted" numberOfLines={1}>
-                {hint}
-              </Text>
-            ) : null}
-          </View>
+          ) : null}
         </View>
       </View>
     </Pressable>
@@ -186,7 +225,7 @@ function CurrentBook({ entry }: { entry: LibraryEntry }) {
 }
 
 /** « Pour toi » : couvertures en rangée ; moins de 3 recos à l'ouverture → nouveau lot automatique. */
-const COVER = 136;
+const RECO_WIDTH = 224;
 
 function Recos({ recos }: { recos: Recommendation[] }) {
   const t = useReadingT();
@@ -236,7 +275,7 @@ function Recos({ recos }: { recos: Recommendation[] }) {
         >
           <Text
             className="text-sm font-medium"
-            style={{ color: loading ? colors.muted : colors.read }}
+            style={{ color: colors.muted, opacity: loading ? 0.5 : 1 }}
           >
             {loading ? t.recos.refreshing : t.recos.refresh}
           </Text>
@@ -244,7 +283,9 @@ function Recos({ recos }: { recos: Recommendation[] }) {
       }
     >
       {failed ? (
-        <Text className="text-sm text-danger">{t.recos.failed}</Text>
+        <Text className="rounded-2xl bg-danger/12 px-4 py-3 text-sm text-danger">
+          {t.recos.failed}
+        </Text>
       ) : null}
       {visible.length === 0 ? (
         <View className="flex-row items-center gap-4 rounded-4xl border border-fg/12 p-5">
@@ -261,24 +302,62 @@ function Recos({ recos }: { recos: Recommendation[] }) {
           // Style direct : sur Android, l'écart de `contentContainerClassName` n'est pas appliqué ici.
           contentContainerStyle={{ gap: 16, paddingHorizontal: 20 }}
         >
-          {visible.map((reco) => (
-            <Pressable
+          {visible.map((reco, index) => (
+            <Animated.View
               key={reco.id}
-              accessibilityRole="button"
-              accessibilityLabel={reco.book.title}
-              onPress={() => setOpened(reco)}
-              // Largeur fixe en style direct : la colonne doit faire exactement la couverture.
-              style={{ width: COVER, gap: 8 }}
+              entering={FadeInDown.delay(index * 60).duration(300)}
+              // Largeur fixe en style direct : la carte doit faire exactement sa place.
+              style={{ width: RECO_WIDTH, gap: 12 }}
             >
-              <BookCover uri={reco.book.coverUrl} width={COVER} />
-              <Pill label={t.recos.short[reco.category]} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={reco.book.title}
+                onPress={() => setOpened(reco)}
+                className="h-[368px] overflow-hidden rounded-[28px] p-4 active:opacity-90"
+              >
+                <AmbientCover uri={reco.book.coverUrl} scrim={[0.1, 0.2, 0.8]} />
+                <View className="flex-row items-start justify-between gap-2">
+                  <MediaPill label={t.recos.short[reco.category]} />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={fmt(t.recos.addTitle, {
+                      title: reco.book.title,
+                    })}
+                    hitSlop={6}
+                    onPress={() => respond(reco, "add")}
+                    className="-mr-1 -mt-1 size-10 items-center justify-center rounded-full bg-accent active:opacity-80"
+                  >
+                    <PlusIcon size={18} color={colors.onAccent} strokeWidth={2.4} />
+                  </Pressable>
+                </View>
+                <View className="mt-3 items-center">
+                  <BookCover
+                    uri={reco.book.coverUrl}
+                    width={144}
+                    title={reco.book.title}
+                  />
+                </View>
+                <View className="mt-auto gap-0.5 pt-3">
+                  <Text
+                    className="font-display text-lg leading-6 tracking-tight text-white"
+                    numberOfLines={2}
+                  >
+                    {reco.book.title}
+                  </Text>
+                  {reco.book.author ? (
+                    <Text className="text-xs text-white/75" numberOfLines={1}>
+                      {reco.book.author}
+                    </Text>
+                  ) : null}
+                </View>
+              </Pressable>
               <Text
-                className="text-sm font-semibold leading-5 text-fg"
+                className="px-1 text-sm leading-5 text-soft"
                 numberOfLines={2}
               >
-                {reco.book.title}
+                {reco.reason}
               </Text>
-            </Pressable>
+            </Animated.View>
           ))}
         </ScrollView>
       )}
@@ -328,7 +407,12 @@ function Library({ entries }: { entries: LibraryEntry[] }) {
         }}
       />
       {list.length === 0 ? (
-        <Text className="text-base text-muted">{t.library.empty[tab]}</Text>
+        <View className="flex-row items-center gap-4 rounded-4xl border border-fg/12 p-5">
+          <Entity size="sm" />
+          <Text className="flex-1 text-base text-soft">
+            {t.library.empty[tab]}
+          </Text>
+        </View>
       ) : (
         <View key={tab} className="flex-row flex-wrap gap-x-4 gap-y-6">
           {list.map((entry, index) => (
@@ -341,15 +425,38 @@ function Library({ entries }: { entries: LibraryEntry[] }) {
                 accessibilityRole="button"
                 accessibilityLabel={entry.title}
                 onPress={() => openBook(entry.id)}
-                className="gap-2"
+                className="gap-2.5"
               >
-                <BookCover uri={entry.coverUrl} width={cover} />
-                <Text
-                  className="text-sm font-semibold leading-5 text-fg"
-                  numberOfLines={2}
-                >
-                  {entry.title}
-                </Text>
+                <View>
+                  <BookCover
+                    uri={entry.coverUrl}
+                    width={cover}
+                    title={entry.title}
+                  />
+                  {entry.rating ? (
+                    <View
+                      className="absolute bottom-2 left-2 h-6 flex-row items-center gap-1 rounded-full px-2"
+                      style={{ backgroundColor: "rgba(0,0,0,0.45)" }}
+                    >
+                      <Text className="text-xs font-semibold text-white">
+                        {`★ ${entry.rating}`}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View className="gap-0.5">
+                  <Text
+                    className="text-sm font-semibold leading-5 text-fg"
+                    numberOfLines={2}
+                  >
+                    {entry.title}
+                  </Text>
+                  {entry.author ? (
+                    <Text className="text-xs text-muted" numberOfLines={1}>
+                      {entry.author}
+                    </Text>
+                  ) : null}
+                </View>
               </Pressable>
             </Animated.View>
           ))}

@@ -8,6 +8,8 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
+import { mix } from "./bubble-icon";
+import { Entity } from "./entity";
 import { CheckIcon } from "./icons";
 
 export function Pill({ label, tone }: { label: string; tone?: "danger" }) {
@@ -16,7 +18,7 @@ export function Pill({ label, tone }: { label: string; tone?: "danger" }) {
       className={`rounded-full px-2 py-0.5 ${tone === "danger" ? "bg-danger/12" : "bg-fg/6"}`}
     >
       <Text
-        className={`text-xs font-semibold ${tone === "danger" ? "text-danger" : "text-muted"}`}
+        className={`text-xs font-medium ${tone === "danger" ? "text-danger" : "text-muted"}`}
       >
         {label}
       </Text>
@@ -61,16 +63,7 @@ export function CheckRow({
     >
       {/* Style animé seul sur la vue animée (Android perd sinon les classes). */}
       <Animated.View style={style}>
-        <View
-          style={
-            done ? { borderColor: color, backgroundColor: color } : undefined
-          }
-          className="size-7 items-center justify-center rounded-full border-2 border-fg/15"
-        >
-          {done ? (
-            <CheckIcon size={15} color="#ffffff" strokeWidth={3} />
-          ) : null}
-        </View>
+        <BlobCheck color={color} done={done} />
       </Animated.View>
       <Text
         className={`flex-1 text-base ${done ? "text-muted line-through" : "text-fg"}`}
@@ -80,5 +73,51 @@ export function CheckRow({
       </Text>
       {pills}
     </Pressable>
+  );
+}
+
+/** Forme de goutte (miroir de `rounded-blob` du web), en points pour 28 pt. */
+const BLOB = {
+  borderTopLeftRadius: 16,
+  borderTopRightRadius: 12,
+  borderBottomRightRadius: 15,
+  borderBottomLeftRadius: 13,
+} as const;
+
+/**
+ * Case à cocher en petit blob (miroir de BlobCheck, fluid-web) : contour à la couleur du module ;
+ * cochée, la matière de l'entité (teinte du module) la remplit, coche embossée.
+ */
+function BlobCheck({ color, done }: { color: string; done: boolean }) {
+  const hex = /^#[0-9a-f]{6}$/i.test(color);
+  if (!done)
+    return (
+      <View
+        style={{
+          ...BLOB,
+          width: 28,
+          height: 28,
+          borderWidth: 2,
+          borderColor: hex ? `${color}80` : color,
+        }}
+      />
+    );
+  return (
+    <Entity
+      size={28}
+      fixed
+      gradient={
+        hex
+          ? [mix(color, "#ffffff", 0.65), color, mix(color, "#000000", 0.45)]
+          : [color, color, color]
+      }
+    >
+      <View>
+        <View style={{ position: "absolute", left: 1, top: 1 }}>
+          <CheckIcon size={15} color="rgba(0,0,0,0.4)" strokeWidth={2.75} />
+        </View>
+        <CheckIcon size={15} color="#ffffff" strokeWidth={2.75} />
+      </View>
+    </Entity>
   );
 }

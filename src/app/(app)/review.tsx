@@ -3,18 +3,17 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import Animated, {
-  FadeIn,
-  FadeInRight,
-  LinearTransition,
-  ZoomIn,
-} from "react-native-reanimated";
+import Animated, { FadeIn, FadeInRight, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HOME_KEY } from "@/home/model";
+import { deviceLocale } from "@/i18n";
+import { useProgressT } from "@/i18n/progress-messages";
 import { useReviewT } from "@/i18n/review-messages";
 import { rpc, rpcOk } from "@/lib/rpc";
 import { money } from "@/modules/cards";
+import { Drop } from "@/modules/routines/liquid-parts";
+import { LiquidBar } from "@/progress/liquid";
 import {
   dayLabel,
   fmt,
@@ -25,11 +24,13 @@ import {
   type IntentionDraft,
   type ReviewView,
 } from "@/review/model";
+import type { ModuleTone } from "@/theme/palette";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { Pill } from "@/ui/check-row";
 import { Entity } from "@/ui/entity";
-import { CheckIcon } from "@/ui/icons";
+import { Backdrop } from "@/ui/backdrop";
+import { ChipGroup } from "@/ui/chips";
+import { ArrowLeftIcon, CheckIcon } from "@/ui/icons";
 
 type Step =
   "brief" | "figures" | "progress" | "lingering" | "observations" | "next";
@@ -100,6 +101,7 @@ function Flow({ review }: { review: ReviewView }) {
   const [habits, setHabits] = useState<Record<string, HabitChoice>>({});
   const [intentions, setIntentions] = useState<IntentionDraft[]>([]);
   const [done, setDone] = useState<number | null>(null);
+  const [confirmSkip, setConfirmSkip] = useState(false);
 
   const steps: Step[] = [
     "brief",
@@ -161,47 +163,108 @@ function Flow({ review }: { review: ReviewView }) {
           <Text className="font-display text-2xl text-fg">
             {t.review.end.title}
           </Text>
-          <Text className="text-center text-base text-soft">
+          <Text className="text-center text-sm text-soft">
             {t.review.end.body}
           </Text>
           {done > 0 ? (
-            <Text className="text-base" style={{ color: colors.accent }}>
+            <Text className="text-center text-sm text-accent">
               {fmt(t.review.end.intentions, { count: done })}
             </Text>
           ) : null}
         </View>
-        <Button label={t.review.end.home} onPress={leave} />
+        <View className="flex-row flex-wrap justify-center gap-2">
+          <Button label={t.review.end.home} onPress={leave} />
+          <Button
+            label={t.review.end.quests}
+            variant="secondary"
+            onPress={() => {
+              void client.invalidateQueries({ queryKey: REVIEW_KEY });
+              router.replace("/progress");
+            }}
+          />
+        </View>
       </Centered>
     );
 
   return (
     <View className="flex-1 bg-bg" style={{ paddingTop: insets.top }}>
-      <View className="gap-3 px-6 pt-4">
-        <View className="h-1.5 overflow-hidden rounded-full bg-fg/8">
-          <Animated.View
-            layout={LinearTransition.duration(300)}
-            className="h-full rounded-full"
-            style={{
-              width: `${((index + 1) / steps.length) * 100}%`,
-              backgroundColor: colors.accent,
-            }}
-          />
+      <Backdrop />
+      <ScrollView contentContainerClassName="gap-6 px-5 pb-6 pt-4">
+        {/* Comme le web : goutte de retour, titre, puis la semaine en petit. */}
+        <View className="gap-3">
+          <View className="flex-row items-center gap-3">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.review.back}
+              hitSlop={8}
+              onPress={leave}
+              className="active:opacity-80"
+            >
+              <Entity
+                size={44}
+                fixed
+                gradient={[colors.accent, colors.accent, colors.accent]}
+              >
+                <ArrowLeftIcon size={20} color={colors.onAccent} strokeWidth={2.2} />
+              </Entity>
+            </Pressable>
+            <Text
+              accessibilityRole="header"
+              numberOfLines={1}
+              className="flex-1 font-display text-xl tracking-tight text-fg"
+            >
+              {t.review.title}
+            </Text>
+          </View>
+          <Text className="text-sm text-muted">
+            {fmt(t.review.weekRange, {
+              from: dayLabel(facts.weekStart, false),
+              to: dayLabel(facts.weekEnd, false),
+            })}
+          </Text>
         </View>
-        <Text className="text-sm text-muted">
-          {fmt(t.review.weekRange, {
-            from: dayLabel(facts.weekStart, false),
-            to: dayLabel(facts.weekEnd, false),
-          })}
-        </Text>
-      </View>
+        {/* Avancée : l'étape en cours et une jauge liquide ; « passer » discret en face. */}
+        <View className="gap-2">
+          <View className="flex-row items-baseline justify-between gap-3">
+            <Text className="text-xs text-muted">
+              {fmt(t.review.stepOf, { current: index + 1, total: steps.length })}
+            </Text>
+            {confirmSkip ? null : (
+              <Pressable hitSlop={8} onPress={() => setConfirmSkip(true)}>
+                <Text className="text-xs text-muted">{t.review.skip}</Text>
+              </Pressable>
+            )}
+          </View>
+          <LiquidBar ratio={(index + 1) / steps.length} size="sm" />
+        </View>
 
-      <ScrollView contentContainerClassName="gap-5 px-6 pb-6 pt-6">
+        {confirmSkip ? (
+          <Animated.View
+            entering={FadeIn}
+            className={`${CARD} gap-3 py-4`}
+          >
+            <Text className="text-sm text-fg">{t.review.skipConfirm}</Text>
+            <View className="flex-row flex-wrap gap-2">
+              <SmallButton
+                label={t.review.skipYes}
+                variant="secondary"
+                onPress={() => skip.mutate()}
+              />
+              <SmallButton
+                label={t.review.cancel}
+                variant="ghost"
+                onPress={() => setConfirmSkip(false)}
+              />
+            </View>
+          </Animated.View>
+        ) : null}
+
         <Animated.View
           key={step}
           entering={FadeInRight.duration(260)}
           className="gap-5"
         >
-          <Text className="font-display text-3xl tracking-tight text-fg">
+          <Text className="font-display text-2xl tracking-tight text-fg">
             {t.review.steps[step]}
           </Text>
           {step === "brief" ? <Brief review={review} /> : null}
@@ -237,7 +300,7 @@ function Flow({ review }: { review: ReviewView }) {
       </ScrollView>
 
       <View
-        className="flex-row items-center gap-2 px-6 pt-3"
+        className="flex-row items-center justify-between gap-3 px-5 pt-3"
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
         {index > 0 ? (
@@ -247,14 +310,8 @@ function Flow({ review }: { review: ReviewView }) {
             onPress={() => setIndex((i) => i - 1)}
           />
         ) : (
-          <Button
-            label={t.review.skip}
-            variant="ghost"
-            loading={skip.isPending}
-            onPress={() => skip.mutate()}
-          />
+          <View />
         )}
-        <View className="flex-1" />
         <Button
           label={last ? t.review.finish : t.review.next}
           loading={finish.isPending}
@@ -265,19 +322,66 @@ function Flow({ review }: { review: ReviewView }) {
   );
 }
 
+/** Carte de la revue (comme le web) : surface douce, pas de bordure. */
+const CARD = "rounded-4xl bg-surface/70 p-6";
+const EYEBROW = "font-semibold text-xs uppercase tracking-[2.4px]";
+
+/** Petit bouton (choix d'une ligne) : plein, secondaire ou discret. */
+function SmallButton({
+  label,
+  variant,
+  onPress,
+  disabled,
+}: {
+  label: string;
+  variant: "primary" | "secondary" | "ghost";
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const box =
+    variant === "primary"
+      ? "bg-accent"
+      : variant === "secondary"
+        ? "border border-fg/8 bg-surface"
+        : "";
+  const text =
+    variant === "primary"
+      ? "text-on-accent"
+      : variant === "secondary"
+        ? "text-fg"
+        : "text-soft";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      className={`h-9 justify-center self-start rounded-full px-4 active:opacity-70 ${box} ${disabled ? "opacity-50" : ""}`}
+    >
+      <Text className={`font-semibold text-sm ${text}`}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Puce : une petite goutte d'accent. */
 function Highlight({ children }: { children: string }) {
   const { colors } = useTheme();
   return (
-    <View className="flex-row items-center gap-3 rounded-3xl border border-fg/12 bg-surface px-4 py-3">
-      <View
-        style={{
-          width: 8,
-          height: 8,
-          borderRadius: 4,
-          backgroundColor: colors.accent,
-        }}
-      />
-      <Text className="flex-1 text-base text-fg">{children}</Text>
+    <View className="flex-row gap-2.5">
+      <View style={{ paddingTop: 7 }}>
+        <Drop color={colors.accent} size={6} />
+      </View>
+      <Text className="flex-1 text-sm text-soft">{children}</Text>
+    </View>
+  );
+}
+
+/** Choix fait : la réponse en vert, cochée. */
+function Chosen({ label }: { label: string }) {
+  const { colors } = useTheme();
+  return (
+    <View className="flex-row items-center gap-2">
+      <CheckIcon size={16} color={colors.accent} />
+      <Text className="text-sm text-accent">{label}</Text>
     </View>
   );
 }
@@ -287,38 +391,60 @@ function Brief({ review }: { review: ReviewView }) {
   const { facts } = review;
   const quiet = facts.figures.every((f) => f.current === 0);
   const { bestHabit, topCategory, booksFinished } = facts.highlights;
+  const any = bestHabit || topCategory || booksFinished.length > 0;
   return (
-    <>
-      <Text className="text-lg leading-7 text-soft">
-        {review.summary ||
-          (quiet ? t.review.brief.quiet : t.review.brief.fallback)}
-      </Text>
-      {bestHabit ? (
-        <Highlight>
-          {fmt(t.review.figures.bestHabit, {
-            name: bestHabit.name,
-            count: bestHabit.checks,
-          })}
-        </Highlight>
+    <View className={`${CARD} gap-5`}>
+      <View className="flex-row items-start gap-4">
+        <Entity size={48} />
+        <Text className="flex-1 pt-1 font-display text-lg leading-7 text-fg">
+          {review.summary ||
+            (quiet ? t.review.brief.quiet : t.review.brief.fallback)}
+        </Text>
+      </View>
+      {any ? (
+        <View className="gap-2">
+          {bestHabit ? (
+            <Highlight>
+              {fmt(t.review.figures.bestHabit, {
+                name: bestHabit.name,
+                count: bestHabit.checks,
+              })}
+            </Highlight>
+          ) : null}
+          {topCategory ? (
+            <Highlight>
+              {fmt(t.review.figures.topCategory, {
+                category:
+                  (t.categories as Record<string, string>)[
+                    topCategory.category
+                  ] ?? topCategory.category,
+                amount: money(topCategory.amount, facts.currency),
+              })}
+            </Highlight>
+          ) : null}
+          {booksFinished.map((title) => (
+            <Highlight key={title}>
+              {fmt(t.review.figures.bookFinished, { title })}
+            </Highlight>
+          ))}
+        </View>
       ) : null}
-      {topCategory ? (
-        <Highlight>
-          {fmt(t.review.figures.topCategory, {
-            category:
-              (t.categories as Record<string, string>)[topCategory.category] ??
-              topCategory.category,
-            amount: money(topCategory.amount, facts.currency),
-          })}
-        </Highlight>
-      ) : null}
-      {booksFinished.map((title) => (
-        <Highlight key={title}>
-          {fmt(t.review.figures.bookFinished, { title })}
-        </Highlight>
-      ))}
-    </>
+    </View>
   );
 }
+
+/** Couleur de chaque chiffre : celle de son module. */
+const FIGURE_TONE: Record<Figure["key"], ModuleTone | "accent"> = {
+  spent: "budget",
+  workouts: "sport",
+  workoutMinutes: "sport",
+  readingDays: "read",
+  pages: "read",
+  habitRate: "routine",
+  mealsCooked: "food",
+  tasksDone: "accent",
+  checkins: "accent",
+};
 
 function Figures({
   figures,
@@ -328,6 +454,7 @@ function Figures({
   currency: string;
 }) {
   const t = useReviewT();
+  const { colors } = useTheme();
   const value = (figure: Figure, n: number) =>
     figure.unit === "money"
       ? money(n, currency)
@@ -337,93 +464,131 @@ function Figures({
           ? fmt(t.review.figures.percent, { count: n })
           : String(n);
   return (
-    <View className="flex-row flex-wrap gap-2">
-      {figures.map((figure) => (
-        <View
-          key={figure.key}
-          className="w-[48%] grow gap-1 rounded-3xl border border-fg/12 bg-surface px-4 py-4"
-        >
-          <Text className="font-display text-2xl text-fg">
-            {value(figure, figure.current)}
-          </Text>
-          <Text className="text-sm text-soft">
-            {t.review.figures[figure.key]}
-          </Text>
-          <Text className="text-xs text-muted">
-            {fmt(t.review.figures.previous, {
-              value: value(figure, figure.previous),
-            })}
-          </Text>
-        </View>
-      ))}
+    <View className="gap-3">
+      {figures.map((figure) => {
+        const max = Math.max(figure.current, figure.previous, 1);
+        const tone = FIGURE_TONE[figure.key];
+        const color = tone === "accent" ? colors.accent : colors[tone];
+        const trend =
+          figure.current === figure.previous
+            ? "same"
+            : figure.current > figure.previous
+              ? "up"
+              : "down";
+        return (
+          <View key={figure.key} className={`${CARD} gap-3 p-5`}>
+            <View className="flex-row items-baseline justify-between gap-3">
+              <Text className="flex-1 font-medium text-sm text-soft">
+                {t.review.figures[figure.key]}
+              </Text>
+              <Text className="font-display text-2xl text-fg">
+                {value(figure, figure.current)}
+              </Text>
+            </View>
+            <LiquidBar ratio={figure.current / max} size="sm" color={color} />
+            {/* La semaine d'avant : une barre plus discrète, à la même échelle. */}
+            <View className="h-1.5 w-full overflow-hidden rounded-full bg-fg/6">
+              <View
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.round((figure.previous / max) * 100)}%`,
+                  backgroundColor: `${color}4d`,
+                }}
+              />
+            </View>
+            <View className="flex-row justify-between gap-3">
+              <Text className="text-xs text-muted">
+                {fmt(t.review.figures.previous, {
+                  value: value(figure, figure.previous),
+                })}
+              </Text>
+              <Text className="text-xs text-muted">
+                {t.review.figures[trend]}
+              </Text>
+            </View>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
 function Progress({ review }: { review: ReviewView }) {
   const t = useReviewT();
+  const tp = useProgressT();
   const { colors } = useTheme();
   const p = review.facts.progress!;
+  const questLabel = (title: string) =>
+    (tp.quests.defaultTitle as Record<string, string>)[title] ?? title;
+  const badges = p.badges.flatMap((key) => {
+    const item = (tp.badges.items as Record<string, { name: string }>)[key];
+    return item ? [item.name] : [];
+  });
   return (
-    <>
-      <View className="gap-1">
-        <Text
-          className="font-display text-3xl"
-          style={{ color: colors.accent }}
-        >
+    <View className={`${CARD} gap-5`}>
+      <View className="flex-row flex-wrap items-baseline gap-x-4 gap-y-1">
+        <Text className="font-display text-3xl text-accent">
           {fmt(t.review.progress.xpWeek, { xp: p.xpWeek })}
         </Text>
-        <Text className="text-base text-soft">
+        <Text className="text-sm text-soft">
           {fmt(t.review.progress.level, { level: p.level })} ·{" "}
           {fmt(t.review.progress.streak, { count: p.streakDays })}
         </Text>
       </View>
       {p.questsDone.length + p.questsFailed.length === 0 ? (
-        <Text className="text-base text-muted">
+        <Text className="text-sm text-muted">
           {t.review.progress.noQuests}
         </Text>
       ) : (
-        <View className="gap-2">
-          {p.questsDone.map((q) => (
-            <View key={q.title} className="flex-row items-center gap-3">
-              <CheckIcon size={18} color={colors.accent} />
-              <Text className="flex-1 text-base text-fg">{q.title}</Text>
-              <Pill label={`+${q.xp} XP`} />
+        <View className="gap-4">
+          {p.questsDone.length > 0 ? (
+            <View className="gap-2">
+              <Text className={`${EYEBROW} text-accent`}>
+                {t.review.progress.questsDone}
+              </Text>
+              {p.questsDone.map((q, i) => (
+                <View key={i} className="flex-row items-center gap-2">
+                  <CheckIcon size={16} color={colors.accent} />
+                  <Text className="flex-1 text-sm text-fg">
+                    {questLabel(q.title)}
+                  </Text>
+                  <Text className="text-xs text-accent">+{q.xp} XP</Text>
+                </View>
+              ))}
             </View>
-          ))}
-          {p.questsFailed.map((q) => (
-            <Text key={q.title} className="text-base text-muted">
-              {q.title}
-            </Text>
-          ))}
+          ) : null}
+          {p.questsFailed.length > 0 ? (
+            <View className="gap-2">
+              <Text className={`${EYEBROW} text-muted`}>
+                {t.review.progress.questsFailed}
+              </Text>
+              {p.questsFailed.map((q, i) => (
+                <Text key={i} className="text-sm text-soft">
+                  {questLabel(q.title)}
+                </Text>
+              ))}
+            </View>
+          ) : null}
         </View>
       )}
-    </>
-  );
-}
-
-function Choice({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      className={`rounded-full border px-3.5 py-2 ${selected ? "border-accent bg-accent" : "border-fg/12 bg-surface"}`}
-    >
-      <Text
-        className={`text-sm font-semibold ${selected ? "text-on-accent" : "text-soft"}`}
-      >
-        {label}
-      </Text>
-    </Pressable>
+      {badges.length > 0 ? (
+        <View className="gap-2">
+          <Text className={`${EYEBROW} text-accent`}>
+            {t.review.progress.badges}
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {badges.map((name) => (
+              <View
+                key={name}
+                className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1.5"
+              >
+                <Text className="font-medium text-xs text-fg">{name}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -443,6 +608,7 @@ function Lingering({
   const t = useReviewT();
   const l = t.review.lingering;
   const [picking, setPicking] = useState<string | null>(null);
+  const [rescheduled, setRescheduled] = useState<Record<string, string>>({});
   // Les choix s'appliquent tout de suite (comme sur le web) ; le bilan les garde en mémoire.
   const act = useMutation({
     mutationFn: (run: () => Promise<unknown>) => run(),
@@ -453,87 +619,104 @@ function Lingering({
 
   return (
     <>
-      <Text className="text-base text-soft">{l.intro}</Text>
+      <Text className="text-sm text-soft">{l.intro}</Text>
       {review.facts.lingering.tasks.length > 0 ? (
-        <View className="gap-4">
-          <Text className="text-sm font-semibold text-muted">{l.tasks}</Text>
+        <View className="gap-3">
+          <Text className={`${EYEBROW} text-accent`}>{l.tasks}</Text>
           {review.facts.lingering.tasks.map((task) => {
             const choice = tasks[task.id];
             return (
-              <View key={task.id} className="gap-2">
-                <View className="gap-0.5">
-                  <Text className="text-base text-fg">{task.title}</Text>
+              <View key={task.id} className={`${CARD} gap-3 p-5`}>
+                <View className="gap-1">
+                  <Text className="font-medium text-base text-fg">
+                    {task.title}
+                  </Text>
                   <Text className="text-xs text-muted">
                     {task.postponed >= 2
                       ? fmt(l.postponed, { count: task.postponed })
                       : fmt(l.overdue, { days: task.overdueDays })}
                   </Text>
                 </View>
-                <View className="flex-row flex-wrap gap-2">
-                  <Choice
-                    label={l.keep}
-                    selected={choice === "keep"}
-                    onPress={() => setTask(task.id, "keep")}
-                  />
-                  <Choice
-                    label={l.reschedule}
-                    selected={choice === "reschedule" || picking === task.id}
-                    onPress={() =>
-                      setPicking(picking === task.id ? null : task.id)
+                {choice ? (
+                  <Chosen
+                    label={
+                      choice === "keep"
+                        ? l.kept
+                        : choice === "reschedule"
+                          ? `${l.rescheduled} · ${dayLabel(rescheduled[task.id] ?? start)}`
+                          : l.dropped
                     }
                   />
-                  <Choice
-                    label={l.drop}
-                    selected={choice === "drop"}
-                    onPress={() =>
-                      act.mutate(
-                        () =>
-                          rpcOk("tasks", "setTaskStatus", {
-                            id: task.id,
-                            status: "SKIPPED",
-                          }),
-                        { onSuccess: () => setTask(task.id, "drop") },
-                      )
-                    }
-                  />
-                </View>
-                {picking === task.id ? (
-                  <Animated.View
-                    entering={FadeIn}
-                    className="flex-row flex-wrap gap-2"
-                  >
-                    {days.map((day) => (
-                      <Choice
-                        key={day}
-                        label={dayLabel(day)}
-                        selected={false}
-                        onPress={() =>
-                          act.mutate(
-                            () =>
-                              rpcOk("review", "rescheduleTaskAction", {
-                                id: task.id,
-                                day,
-                              }),
-                            {
-                              onSuccess: () => {
-                                setTask(task.id, "reschedule");
-                                setPicking(null);
-                              },
+                ) : picking === task.id ? (
+                  <Animated.View entering={FadeIn} className="gap-2">
+                    <ChipGroup
+                      linked
+                      options={days.map((day) => ({
+                        value: day,
+                        label: dayLabel(day),
+                      }))}
+                      value={[]}
+                      onChange={([day]) => {
+                        if (!day || act.isPending) return;
+                        act.mutate(
+                          () =>
+                            rpcOk("review", "rescheduleTaskAction", {
+                              id: task.id,
+                              day,
+                            }),
+                          {
+                            onSuccess: () => {
+                              setRescheduled((r) => ({ ...r, [task.id]: day }));
+                              setTask(task.id, "reschedule");
+                              setPicking(null);
                             },
-                          )
-                        }
-                      />
-                    ))}
+                          },
+                        );
+                      }}
+                    />
+                    <SmallButton
+                      label={t.review.cancel}
+                      variant="ghost"
+                      onPress={() => setPicking(null)}
+                    />
                   </Animated.View>
-                ) : null}
+                ) : (
+                  <View className="flex-row flex-wrap gap-2">
+                    <SmallButton
+                      label={l.keep}
+                      variant="secondary"
+                      onPress={() => setTask(task.id, "keep")}
+                    />
+                    <SmallButton
+                      label={l.reschedule}
+                      variant="secondary"
+                      onPress={() => setPicking(task.id)}
+                    />
+                    <SmallButton
+                      label={l.drop}
+                      variant="ghost"
+                      disabled={act.isPending}
+                      onPress={() =>
+                        act.mutate(
+                          () =>
+                            rpcOk("tasks", "setTaskStatus", {
+                              id: task.id,
+                              status: "SKIPPED",
+                            }),
+                          { onSuccess: () => setTask(task.id, "drop") },
+                        )
+                      }
+                    />
+                  </View>
+                )}
               </View>
             );
           })}
         </View>
       ) : null}
       {review.facts.lingering.habits.length > 0 ? (
-        <View className="gap-4">
-          <Text className="text-sm font-semibold text-muted">{l.habits}</Text>
+        <View className="gap-3">
+          <Text className={`${EYEBROW} text-accent`}>{l.habits}</Text>
           {review.facts.lingering.habits.map((habit) => {
             const choice = habits[habit.id];
             const a = habit.adjustment;
@@ -544,39 +727,49 @@ function Lingering({
                   ? fmt(l.adjust.duration, { minutes: a.minutes })
                   : l.adjust.pause;
             return (
-              <View key={habit.id} className="gap-2">
-                <View className="gap-0.5">
-                  <Text className="text-base text-fg">{habit.name}</Text>
+              <View key={habit.id} className={`${CARD} gap-3 p-5`}>
+                <View className="gap-1">
+                  <Text className="font-medium text-base text-fg">
+                    {habit.name}
+                  </Text>
                   <Text className="text-xs text-muted">
                     {fmt(l.regularity, { percent: habit.regularityPercent })}
                   </Text>
                 </View>
-                <View className="flex-row flex-wrap gap-2">
-                  <Choice
-                    label={`${l.apply} · ${proposal}`}
-                    selected={choice === "adjusted"}
-                    onPress={() =>
-                      act.mutate(
-                        () => rpcOk("routines", "applyAdjustment", habit.id),
-                        {
-                          onSuccess: () => setHabit(habit.id, "adjusted"),
-                        },
-                      )
+                {choice ? (
+                  <Chosen
+                    label={
+                      choice === "adjusted"
+                        ? `${l.applied} · ${proposal}`
+                        : l.habitKept
                     }
                   />
-                  <Choice
-                    label={l.keepHabit}
-                    selected={choice === "kept"}
-                    onPress={() =>
-                      act.mutate(
-                        () => rpc("routines", "dismissAdjustment", habit.id),
-                        {
-                          onSuccess: () => setHabit(habit.id, "kept"),
-                        },
-                      )
-                    }
-                  />
-                </View>
+                ) : (
+                  <View className="flex-row flex-wrap gap-2">
+                    <SmallButton
+                      label={`${l.apply} · ${proposal}`}
+                      variant="primary"
+                      disabled={act.isPending}
+                      onPress={() =>
+                        act.mutate(
+                          () => rpcOk("routines", "applyAdjustment", habit.id),
+                          { onSuccess: () => setHabit(habit.id, "adjusted") },
+                        )
+                      }
+                    />
+                    <SmallButton
+                      label={l.keepHabit}
+                      variant="ghost"
+                      disabled={act.isPending}
+                      onPress={() =>
+                        act.mutate(
+                          () => rpc("routines", "dismissAdjustment", habit.id),
+                          { onSuccess: () => setHabit(habit.id, "kept") },
+                        )
+                      }
+                    />
+                  </View>
+                )}
               </View>
             );
           })}
@@ -589,26 +782,30 @@ function Lingering({
 function Observations({ review }: { review: ReviewView }) {
   const t = useReviewT();
   const o = t.review.observations;
+  const one = (n: number) =>
+    new Intl.NumberFormat(deviceLocale, { maximumFractionDigits: 1 }).format(n);
   return (
-    <>
-      <Text className="text-base text-muted">{o.intro}</Text>
-      {review.facts.observations.map((obs) => (
-        <Highlight key={obs.kind}>
-          {obs.kind === "readingMoment"
-            ? fmt(o.readingMoment, {
-                moment: o.moments[obs.moment],
-                percent: obs.percent,
-              })
-            : obs.kind === "energyWorkout"
-              ? fmt(o.energyWorkout, {
-                  with: obs.withWorkout,
-                  without: obs.withoutWorkout,
+    <View className={`${CARD} gap-4`}>
+      <Text className="text-sm text-muted">{o.intro}</Text>
+      <View className="gap-3">
+        {review.facts.observations.map((obs) => (
+          <Highlight key={obs.kind}>
+            {obs.kind === "readingMoment"
+              ? fmt(o.readingMoment, {
+                  moment: o.moments[obs.moment],
+                  percent: obs.percent,
                 })
-              : fmt(o.weekendSpending, { percent: obs.percent })}
-        </Highlight>
-      ))}
+              : obs.kind === "energyWorkout"
+                ? fmt(o.energyWorkout, {
+                    with: one(obs.withWorkout),
+                    without: one(obs.withoutWorkout),
+                  })
+                : fmt(o.weekendSpending, { percent: obs.percent })}
+          </Highlight>
+        ))}
+      </View>
       <Text className="text-xs text-muted">{o.caution}</Text>
-    </>
+    </View>
   );
 }
 
@@ -628,10 +825,18 @@ function Intentions({
   const i = t.review.intentions;
   const full = chosen.length >= MAX_INTENTIONS;
   return (
-    <>
-      <Text className="text-base text-soft">{i.hint}</Text>
+    <View className="gap-3">
+      <View className="flex-row items-baseline justify-between gap-3">
+        <Text className="font-display text-lg tracking-tight text-fg">
+          {i.title}
+        </Text>
+        <Text className="text-xs text-muted">
+          {fmt(i.count, { count: chosen.length })}
+        </Text>
+      </View>
+      <Text className="text-sm text-soft">{i.hint}</Text>
       {proposals.length === 0 ? (
-        <Text className="text-base text-muted">{i.none}</Text>
+        <Text className="text-sm text-muted">{i.none}</Text>
       ) : null}
       {proposals.map((draft) => {
         const isChosen = chosen.some((c) => c.metric === draft.metric);
@@ -653,41 +858,32 @@ function Intentions({
                   : [...list, draft],
               );
             }}
-            className={`flex-row items-center gap-3 rounded-3xl border p-4 ${
+            className={`flex-row items-center gap-3 rounded-4xl border p-4 active:opacity-80 ${
               isChosen
                 ? "border-accent/40 bg-accent/12"
-                : "border-fg/12 bg-surface"
+                : "border-fg/10 bg-surface/70"
             } ${!isChosen && full ? "opacity-40" : ""}`}
           >
             <View
-              className="size-7 items-center justify-center rounded-full border-2 border-fg/15"
-              style={
-                isChosen
-                  ? {
-                      backgroundColor: colors.accent,
-                      borderColor: colors.accent,
-                    }
-                  : undefined
-              }
+              className="size-6 items-center justify-center rounded-full border"
+              style={{
+                backgroundColor: isChosen ? colors.accent : undefined,
+                borderColor: isChosen ? colors.accent : `${colors.fg}33`,
+              }}
             >
               {isChosen ? (
-                <CheckIcon size={15} color={colors.onAccent} strokeWidth={3} />
+                <CheckIcon size={14} color={colors.onAccent} strokeWidth={2.5} />
               ) : null}
             </View>
             <View className="flex-1 gap-0.5">
-              <Text className="text-base font-semibold text-fg">
-                {draft.title}
-              </Text>
-              <Text className="text-sm text-muted">
+              <Text className="font-medium text-sm text-fg">{draft.title}</Text>
+              <Text className="text-xs text-muted">
                 {fmt(t.metric[draft.metric], { target: draft.target })}
               </Text>
             </View>
           </Pressable>
         );
       })}
-      <Text className="text-xs text-muted">
-        {fmt(i.count, { count: chosen.length })}
-      </Text>
-    </>
+    </View>
   );
 }

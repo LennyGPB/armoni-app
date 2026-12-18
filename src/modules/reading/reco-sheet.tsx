@@ -5,10 +5,10 @@ import { useReadingT } from "@/i18n/reading-messages";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { GlassSheet } from "@/ui/glass-sheet";
-import { ArrowRightIcon } from "@/ui/icons";
+import { ArrowRightIcon, CloseIcon } from "@/ui/icons";
 
 import type { Recommendation } from "./model";
-import { BookCover } from "./parts";
+import { AmbientCover, BookCover } from "./parts";
 
 export type RecoAnswer = "add" | "already_read" | "dismiss";
 
@@ -28,29 +28,41 @@ export function RecoSheet({
     <GlassSheet open={reco !== null} onClose={onClose}>
       {reco ? (
         <>
-          <View className="flex-row items-end gap-4">
-            <BookCover uri={reco.book.coverUrl} width={72} />
-            <View className="flex-1 gap-1">
-              <Text
-                className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: colors.read }}
-              >
+          <View className="flex-row items-end gap-4 overflow-hidden rounded-3xl p-4">
+            <AmbientCover uri={reco.book.coverUrl} scrim={[0.35, 0.35, 0.35]} />
+            <BookCover
+              uri={reco.book.coverUrl}
+              width={80}
+              title={reco.book.title}
+            />
+            <View className="flex-1 gap-1 pb-1">
+              <Text className="text-xs font-medium text-white/75">
                 {t.recos.categories[reco.category]}
               </Text>
               <Text
-                className="font-display text-xl leading-6 text-fg"
+                className="font-display text-xl leading-6 tracking-tight text-white"
                 numberOfLines={3}
               >
                 {reco.book.title}
               </Text>
               {reco.book.author ? (
-                <Text className="text-sm text-muted" numberOfLines={1}>
+                <Text className="text-sm text-white/75" numberOfLines={1}>
                   {reco.book.author}
                 </Text>
               ) : null}
             </View>
           </View>
-          <Text className="text-base leading-6 text-soft">{reco.reason}</Text>
+          <View className="gap-2">
+            <Text
+              className="text-xs font-semibold uppercase tracking-[2px]"
+              style={{ color: colors.read }}
+            >
+              {t.recos.why}
+            </Text>
+            <Text className="font-display text-lg leading-7 text-fg">
+              {reco.reason}
+            </Text>
+          </View>
           <View className="gap-2">
             <Button
               label={t.recos.addToList}
@@ -82,7 +94,10 @@ export function RecoSheet({
               hitSlop={8}
               onPress={() => onAnswer(reco, "dismiss")}
             >
-              <Text className="text-sm text-muted">{t.recos.dismiss}</Text>
+              <View className="flex-row items-center gap-1">
+                <CloseIcon size={14} color={colors.muted} />
+                <Text className="text-sm text-muted">{t.recos.dismiss}</Text>
+              </View>
             </Pressable>
           </View>
         </>
