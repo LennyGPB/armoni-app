@@ -21,8 +21,6 @@ import Animated, {
   FadeInLeft,
   FadeInRight,
   Easing,
-  Keyframe,
-  ZoomIn,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -37,11 +35,16 @@ import { useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { Button } from "@/ui/button";
-import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
 import { GlassSheet } from "@/ui/glass-sheet";
-import { HighlightedText } from "@/ui/highlighted-text";
-import { ArrowLeftIcon } from "@/ui/icons";
+import {
+  ArrowLeftIcon,
+  MoonIcon,
+  SmileIcon,
+  SparkIcon,
+  SunIcon,
+  UserIcon,
+} from "@/ui/icons";
 
 import {
   AspirationsField,
@@ -69,12 +72,14 @@ import { ModuleQuestions } from "./module-questions";
 import { bottomSpace } from "@/ui/bottom-space";
 import { LiquidButton } from "@/ui/liquid-button";
 import { ToneField } from "./tone-field";
+import { HeartIcon } from "./choice-icons";
+import { FINALE_MS, Generating, type Morsel } from "./generating";
+import { Reveal } from "./reveal";
 import { Welcome } from "./welcome";
 
 export const ONBOARDING_KEY = ["onboarding"] as const;
 
 type ErrorKey = "save" | "generate" | "invalid";
-const GENERATING_LINES = ["line1", "line2", "line3", "line4"] as const;
 
 /**
  * Parcours d'onboarding : un écran par étape, enregistré dès qu'on continue
@@ -105,6 +110,8 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const [error, setError] = useState<ErrorKey | null>(null);
   const [pending, setPending] = useState(false);
   const [generating, setGenerating] = useState(false);
+  // Portrait prêt : l'entité avale les dernières réponses avant de le montrer.
+  const [finishing, setFinishing] = useState(false);
   const [confirmSkip, setConfirmSkip] = useState(false);
   // Un appel IA coûte : jamais deux lancements pour le même passage sur l'écran.
   const generationStarted = useRef(false);
@@ -128,6 +135,8 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
       });
       setGenerated(result);
       setKeptHabits(result.suggestedHabits);
+      setFinishing(true);
+      await new Promise((resolve) => setTimeout(resolve, FINALE_MS));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setDirection("next");
       setStep("reveal");
@@ -135,6 +144,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
       setError("generate");
     } finally {
       setGenerating(false);
+      setFinishing(false);
     }
   }, []);
 
@@ -249,6 +259,50 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
 
   const moduleName = (key: string) => lookup(t.registry, `${key}.name`) ?? key;
   const o = t.onboarding;
+  const { colors } = useTheme();
+  const label = (
+    group: "identity" | "aspirations" | "interests",
+    key: string,
+  ) => (t.options[group] as Record<string, string>)[key] ?? key;
+  // Ce que l'utilisateur a répondu, mélangé par thème : l'entité l'avale pendant la génération.
+  const morsels: Morsel[] = mingle([
+    identity.identityTags.map((key) => ({
+      label: label("identity", key),
+      icon: UserIcon,
+      tone: colors.accent,
+    })),
+    aspirations.map((key) => ({
+      label: label("aspirations", key),
+      icon: SparkIcon,
+      tone: colors.budget,
+    })),
+    modules.map((key) => ({
+      label: moduleName(key),
+      icon: MODULES[key].icon,
+      tone: colors[MODULES[key].tone],
+    })),
+    interests.map((key) => ({
+      label: label("interests", key),
+      icon: HeartIcon,
+      tone: colors.sport,
+    })),
+    [
+      ...(rhythm.chronotype
+        ? [
+            {
+              label: t.options.chronotype[rhythm.chronotype],
+              icon: rhythm.chronotype === "early" ? SunIcon : MoonIcon,
+              tone: rhythm.chronotype === "early" ? colors.food : colors.read,
+            },
+          ]
+        : []),
+      {
+        label: t.options.tone[tone].name,
+        icon: SmileIcon,
+        tone: colors.accent,
+      },
+    ],
+  ]);
   const header = ((): { title: string; hint?: string } => {
     if (moduleStep) return { title: moduleName(moduleStep.key) };
     switch (step) {
@@ -350,16 +404,16 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
             entering={entering}
             className={`gap-8 ${centered ? "items-center" : ""}`}
           >
-            {step === "generate" ? (
-              <Animated.View
-                entering={ZoomIn.springify().damping(14)}
-                className="my-4"
-              >
-                <Entity size="xl" lively />
-              </Animated.View>
-            ) : null}
             {welcome ? (
               <Welcome />
+            ) : step === "generate" ? (
+              <Generating
+                morsels={morsels}
+                active={generating}
+                done={finishing}
+                failed={error === "generate"}
+                onRetry={runGeneration}
+              />
             ) : moduleStep ? (
               <ModuleHero
                 name={header.title}
@@ -375,7 +429,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                       : value,
                 )}
               />
-            ) : (
+            ) : step === "reveal" && generated ? null : (
               <Animated.View
                 entering={rise(0)}
                 className={`gap-3 ${centered ? "items-center" : ""}`}
@@ -443,13 +497,6 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                       [moduleStep.key]: answers,
                     })
                   }
-                />
-              ) : null}
-              {step === "generate" ? (
-                <GeneratingStatus
-                  active={generating}
-                  failed={error === "generate"}
-                  onRetry={runGeneration}
                 />
               ) : null}
               {step === "reveal" && generated ? (
@@ -642,129 +689,10 @@ const TONE_TEXT = {
   budget: "text-budget",
 } as const;
 
-/** Pendant la génération : une phrase qui change toutes les 2 s, puis « Réessayer » en cas d'échec. */
-function GeneratingStatus({
-  active,
-  failed,
-  onRetry,
-}: {
-  active: boolean;
-  failed: boolean;
-  onRetry: () => void;
-}) {
-  const t = useOnboardingT();
-  const [line, setLine] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(
-      () => setLine((l) => Math.min(l + 1, GENERATING_LINES.length - 1)),
-      2200,
-    );
-    return () => clearInterval(timer);
-  }, [active]);
-  return (
-    <View className="min-h-16 items-center gap-4">
-      {active ? (
-        <Animated.Text
-          key={line}
-          entering={FadeInDown.duration(320)}
-          className="text-center text-base text-soft"
-        >
-          {t.onboarding.generating[GENERATING_LINES[line]]}
-        </Animated.Text>
-      ) : null}
-      {failed ? (
-        <Button
-          label={t.onboarding.retry}
-          variant="secondary"
-          onPress={onRetry}
-        />
-      ) : null}
-    </View>
-  );
-}
-
-const TITLE_WORD = new Keyframe({
-  0: { opacity: 0, transform: [{ translateY: 22 }, { scale: 0.94 }] },
-  100: {
-    opacity: 1,
-    transform: [{ translateY: 0 }, { scale: 1 }],
-    easing: Easing.out(Easing.cubic),
-  },
-}).duration(650);
-
-/** L'effet « waouh » : le titre de départ en vedette, le portrait phrase par phrase, puis les habitudes. */
-function Reveal({
-  generated,
-  keptHabits,
-  onHabitsChange,
-}: {
-  generated: Generated;
-  keptHabits: string[];
-  onHabitsChange: (habits: string[]) => void;
-}) {
-  const t = useOnboardingT().onboarding.reveal;
-  const sentences = generated.aiSummary.split(/(?<=[.!?…])\s+/).filter(Boolean);
-  const delay = (i: number) => 500 + i * 800;
-  return (
-    <View className="gap-10">
-      <View className="gap-2">
-        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">
-          {t.startTitle}
-        </Text>
-        {/* Mot à mot : chaque mot monte en fondu, l'un après l'autre. Ligne haute :
-            les jambages (g, y, p) d'Outfit sont rognés sur Android sinon. */}
-        <View
-          accessibilityRole="header"
-          accessibilityLabel={generated.startTitle}
-          className="flex-row flex-wrap gap-x-3"
-        >
-          {generated.startTitle.split(/\s+/).map((word, i) => (
-            <Animated.Text
-              key={i}
-              entering={TITLE_WORD.delay(200 + i * 160)}
-              className="font-display text-[42px] leading-[56px] text-accent"
-            >
-              {word}
-            </Animated.Text>
-          ))}
-        </View>
-      </View>
-
-      <View className="gap-3">
-        <Text className="font-semibold text-xs uppercase tracking-[2px] text-muted">
-          {t.portrait}
-        </Text>
-        <View className="gap-2">
-          {sentences.map((sentence, i) => (
-            <Animated.Text
-              key={i}
-              entering={FadeIn.delay(delay(i)).duration(600)}
-              className="text-xl leading-8 text-fg"
-            >
-              <HighlightedText text={sentence} />
-            </Animated.Text>
-          ))}
-        </View>
-      </View>
-
-      {generated.suggestedHabits.length > 0 ? (
-        <Animated.View
-          entering={FadeInDown.delay(delay(sentences.length)).duration(500)}
-        >
-          <ChipGroup
-            label={t.habits}
-            hint={t.habitsHint}
-            options={generated.suggestedHabits.map((habit) => ({
-              value: habit,
-              label: habit,
-            }))}
-            value={keptHabits}
-            multiple
-            onChange={onHabitsChange}
-          />
-        </Animated.View>
-      ) : null}
-    </View>
-  );
+/** Une réponse de chaque thème à tour de rôle. */
+function mingle(groups: Morsel[][]): Morsel[] {
+  const longest = Math.max(...groups.map((group) => group.length));
+  return Array.from({ length: longest }, (_, i) =>
+    groups.flatMap((group) => group.slice(i, i + 1)),
+  ).flat();
 }

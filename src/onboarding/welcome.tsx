@@ -4,8 +4,6 @@ import Animated, {
   Easing,
   FadeInDown,
   FadeOut,
-  FadeOutUp,
-  interpolateColor,
   Keyframe,
   useAnimatedStyle,
   useSharedValue,
@@ -18,23 +16,17 @@ import Animated, {
 
 import { useWelcomeT } from "@/i18n/welcome-messages";
 import { useTheme } from "@/theme/theme";
-import { BubbleIcon, mix } from "@/ui/bubble-icon";
+import { BubbleIcon } from "@/ui/bubble-icon";
 import { Entity } from "@/ui/entity";
-import { ListIcon, type IconComponent } from "@/ui/icons";
+import { ListIcon } from "@/ui/icons";
 
+import { AbsorbPill, PILL } from "./absorb-pill";
 import { MODULES } from "./model";
 
 const ENTITY = 192;
-/** Bulle de phrase : sa hauteur, son écart avec l'entité, et la goutte qu'elle devient. */
-const PILL = 52;
 const GAP = 30;
-const DROP = 44;
-const PAD = 18;
-/** Icône : petite dans la bulle, grande au centre de l'entité. */
-const SMALL = 22;
-const ICON = 68;
 /** Du centre de la bulle de phrase au centre de l'entité. */
-const TRAVEL = PILL / 2 + GAP + ENTITY / 2;
+const TRAVEL = { x: 0, y: -(PILL / 2 + GAP + ENTITY / 2) };
 
 const EXAMPLES = [
   { key: "expense", icon: MODULES.BUDGET.icon, tone: MODULES.BUDGET.tone },
@@ -206,12 +198,13 @@ function Demo() {
 
       {/* Devant l'entité : la goutte entre dans la matière et s'y fond, l'icône y reste. */}
       <View style={SPOT}>
-        <Phrase
+        <AbsorbPill
           key={index}
           text={text.say}
           icon={example.icon}
           tone={tone}
           absorbed={phase !== "say"}
+          travel={TRAVEL}
         />
       </View>
 
@@ -298,133 +291,6 @@ function ListeningBar({ height, delay }: { height: number; delay: number }) {
         }}
       />
       <View style={{ ...bar, backgroundColor: "rgba(255,255,255,0.95)" }} />
-    </Animated.View>
-  );
-}
-
-/**
- * La phrase et son icône dans une bulle. Absorbée : la bulle se resserre en goutte à la couleur
- * du module, monte, se fond dans l'entité, et l'icône grandit en son centre.
- */
-function Phrase({
-  text,
-  icon: Icon,
-  tone,
-  absorbed,
-}: {
-  text: string;
-  icon: IconComponent;
-  tone: string;
-  absorbed: boolean;
-}) {
-  const { colors } = useTheme();
-  const [width, setWidth] = useState(0);
-  const squeeze = useSharedValue(0);
-  const rise = useSharedValue(0);
-  useEffect(() => {
-    if (!absorbed) return;
-    squeeze.set(
-      withTiming(1, { duration: 340, easing: Easing.inOut(Easing.cubic) }),
-    );
-    rise.set(
-      withDelay(
-        260,
-        withTiming(1, { duration: 620, easing: Easing.inOut(Easing.cubic) }),
-      ),
-    );
-  }, [absorbed, squeeze, rise]);
-
-  // Calculée ici : le thread UI ne peut pas appeler `mix`.
-  const from = mix(colors.bg, colors.fg, 0.14);
-  const bubble = useAnimatedStyle(() => {
-    const s = squeeze.get();
-    const r = rise.get();
-    const w = width + (DROP - width) * s;
-    const h = PILL + (DROP - PILL) * s;
-    return {
-      position: "absolute",
-      left: (width - w) / 2,
-      top: (PILL - h) / 2,
-      width: w,
-      height: h,
-      borderRadius: h / 2,
-      backgroundColor: interpolateColor(s, [0, 1], [from, tone]),
-      // Elle entre dans l'entité vers la moitié du trajet : elle s'étale et s'y dissout.
-      opacity: 1 - Math.min(1, Math.max(0, (r - 0.45) / 0.4)),
-      transform: [
-        { translateY: -TRAVEL * r },
-        { scaleX: 1 + Math.max(0, r - 0.45) * 2.4 },
-        { scaleY: 1 + Math.sin(Math.min(1, r * 2) * Math.PI) * 0.35 },
-      ],
-    };
-  });
-  const label = useAnimatedStyle(() => ({
-    opacity: Math.max(0, 1 - squeeze.get() * 2.2),
-  }));
-  const start = PAD + SMALL / 2 - width / 2;
-  const glyph = useAnimatedStyle(() => {
-    const small = SMALL / ICON;
-    return {
-      position: "absolute",
-      left: width / 2 - ICON / 2,
-      top: PILL / 2 - ICON / 2,
-      width: ICON,
-      height: ICON,
-      transform: [
-        { translateX: start * (1 - squeeze.get()) },
-        { translateY: -TRAVEL * rise.get() },
-        { scale: small + (1 - small) * rise.get() },
-      ],
-    };
-  });
-  const tinted = useAnimatedStyle(() => ({ opacity: 1 - squeeze.get() }));
-  const relief = useAnimatedStyle(() => ({ opacity: squeeze.get() }));
-
-  return (
-    <Animated.View
-      entering={FadeInDown.duration(450).delay(120)}
-      exiting={FadeOutUp.duration(300)}
-    >
-      <View
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        style={{
-          height: PILL,
-          justifyContent: "center",
-          paddingLeft: PAD + SMALL + 10,
-          paddingRight: PAD + 2,
-        }}
-      >
-        {width > 0 ? <Animated.View style={bubble} /> : null}
-        <Animated.View style={label}>
-          <Text numberOfLines={1} className="font-medium text-[17px] text-fg">
-            {text}
-          </Text>
-        </Animated.View>
-        {width > 0 ? (
-          <Animated.View style={glyph}>
-            <Animated.View style={tinted}>
-              <Icon size={ICON} color={tone} strokeWidth={2.2} />
-            </Animated.View>
-            <View style={{ position: "absolute" }}>
-              <Animated.View style={relief}>
-                {/* Relief : ombre décalée sous le trait nacré. */}
-                <View style={{ position: "absolute", left: 2, top: 3 }}>
-                  <Icon
-                    size={ICON}
-                    color="rgba(0,0,0,0.25)"
-                    strokeWidth={1.9}
-                  />
-                </View>
-                <Icon
-                  size={ICON}
-                  color="rgba(255,255,255,0.96)"
-                  strokeWidth={1.9}
-                />
-              </Animated.View>
-            </View>
-          </Animated.View>
-        ) : null}
-      </View>
     </Animated.View>
   );
 }

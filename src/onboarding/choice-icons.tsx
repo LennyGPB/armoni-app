@@ -35,7 +35,7 @@ const Building = icon(
     <Path d="M8 9h2M8 12.5h2M8 16h2M16 13.5v.01M16 16.5v.01" />
   </>,
 );
-const Heart = icon(
+export const HeartIcon = icon(
   <Path d="M12 19.5S4 15 4 9.3A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.3c0 5.7-8 10.2-8 10.2z" />,
 );
 const Timer = icon(
@@ -91,7 +91,7 @@ const ICONS: Record<string, IconComponent> = {
   "TRAVEL.style.culture": Columns,
   "TRAVEL.style.nature": LeafIcon,
   "TRAVEL.style.city": Building,
-  "SPORT.goal.fitness": Heart,
+  "SPORT.goal.fitness": HeartIcon,
   "SPORT.goal.muscle": DumbbellIcon,
   "SPORT.goal.weightLoss": Down,
   "SPORT.goal.endurance": Timer,
