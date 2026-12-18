@@ -2,15 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionCard } from "@/dump/action-card";
 import { EditSheet } from "@/dump/edit-sheet";
@@ -29,8 +22,8 @@ import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
 import { CheckIcon } from "@/ui/icons";
-import { bottomSpace } from "@/ui/bottom-space";
 import { LiquidButton } from "@/ui/liquid-button";
+import { SheetScreen } from "@/ui/sheet-screen";
 
 type Phase =
   | { kind: "compose" }
@@ -52,7 +45,6 @@ const AI_TIMEOUT = 45_000;
  */
 export default function DumpSheet() {
   const t = useDumpT();
-  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   // Depuis le check-in du soir : texte déjà écrit, rangé tout de suite, puis relié au check-in.
   const params = useLocalSearchParams<{ text?: string; checkin?: string }>();
@@ -168,24 +160,46 @@ export default function DumpSheet() {
         ? ""
         : t.title;
 
+  const waiting = analyze.isPending || phase.kind === "done";
+  const actions =
+    phase.kind === "compose" ? (
+      <LiquidButton label={t.submit} disabled={!trimmed} onPress={run} />
+    ) : phase.kind === "review" ? (
+      <>
+        <LiquidButton
+          label={t.confirmAll}
+          disabled={phase.actions.length === 0}
+          loading={confirm.isPending}
+          onPress={() =>
+            confirm.mutate({
+              dumpId: phase.dumpId,
+              actions: phase.actions,
+            })
+          }
+        />
+        <Button
+          label={t.editText}
+          variant="ghost"
+          disabled={busy}
+          onPress={backToText}
+        />
+      </>
+    ) : (
+      <Button label={t.editText} variant="secondary" onPress={backToText} />
+    );
+
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1 bg-bg"
+    <SheetScreen
+      tall={!waiting && phase.kind === "review"}
+      footer={waiting ? null : <View className="gap-2">{actions}</View>}
     >
       {analyze.isPending ? (
-        <Animated.View
-          entering={FadeIn}
-          className="flex-1 items-center justify-center gap-6"
-        >
+        <Animated.View entering={FadeIn} className="items-center gap-6 py-24">
           <Entity size="lg" lively />
           <Text className="text-base text-soft">{t.analyzing}</Text>
         </Animated.View>
       ) : phase.kind === "done" ? (
-        <Animated.View
-          entering={FadeIn}
-          className="flex-1 items-center justify-center gap-6"
-        >
+        <Animated.View entering={FadeIn} className="items-center gap-6 py-24">
           <Animated.View entering={ZoomIn.springify().damping(12)}>
             <Entity size="lg" lively>
               <CheckIcon
@@ -200,140 +214,95 @@ export default function DumpSheet() {
           </Text>
         </Animated.View>
       ) : (
-        <>
-          <ScrollView
-            contentContainerClassName="gap-5 px-6 pb-6 pt-8"
-            keyboardShouldPersistTaps="handled"
-          >
-            <Text className="font-display text-2xl tracking-tight text-fg">
-              {title}
-            </Text>
+        <ScrollView
+          contentContainerClassName="gap-5 px-6 pb-6 pt-8"
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text className="font-display text-2xl tracking-tight text-fg">
+            {title}
+          </Text>
 
-            {error ? (
-              <Animated.View
-                entering={FadeInDown}
-                className="rounded-2xl bg-danger/10 px-4 py-3"
-              >
-                <Text className="text-sm text-danger">
-                  {errorMessage(error)}
-                </Text>
-              </Animated.View>
-            ) : null}
+          {error ? (
+            <Animated.View
+              entering={FadeInDown}
+              className="rounded-2xl bg-danger/10 px-4 py-3"
+            >
+              <Text className="text-sm text-danger">{errorMessage(error)}</Text>
+            </Animated.View>
+          ) : null}
 
-            {phase.kind === "compose" ? (
-              <View className="gap-2">
-                <BareInput
-                  accessibilityLabel={t.inputLabel}
-                  value={text}
-                  onChangeText={setText}
-                  maxLength={MAX_INPUT_LENGTH}
-                  placeholder={t.placeholder}
-                  multiline
-                  autoFocus
-                />
-                {text.length > MAX_INPUT_LENGTH * 0.9 ? (
-                  <Text className="self-end text-xs text-danger">
-                    {icu(t.counter, {
-                      count: text.length,
-                      max: MAX_INPUT_LENGTH,
-                    })}
-                  </Text>
-                ) : null}
-              </View>
-            ) : phase.kind === "empty" ? (
-              phase.modules.length > 0 ? (
-                <View className="gap-4">
-                  <Text className="text-base text-soft">
-                    {t.moduleOffer.intro}
-                  </Text>
-                  <ModuleOffers
-                    suggestions={phase.modules}
-                    onEnabled={onModuleEnabled}
-                  />
-                </View>
-              ) : (
-                <View className="items-center gap-6 py-8">
-                  <Entity size="md" />
-                  <Text className="text-center text-base text-soft">
-                    {t.empty}
-                  </Text>
-                </View>
-              )
-            ) : (
-              <View className="gap-3">
-                <Text className="text-sm text-soft">{t.reviewHint}</Text>
-                {phase.modules.length > 0 ? (
-                  <ModuleOffers
-                    suggestions={phase.modules}
-                    onEnabled={onModuleEnabled}
-                  />
-                ) : null}
-                {phase.actions.map((action, index) => (
-                  <ActionCard
-                    key={action.id}
-                    action={action}
-                    index={index}
-                    onEdit={() => setEditing(action)}
-                    onRemove={() =>
-                      setActions(
-                        phase.actions.filter((a) => a.id !== action.id),
-                      )
-                    }
-                  />
-                ))}
-                {phase.actions.length === 0 ? (
-                  <Text className="py-6 text-center text-base text-soft">
-                    {t.allDeleted}
-                  </Text>
-                ) : null}
-                {phase.dropped > 0 ? (
-                  <Text className="text-sm text-muted">
-                    {icu(t.dropped, { count: phase.dropped })}
-                  </Text>
-                ) : null}
-              </View>
-            )}
-          </ScrollView>
-
-          <View
-            className="gap-2 px-6 pt-3"
-            style={{ paddingBottom: bottomSpace(insets.bottom) }}
-          >
-            {phase.kind === "compose" ? (
-              <LiquidButton
-                label={t.submit}
-                disabled={!trimmed}
-                onPress={run}
+          {phase.kind === "compose" ? (
+            <View className="gap-2">
+              <BareInput
+                accessibilityLabel={t.inputLabel}
+                value={text}
+                onChangeText={setText}
+                maxLength={MAX_INPUT_LENGTH}
+                placeholder={t.placeholder}
+                multiline
+                autoFocus
               />
-            ) : phase.kind === "review" ? (
-              <>
-                <Button
-                  label={t.confirmAll}
-                  disabled={phase.actions.length === 0}
-                  loading={confirm.isPending}
-                  onPress={() =>
-                    confirm.mutate({
-                      dumpId: phase.dumpId,
-                      actions: phase.actions,
-                    })
+              {text.length > MAX_INPUT_LENGTH * 0.9 ? (
+                <Text className="self-end text-xs text-danger">
+                  {icu(t.counter, {
+                    count: text.length,
+                    max: MAX_INPUT_LENGTH,
+                  })}
+                </Text>
+              ) : null}
+            </View>
+          ) : phase.kind === "empty" ? (
+            phase.modules.length > 0 ? (
+              <View className="gap-4">
+                <Text className="text-base text-soft">
+                  {t.moduleOffer.intro}
+                </Text>
+                <ModuleOffers
+                  suggestions={phase.modules}
+                  onEnabled={onModuleEnabled}
+                />
+              </View>
+            ) : (
+              <View className="items-center gap-6 py-8">
+                <Entity size="md" />
+                <Text className="text-center text-base text-soft">
+                  {t.empty}
+                </Text>
+              </View>
+            )
+          ) : (
+            <View className="gap-3">
+              <Text className="text-sm text-soft">{t.reviewHint}</Text>
+              {phase.modules.length > 0 ? (
+                <ModuleOffers
+                  suggestions={phase.modules}
+                  onEnabled={onModuleEnabled}
+                />
+              ) : null}
+              {phase.actions.map((action, index) => (
+                <ActionCard
+                  key={action.id}
+                  action={action}
+                  index={index}
+                  onEdit={() => setEditing(action)}
+                  onRemove={() =>
+                    setActions(phase.actions.filter((a) => a.id !== action.id))
                   }
                 />
-                <Button
-                  label={t.editText}
-                  variant="ghost"
-                  disabled={busy}
-                  onPress={backToText}
-                />
-              </>
-            ) : (
-              <Button
-                label={t.editText}
-                variant="secondary"
-                onPress={backToText}
-              />
-            )}
-          </View>
-        </>
+              ))}
+              {phase.actions.length === 0 ? (
+                <Text className="py-6 text-center text-base text-soft">
+                  {t.allDeleted}
+                </Text>
+              ) : null}
+              {phase.dropped > 0 ? (
+                <Text className="text-sm text-muted">
+                  {icu(t.dropped, { count: phase.dropped })}
+                </Text>
+              ) : null}
+            </View>
+          )}
+        </ScrollView>
       )}
 
       <EditSheet
@@ -346,7 +315,7 @@ export default function DumpSheet() {
           setEditing(null);
         }}
       />
-    </KeyboardAvoidingView>
+    </SheetScreen>
   );
 }
 

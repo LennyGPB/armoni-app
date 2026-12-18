@@ -29,8 +29,8 @@ import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { RecoSheet, type RecoAnswer } from "@/modules/reading/reco-sheet";
 import { useTheme } from "@/theme/theme";
 import { ChipGroup } from "@/ui/chips";
-import { Entity } from "@/ui/entity";
-import { ArrowRightIcon, PlusIcon, SearchIcon } from "@/ui/icons";
+import { BubbleIcon } from "@/ui/bubble-icon";
+import { ArrowRightIcon, BookIcon, PlusIcon, SearchIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 
@@ -107,7 +107,7 @@ export default function ReadingScreen() {
           >
             {reading.length === 0 ? (
               <View className="flex-row items-center gap-4 rounded-4xl border border-fg/12 p-5">
-                <Entity size="sm" />
+                <BubbleIcon tone="read" icon={BookIcon} size={52} />
                 <View className="flex-1 gap-1">
                   <Text className="font-display text-lg text-fg">
                     {t.noCurrentTitle}
@@ -292,7 +292,7 @@ function Recos({ recos }: { recos: Recommendation[] }) {
       ) : null}
       {visible.length === 0 ? (
         <View className="flex-row items-center gap-4 rounded-4xl border border-fg/12 p-5">
-          <Entity size="sm" lively={loading} />
+          <BubbleIcon tone="read" icon={BookIcon} size={52} lively={loading} />
           <Text className="flex-1 text-base text-soft">
             {loading ? t.recos.loading : t.recos.empty}
           </Text>
@@ -418,7 +418,7 @@ function Library({ entries }: { entries: LibraryEntry[] }) {
       />
       {list.length === 0 ? (
         <View className="flex-row items-center gap-4 rounded-4xl border border-fg/12 p-5">
-          <Entity size="sm" />
+          <BubbleIcon tone="read" icon={BookIcon} size={52} />
           <Text className="flex-1 text-base text-soft">
             {t.library.empty[tab]}
           </Text>

@@ -1,3 +1,4 @@
+import { LiquidButton } from "@/ui/liquid-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -173,8 +174,10 @@ function Flow({ review }: { review: ReviewView }) {
             </Text>
           ) : null}
         </View>
-        <View className="flex-row flex-wrap justify-center gap-2">
-          <Button label={t.review.end.home} onPress={leave} />
+        <View className="w-full items-center gap-2">
+          <View className="w-full">
+            <LiquidButton label={t.review.end.home} onPress={leave} />
+          </View>
           <Button
             label={t.review.end.quests}
             variant="secondary"
@@ -206,7 +209,11 @@ function Flow({ review }: { review: ReviewView }) {
                 fixed
                 gradient={[colors.accent, colors.accent, colors.accent]}
               >
-                <ArrowLeftIcon size={20} color={colors.onAccent} strokeWidth={2.2} />
+                <ArrowLeftIcon
+                  size={20}
+                  color={colors.onAccent}
+                  strokeWidth={2.2}
+                />
               </Entity>
             </Pressable>
             <Text
@@ -228,7 +235,10 @@ function Flow({ review }: { review: ReviewView }) {
         <View className="gap-2">
           <View className="flex-row items-baseline justify-between gap-3">
             <Text className="text-xs text-muted">
-              {fmt(t.review.stepOf, { current: index + 1, total: steps.length })}
+              {fmt(t.review.stepOf, {
+                current: index + 1,
+                total: steps.length,
+              })}
             </Text>
             {confirmSkip ? null : (
               <Pressable hitSlop={8} onPress={() => setConfirmSkip(true)}>
@@ -240,10 +250,7 @@ function Flow({ review }: { review: ReviewView }) {
         </View>
 
         {confirmSkip ? (
-          <Animated.View
-            entering={FadeIn}
-            className={`${CARD} gap-3 py-4`}
-          >
+          <Animated.View entering={FadeIn} className={`${CARD} gap-3 py-4`}>
             <Text className="text-sm text-fg">{t.review.skipConfirm}</Text>
             <View className="flex-row flex-wrap gap-2">
               <SmallButton
@@ -310,14 +317,14 @@ function Flow({ review }: { review: ReviewView }) {
             variant="ghost"
             onPress={() => setIndex((i) => i - 1)}
           />
-        ) : (
-          <View />
-        )}
-        <Button
-          label={last ? t.review.finish : t.review.next}
-          loading={finish.isPending}
-          onPress={() => (last ? finish.mutate() : setIndex((i) => i + 1))}
-        />
+        ) : null}
+        <View className="flex-1">
+          <LiquidButton
+            label={last ? t.review.finish : t.review.next}
+            loading={finish.isPending}
+            onPress={() => (last ? finish.mutate() : setIndex((i) => i + 1))}
+          />
+        </View>
       </View>
     </View>
   );
@@ -537,9 +544,7 @@ function Progress({ review }: { review: ReviewView }) {
         </Text>
       </View>
       {p.questsDone.length + p.questsFailed.length === 0 ? (
-        <Text className="text-sm text-muted">
-          {t.review.progress.noQuests}
-        </Text>
+        <Text className="text-sm text-muted">{t.review.progress.noQuests}</Text>
       ) : (
         <View className="gap-4">
           {p.questsDone.length > 0 ? (
@@ -873,7 +878,11 @@ function Intentions({
               }}
             >
               {isChosen ? (
-                <CheckIcon size={14} color={colors.onAccent} strokeWidth={2.5} />
+                <CheckIcon
+                  size={14}
+                  color={colors.onAccent}
+                  strokeWidth={2.5}
+                />
               ) : null}
             </View>
             <View className="flex-1 gap-0.5">

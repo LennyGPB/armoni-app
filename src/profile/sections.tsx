@@ -1,3 +1,5 @@
+import { LinkedBadges } from "@/onboarding/reveal-parts";
+import { keywords } from "@/onboarding/keywords";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
@@ -52,30 +54,51 @@ export function PortraitBlock({ aiSummary }: { aiSummary: string | null }) {
   const regenerate = useProfileMutation(() =>
     api("/onboarding/generate", { method: "POST", timeout: 60_000 }),
   );
+  const [open, setOpen] = useState(false);
+  const words = aiSummary ? keywords(aiSummary) : [];
   return (
-    <Card>
-      <Text className="font-display text-lg tracking-tight text-fg">
-        {t.portrait}
-      </Text>
-      <Text
-        className={`text-base leading-relaxed ${aiSummary ? "text-fg" : "text-muted"}`}
-      >
-        {aiSummary ? <HighlightedText text={aiSummary} /> : t.noPortrait}
-      </Text>
-      {regenerate.isError ? (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
-          {t.regenerateError}
-        </Text>
-      ) : null}
-      <Button
-        label={t.regenerate}
-        variant="secondary"
-        icon={<SparkIcon size={20} color={colors.fg} />}
-        loading={regenerate.isPending}
-        onPress={() => regenerate.mutate(undefined)}
-        className="self-start"
-      />
-    </Card>
+    <View className="gap-6">
+      {words.length > 0 ? <LinkedBadges words={words} delay={150} /> : null}
+      <Card>
+        {/* L'essentiel est dans les gouttes : le texte entier au tap. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen((v) => !v)}
+          className="gap-2 active:opacity-80"
+        >
+          <View className="flex-row items-center justify-between">
+            <Text className="font-display text-lg tracking-tight text-fg">
+              {t.portrait}
+            </Text>
+            <Text className="font-semibold text-accent">
+              {open ? "–" : "•••"}
+            </Text>
+          </View>
+          <Text
+            numberOfLines={open ? undefined : 3}
+            className={`text-base leading-relaxed ${aiSummary ? "text-fg" : "text-muted"}`}
+          >
+            {aiSummary ? <HighlightedText text={aiSummary} /> : t.noPortrait}
+          </Text>
+        </Pressable>
+        {regenerate.isError ? (
+          <Text accessibilityRole="alert" className="text-sm text-danger">
+            {t.regenerateError}
+          </Text>
+        ) : null}
+        {open || !aiSummary ? (
+          <Button
+            label={t.regenerate}
+            variant="secondary"
+            icon={<SparkIcon size={20} color={colors.fg} />}
+            loading={regenerate.isPending}
+            onPress={() => regenerate.mutate(undefined)}
+            className="self-start"
+          />
+        ) : null}
+      </Card>
+    </View>
   );
 }
 

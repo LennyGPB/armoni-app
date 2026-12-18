@@ -4,7 +4,6 @@ import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
   withSpring,
 } from "react-native-reanimated";
 
@@ -132,45 +131,6 @@ export function LiquidTube({
         <Animated.View style={fill} />
       </View>
       <Animated.View style={head} pointerEvents="none" />
-    </View>
-  );
-}
-
-/**
- * Case à cocher en petit blob : contour à la couleur du module ; une fois fait, rempli de la
- * couleur avec une coche nacrée (petit rebond). Décorative : le libellé est sur le bouton.
- */
-export function BlobCheck({ done, color }: { done: boolean; color: string }) {
-  const scale = useSharedValue(1);
-  useEffect(() => {
-    if (done) scale.set(withSequence(withSpring(1.15), withSpring(1)));
-  }, [done, scale]);
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.get() }],
-  }));
-  return (
-    <View className="size-11 items-center justify-center">
-      <Animated.View style={style}>
-        <View
-          style={{
-            width: 28,
-            height: 28,
-            borderTopLeftRadius: 15,
-            borderTopRightRadius: 13,
-            borderBottomRightRadius: 14,
-            borderBottomLeftRadius: 12,
-            borderWidth: 2,
-            borderColor: done ? color : `${color}80`,
-            backgroundColor: done ? color : undefined,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {done ? (
-            <CheckIcon size={15} color="#ffffff" strokeWidth={3} />
-          ) : null}
-        </View>
-      </Animated.View>
     </View>
   );
 }

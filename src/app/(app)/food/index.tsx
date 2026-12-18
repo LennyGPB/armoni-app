@@ -1,3 +1,7 @@
+import { BubbleIcon } from "@/ui/bubble-icon";
+import { Hero } from "@/ui/hero";
+import { ThreadList } from "@/ui/thread-list";
+import { LiquidButton } from "@/ui/liquid-button";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -16,17 +20,16 @@ import {
 } from "@/modules/food/model";
 import { AiWorking } from "@/modules/food/ai-working";
 import { PrefsSheet, WishSheet } from "@/modules/food/sheets";
-import { Drop, LinkedBlocks } from "@/modules/routines/liquid-parts";
+import { LinkedBlocks } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
-import { Entity } from "@/ui/entity";
 import {
   ArrowRightIcon,
   BoltIcon,
   FoodIcon,
   ListIcon,
-  PlusIcon,
+  MoonIcon,
 } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
@@ -106,24 +109,14 @@ function Starter({
   onPrefs: () => void;
 }) {
   const t = useFoodT();
-  const { colors } = useTheme();
   const [instruction, setInstruction] = useState("");
   return (
-    <Animated.View
-      entering={FadeInDown.duration(300)}
-      className="items-center gap-6 rounded-4xl border border-fg/12 px-6 py-10"
+    <Hero
+      tone="food"
+      icon={FoodIcon}
+      title={pending ? t.empty.generating : t.empty.title}
+      body={pending ? undefined : t.empty.body}
     >
-      <Entity size="lg" lively={pending} />
-      <View className="items-center gap-2">
-        <Text className="text-center font-display text-2xl tracking-tight text-fg">
-          {pending ? t.empty.generating : t.empty.title}
-        </Text>
-        {!pending ? (
-          <Text className="text-center text-base leading-6 text-soft">
-            {t.empty.body}
-          </Text>
-        ) : null}
-      </View>
       {!pending ? (
         <View className="w-full gap-4">
           <BareInput
@@ -134,15 +127,14 @@ function Starter({
             maxLength={300}
           />
           {failed ? <ErrorNote text={t.empty.failed} /> : null}
-          <Button
+          <LiquidButton
             label={t.empty.cta}
-            icon={<PlusIcon size={18} color={colors.onAccent} />}
             onPress={() => onGenerate(instruction.trim() || null)}
           />
           <Button label={t.prefs.title} variant="ghost" onPress={onPrefs} />
         </View>
       ) : null}
-    </Animated.View>
+    </Hero>
   );
 }
 
@@ -185,7 +177,7 @@ function Planned({
       <LinkedBlocks>
         {generating ? (
           <View className="flex-row items-center gap-5 rounded-4xl border border-fg/12 p-6">
-            <Entity size="md" lively />
+            <BubbleIcon tone="food" icon={FoodIcon} size={72} lively />
             <Text className="flex-1 font-display text-lg tracking-tight text-soft">
               {t.change.working}
             </Text>
@@ -196,56 +188,57 @@ function Planned({
 
         {/* La semaine, repas par repas ; la liste de courses et les favoris en pied de bloc. */}
         <ToneBlock tone="food" icon={ListIcon} title={t.week.title}>
-          <View>
-            {WEEKDAYS.map((day, i) => {
+          <ThreadList
+            color={colors.food}
+            items={WEEKDAYS.map((day) => {
               const dayMeals = meals.filter((m) => m.day === day);
               const isToday = data.current && day === data.weekday;
-              return (
-                <View
-                  key={day}
-                  className={`flex-row gap-4 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                >
-                  <Text
-                    className="w-12 pt-0.5 text-xs font-semibold uppercase"
-                    style={{ color: isToday ? colors.food : colors.muted }}
-                  >
-                    {dayName(day)}
-                  </Text>
-                  <View className="flex-1 gap-1.5">
-                    {dayMeals.map((meal) => (
-                      <Pressable
-                        key={meal.id}
-                        accessibilityRole="button"
-                        onPress={() =>
-                          router.push(`/food/recipe/${meal.id}` as Href)
-                        }
-                        className="flex-row items-center gap-2.5 active:opacity-60"
-                      >
-                        <Drop
-                          color={colors.food}
-                          outline={meal.status === "PLANNED"}
-                        />
-                        <Text
-                          className={`flex-1 text-base ${meal.status === "OUT" ? "text-muted line-through" : "text-fg"}`}
-                          numberOfLines={1}
+              return {
+                key: String(day),
+                outline: !isToday,
+                content: (
+                  <View className="flex-row gap-3">
+                    <Text
+                      className="w-10 text-xs font-semibold uppercase"
+                      style={{
+                        lineHeight: 24,
+                        color: isToday ? colors.food : colors.muted,
+                      }}
+                    >
+                      {dayName(day)}
+                    </Text>
+                    <View className="flex-1 gap-2">
+                      {dayMeals.map((meal) => (
+                        <Pressable
+                          key={meal.id}
+                          accessibilityRole="button"
+                          onPress={() =>
+                            router.push(`/food/recipe/${meal.id}` as Href)
+                          }
+                          className="active:opacity-60"
                         >
-                          {meal.recipe.title}
-                        </Text>
-                        <Text className="text-xs text-muted">
-                          {(meal.slot === "LUNCH"
-                            ? t.week.lunch
-                            : t.week.dinner) +
-                            (meal.status !== "PLANNED"
-                              ? ` · ${t.week.status[meal.status]}`
-                              : "")}
-                        </Text>
-                      </Pressable>
-                    ))}
+                          <Text
+                            className={`text-base ${meal.status === "OUT" ? "text-muted line-through" : "text-fg"}`}
+                            numberOfLines={1}
+                          >
+                            {meal.recipe.title}
+                          </Text>
+                          <Text className="text-xs text-muted">
+                            {(meal.slot === "LUNCH"
+                              ? t.week.lunch
+                              : t.week.dinner) +
+                              (meal.status !== "PLANNED"
+                                ? ` · ${t.week.status[meal.status]}`
+                                : "")}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
                   </View>
-                </View>
-              );
+                ),
+              };
             })}
-          </View>
+          />
           <View className="flex-row flex-wrap gap-x-5 gap-y-2 border-t border-fg/8 pt-3">
             <LinkRow
               label={`${t.links.shopping} · ${fmt(t.shoppingCount, { count: data.toBuy })}`}
@@ -334,7 +327,6 @@ function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
 /** Ce soir : la recette, une autre idée (avec envie), dehors ; ou 3 idées si rien n'est prévu. */
 function Tonight({ data }: { data: FoodPage }) {
   const t = useFoodT();
-  const { colors } = useTheme();
   const tonight = data.tonight;
   const [wishing, setWishing] = useState(false);
   const swap = useFoodAction("swapMeal", (wish: string | null) => [
@@ -348,7 +340,7 @@ function Tonight({ data }: { data: FoodPage }) {
       {!tonight ? (
         <View className="gap-4">
           <View className="flex-row items-center gap-4">
-            <Entity size={44} />
+            <BubbleIcon tone="food" icon={MoonIcon} size={56} />
             <Text className="flex-1 font-display text-xl text-fg">
               {t.tonight.none}
             </Text>
@@ -386,11 +378,8 @@ function Tonight({ data }: { data: FoodPage }) {
                   : t.tonight.ready}
               </Text>
               <View className="gap-3">
-                <Button
+                <LiquidButton
                   label={t.tonight.recipe}
-                  trailing={
-                    <ArrowRightIcon size={18} color={colors.onAccent} />
-                  }
                   onPress={() =>
                     router.push(`/food/recipe/${tonight.id}` as Href)
                   }

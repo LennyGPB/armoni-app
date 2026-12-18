@@ -19,7 +19,8 @@ import {
   RegionBlock,
 } from "@/profile/settings";
 import { Button } from "@/ui/button";
-import { Entity } from "@/ui/entity";
+import { BubbleIcon } from "@/ui/bubble-icon";
+import { UserIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -36,22 +37,17 @@ export default function ProfileScreen() {
 
   return (
     <Page
+      title={t.title}
       backLabel={back}
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
     >
-      {/* En-tête (comme le web) : l'entité, le titre et le titre de départ. */}
+      {/* En-tête (comme le web) : l'entité et le titre de départ. */}
       <View className="flex-row items-center gap-5">
-        <Entity size="md" />
+        <BubbleIcon tone="entity" icon={UserIcon} size={84} lively />
         <View className="flex-1 gap-1">
-          <Text
-            accessibilityRole="header"
-            className="font-display text-3xl tracking-tight text-fg"
-          >
-            {t.title}
-          </Text>
           {data?.startTitle ? (
-            <Text className="font-display text-lg text-accent">
+            <Text className="font-display text-[26px] leading-8 tracking-tight text-accent">
               {data.startTitle}
             </Text>
           ) : null}

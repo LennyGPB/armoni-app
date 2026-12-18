@@ -1,3 +1,5 @@
+import { CheckChain } from "@/ui/check-chain";
+import { useTheme } from "@/theme/theme";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
@@ -12,13 +14,7 @@ import {
   type IconComponent,
 } from "@/ui/icons";
 
-import {
-  BlobAction,
-  BlobCheck,
-  CheckChain,
-  HomeBlock,
-  LinkedBlocks,
-} from "./blob";
+import { BlobAction, BlobCheck, HomeBlock, LinkedBlocks } from "./blob";
 import {
   fmt,
   useHabitToggle,
@@ -84,6 +80,7 @@ function TimePill({
 export function DayProgram({ data }: { data: HomeData }) {
   const t = useHomeT();
   const tc = useT();
+  const { colors } = useTheme();
   const taskStatus = useTaskStatus();
   const habitToggle = useHabitToggle();
 
@@ -174,7 +171,6 @@ export function DayProgram({ data }: { data: HomeData }) {
               title={t.brief.todo}
             >
               <CheckChain
-                tone="entity"
                 rows={[
                   ...data.overdue.map((task) => taskRow(task, task.day)),
                   ...visible.map((task) => taskRow(task)),
@@ -232,7 +228,7 @@ export function DayProgram({ data }: { data: HomeData }) {
               }
             >
               <CheckChain
-                tone="routine"
+                color={colors.routine}
                 rows={data.habits.map((habit) => ({
                   key: habit.id,
                   done: habit.done,

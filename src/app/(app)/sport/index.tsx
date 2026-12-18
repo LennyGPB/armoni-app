@@ -1,7 +1,10 @@
+import { BubbleIcon } from "@/ui/bubble-icon";
+import { WeekThread, type WeekDay } from "@/ui/week-thread";
+import { ThreadList } from "@/ui/thread-list";
+import { LiquidButton } from "@/ui/liquid-button";
 import { router, type Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
 
 import { useRoutinesT } from "@/i18n/routines-messages";
 import { useSportT } from "@/i18n/sport-messages";
@@ -21,12 +24,12 @@ import {
   TonePill,
 } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
-import { Pill } from "@/ui/check-row";
-import { Entity } from "@/ui/entity";
 import {
   ArrowRightIcon,
   ChartIcon,
+  CheckIcon,
   DumbbellIcon,
+  LeafIcon,
   RepeatIcon,
 } from "@/ui/icons";
 import { Page } from "@/ui/page";
@@ -100,7 +103,12 @@ function Today({ data }: { data: SportPage }) {
     return (
       <ToneBlock tone="sport" icon={DumbbellIcon} title={t.today.label}>
         <View className="flex-row items-center gap-5 py-2">
-          <Entity size="md" />
+          <BubbleIcon
+            tone="sport"
+            icon={data.todayDone ? CheckIcon : LeafIcon}
+            size={72}
+            lively
+          />
           <View className="flex-1 gap-1">
             <Text className="font-display text-xl text-fg">
               {data.todayDone ? t.today.done : t.today.rest}
@@ -126,123 +134,59 @@ function Today({ data }: { data: SportPage }) {
   return (
     <ToneBlock tone="sport" icon={DumbbellIcon} title={t.today.label}>
       <View className="gap-5 pt-1">
-        {session.moment || session.moved ? (
-          <View className="flex-row flex-wrap items-center gap-2">
-            {session.moment ? <Pill label={moments[session.moment]} /> : null}
-            {session.moved ? (
-              <TonePill label={t.today.catchUp} color={colors.sport} />
-            ) : null}
+        {session.moved ? (
+          <View className="flex-row">
+            <TonePill label={t.today.catchUp} color={colors.sport} />
           </View>
         ) : null}
         <View className="gap-1.5">
           <Text className="font-display text-[30px] leading-[39px] tracking-tight text-fg">
             {session.title}
           </Text>
-          {session.focus ? (
-            <Text className="text-base text-soft">{session.focus}</Text>
-          ) : null}
-        </View>
-        <View className="flex-row flex-wrap gap-2">
-          <Chip label={fmt(t.today.minutes, { count: session.durationMin })} />
-          <Chip
-            label={fmt(t.today.exercises, { count: session.exercises.length })}
-          />
+          <Text className="text-base text-soft">
+            {[
+              session.moment ? moments[session.moment] : null,
+              fmt(t.today.minutes, { count: session.durationMin }),
+              fmt(t.today.exercises, { count: session.exercises.length }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
         </View>
         {session.light ? (
           <Text className="rounded-2xl bg-accent/10 px-4 py-3 text-sm text-soft">
             {t.today.light}
           </Text>
         ) : null}
-        <View className="gap-1.5">
-          {session.exercises.slice(0, 4).map((exercise) => (
-            <View key={exercise.key} className="flex-row items-center gap-2.5">
-              <DropMark color={colors.sport} size={8} />
-              <Text className="flex-1 text-sm text-muted" numberOfLines={1}>
+        {/* Le parcours de la séance, exercice après exercice. */}
+        <ThreadList
+          color={colors.sport}
+          items={session.exercises.map((exercise) => ({
+            key: exercise.key,
+            content: (
+              <Text className="text-base text-fg" numberOfLines={1}>
                 {exercise.name}
               </Text>
-            </View>
-          ))}
-        </View>
-        {/* Démarrer : pilule d'accent avec un « play » en goutte. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.today.start}
+            ),
+          }))}
+        />
+        <LiquidButton
+          label={t.today.start}
           onPress={() => router.push("/sport/session" as Href)}
-          className="h-16 flex-row items-center gap-3 rounded-full bg-accent pl-2.5 pr-6 active:opacity-90"
-        >
-          <View
-            className="size-11 items-center justify-center"
-            style={{
-              backgroundColor: `${colors.onAccent}2e`,
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 19,
-              borderBottomRightRadius: 23,
-              borderBottomLeftRadius: 20,
-            }}
-          >
-            <Svg
-              width={20}
-              height={20}
-              viewBox="0 0 24 24"
-              style={{ marginLeft: 2 }}
-            >
-              <Path d="M8 5.5v13l11-6.5z" fill={colors.onAccent} />
-            </Svg>
-          </View>
-          <Text className="flex-1 font-display text-lg tracking-tight text-on-accent">
-            {t.today.start}
-          </Text>
-          <ArrowRightIcon size={20} color={colors.onAccent} />
-        </Pressable>
+        />
       </View>
     </ToneBlock>
   );
 }
 
-/** Pastille neutre plus grande (durée, nombre d'exercices). */
-function Chip({ label }: { label: string }) {
-  return (
-    <View className="rounded-full bg-fg/6 px-3 py-1">
-      <Text className="font-medium text-sm text-fg">{label}</Text>
-    </View>
-  );
-}
-
-function Drop({
-  status,
-  color,
-  muted,
-}: {
-  status: WeekDayStatus;
-  color: string;
-  muted: string;
-}) {
-  if (status === "rest")
-    return <View className="size-1.5 rounded-full bg-fg/15" />;
-  const shape = {
-    width: 14,
-    height: 14,
-    borderTopLeftRadius: 7,
-    borderBottomLeftRadius: 7,
-    borderBottomRightRadius: 7,
-    transform: [{ rotate: "45deg" }],
-  } as const;
-  const style =
-    status === "done"
-      ? { backgroundColor: color }
-      : status === "free"
-        ? { backgroundColor: `${color}73` }
-        : status === "today"
-          ? {
-              borderWidth: 2,
-              borderStyle: "dashed" as const,
-              borderColor: color,
-            }
-          : status === "upcoming"
-            ? { borderWidth: 2, borderColor: `${color}99` }
-            : { backgroundColor: muted };
-  return <View style={{ ...shape, ...style }} />;
-}
+const WEEK_STATE: Record<WeekDayStatus, WeekDay["state"]> = {
+  done: "done",
+  free: "done",
+  today: "next",
+  upcoming: "next",
+  missed: "missed",
+  rest: "rest",
+};
 
 function Week({ data }: { data: SportPage }) {
   const t = useSportT();
@@ -262,29 +206,16 @@ function Week({ data }: { data: SportPage }) {
         />
       }
     >
-      <View className="flex-row justify-between py-1">
-        {data.week.days.map((day) => (
-          <View
-            key={day.day}
-            accessible
-            accessibilityLabel={`${formatDay(day.day, { weekday: "long" })} : ${t.week.status[day.status]}`}
-            className="flex-1 items-center gap-2"
-          >
-            <Text
-              className={`text-xs font-semibold uppercase ${day.day === data.today ? "text-sport" : "text-muted"}`}
-            >
-              {formatDay(day.day, { weekday: "narrow" })}
-            </Text>
-            <View className="size-4 items-center justify-center">
-              <Drop
-                status={day.status}
-                color={colors.sport}
-                muted={`${colors.fg}26`}
-              />
-            </View>
-          </View>
-        ))}
-      </View>
+      <WeekThread
+        color={colors.sport}
+        days={data.week.days.map((day) => ({
+          key: day.day,
+          letter: formatDay(day.day, { weekday: "narrow" }),
+          accessibilityLabel: `${formatDay(day.day, { weekday: "long" })} : ${t.week.status[day.status]}`,
+          state: WEEK_STATE[day.status],
+          today: day.day === data.today,
+        }))}
+      />
     </ToneBlock>
   );
 }

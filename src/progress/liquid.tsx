@@ -79,8 +79,20 @@ export function LiquidCircle({
         }}
       >
         {percent > 0 && percent < 100 ? (
-          <View style={{ position: "absolute", left: 0, bottom: "100%", marginBottom: -1 }}>
-            <Svg width={size} height={6} viewBox="0 0 100 12" preserveAspectRatio="none">
+          <View
+            style={{
+              position: "absolute",
+              left: 0,
+              bottom: "100%",
+              marginBottom: -1,
+            }}
+          >
+            <Svg
+              width={size}
+              height={6}
+              viewBox="0 0 100 12"
+              preserveAspectRatio="none"
+            >
               <Path d="M0 6Q25 0 50 6T100 6V12H0Z" fill={colors.accent} />
             </Svg>
           </View>
@@ -128,7 +140,9 @@ export function BadgeDrop({
           overflow: "hidden",
           borderWidth: 2,
           borderColor: badge.earned ? "transparent" : `${colors.fg}1a`,
-          backgroundColor: badge.earned ? `${colors.accent}26` : `${colors.fg}0a`,
+          backgroundColor: badge.earned
+            ? `${colors.accent}26`
+            : `${colors.fg}0a`,
           borderTopLeftRadius: drop * 0.12,
           borderTopRightRadius: drop / 2,
           borderBottomRightRadius: drop / 2,

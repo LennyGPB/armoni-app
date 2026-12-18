@@ -1,7 +1,8 @@
+import { ChipGroup } from "@/ui/chips";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 
 import { AskField, HitRow } from "@/brain/parts";
@@ -123,33 +124,18 @@ export default function BrainTab() {
               </>
             )}
           </Animated.View>
-        ) : page.data && page.data.suggestions.length > 0 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="-mx-5"
-            contentContainerStyle={{
-              gap: 8,
-              paddingHorizontal: 20,
-              paddingTop: 8,
-              paddingBottom: 4,
-            }}
-          >
-            {page.data.suggestions.map((s) => {
-              const text = suggestionText(t.suggestions, s);
-              return (
-                <Pressable
-                  key={text}
-                  accessibilityRole="button"
-                  disabled={remaining === 0}
-                  onPress={() => ask(text)}
-                  className={`rounded-full border border-fg/10 px-4 py-2 active:border-accent/40 ${remaining === 0 ? "opacity-40" : ""}`}
-                >
-                  <Text className="text-sm text-soft">{text}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+        ) : page.data && page.data.suggestions.length > 0 && remaining > 0 ? (
+          <View className="pt-2">
+            <ChipGroup
+              linked
+              options={page.data.suggestions.slice(0, 4).map((s) => {
+                const text = suggestionText(t.suggestions, s);
+                return { value: text, label: text };
+              })}
+              value={[]}
+              onChange={([text]) => text && ask(text)}
+            />
+          </View>
         ) : null}
         {page.data && remaining <= 10 ? (
           <Text className="text-[11px] text-muted">

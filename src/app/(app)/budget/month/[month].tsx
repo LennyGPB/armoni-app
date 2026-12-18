@@ -11,7 +11,7 @@ import {
   useMonthSummary,
 } from "@/modules/budget/model";
 import { LinkedBlocks } from "@/modules/routines/liquid-parts";
-import { Entity } from "@/ui/entity";
+import { BubbleIcon } from "@/ui/bubble-icon";
 import { ChartIcon, WalletIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
@@ -53,7 +53,7 @@ export default function MonthScreen() {
         <Animated.View entering={FadeInDown.duration(300)}>
           <LinkedBlocks>
             <View className="flex-row items-start gap-4 rounded-4xl border border-fg/12 p-5">
-              <Entity size="sm" />
+              <BubbleIcon tone="budget" icon={WalletIcon} size={48} />
               <Text className="flex-1 font-display text-lg leading-7 text-fg">
                 {data.text ?? s.noText}
               </Text>

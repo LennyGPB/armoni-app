@@ -1,3 +1,4 @@
+import { LiquidButton } from "@/ui/liquid-button";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -44,7 +45,6 @@ import {
   CloseIcon,
   LeafIcon,
   ListIcon,
-  PlusIcon,
   RepeatIcon,
   WalletIcon,
 } from "@/ui/icons";
@@ -92,9 +92,8 @@ export default function BudgetMoreScreen() {
       onRefresh={() => void refetch()}
       footer={
         data ? (
-          <Button
+          <LiquidButton
             label={t.budget.expenses.add}
-            icon={<PlusIcon size={18} color={colors.onAccent} />}
             onPress={() =>
               setSheet({
                 kind: "expense",

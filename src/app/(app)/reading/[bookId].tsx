@@ -1,3 +1,4 @@
+import { LiquidButton } from "@/ui/liquid-button";
 import { useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -32,7 +33,7 @@ import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { GlassSheet } from "@/ui/glass-sheet";
-import { BookIcon, CheckIcon, CloseIcon, ListIcon, PlusIcon } from "@/ui/icons";
+import { BookIcon, CheckIcon, CloseIcon, ListIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -87,11 +88,10 @@ export default function BookScreen() {
       }
       footer={
         data && !userBook ? (
-          <Button
+          <LiquidButton
             label={t.detail.addToList}
             loading={addToList.isPending}
             onPress={() => addToList.mutate(undefined)}
-            icon={<PlusIcon size={18} color={colors.onAccent} />}
           />
         ) : null
       }

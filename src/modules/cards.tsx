@@ -1,3 +1,4 @@
+import { OutlineNeck } from "@/ui/neck";
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
@@ -259,9 +260,8 @@ function describe(
 }
 
 /**
- * Une carte de module (comme fluid-web) : pas de fond, bordure à la couleur du module,
- * goutte + nom, bulle 3D en haut à droite, chiffre, titre, détail + flèche ; un liquide
- * monte selon la progression.
+ * Une carte de module : la bulle 3D, le nom et l'essentiel, le chiffre en face ; un liquide
+ * monte derrière selon la progression. Bordure à la couleur du module.
  */
 function ModuleCard({
   moduleKey,
@@ -278,59 +278,39 @@ function ModuleCard({
       accessibilityRole="button"
       accessibilityLabel={`${view.label} : ${view.title}`}
       onPress={() => router.push(view.href)}
-      className="h-44 overflow-hidden rounded-4xl active:opacity-80"
-      style={{ borderWidth: 1, borderColor: `${tone}55` }}
+      className="overflow-hidden rounded-4xl active:opacity-80"
+      style={{ minHeight: 112, borderWidth: 1, borderColor: `${tone}55` }}
     >
       {view.fill !== undefined ? (
         <Liquid fill={view.fill} color={tone} />
       ) : null}
-      <View
-        style={{
-          position: "absolute",
-          top: 16,
-          right: 20,
-          opacity: view.muted ? 0.5 : 1,
-        }}
-      >
-        <BubbleIcon tone={def.tone} icon={def.icon} size={68} />
-      </View>
-      <View className="flex-1 justify-between p-5">
-        <View className="flex-row items-center gap-2 pt-1">
-          {/* Une goutte à la couleur du module, puis son nom. */}
-          <View
-            style={{
-              width: 8,
-              height: 8,
-              backgroundColor: tone,
-              borderTopLeftRadius: 4,
-              borderBottomLeftRadius: 4,
-              borderBottomRightRadius: 4,
-              transform: [{ rotate: "45deg" }],
-            }}
-          />
+      <View className="flex-1 flex-row items-center gap-4 py-4 pl-4 pr-5">
+        <View style={{ opacity: view.muted ? 0.6 : 1 }}>
+          <BubbleIcon tone={def.tone} icon={def.icon} size={64} />
+        </View>
+        <View className="min-w-0 flex-1 gap-0.5">
           <Text className="text-sm font-semibold" style={{ color: tone }}>
             {view.label}
           </Text>
-        </View>
-        <View className="gap-1">
-          {view.figure ? (
-            <Text className="font-display text-2xl" style={{ color: tone }}>
-              {view.figure}
-            </Text>
-          ) : null}
           <Text
-            className={`font-display text-xl leading-6 ${view.muted ? "text-soft" : "text-fg"}`}
+            className={`font-display text-lg leading-6 tracking-tight ${view.muted ? "text-soft" : "text-fg"}`}
             numberOfLines={2}
           >
             {view.title}
           </Text>
-          <View className="flex-row items-center gap-2">
-            <Text className="flex-1 text-sm text-muted" numberOfLines={1}>
-              {view.detail ?? ""}
+          {view.detail ? (
+            <Text className="text-sm text-muted" numberOfLines={1}>
+              {view.detail}
             </Text>
-            <ArrowRightIcon size={16} color={tone} />
-          </View>
+          ) : null}
         </View>
+        {view.figure ? (
+          <Text className="font-display text-2xl" style={{ color: tone }}>
+            {view.figure}
+          </Text>
+        ) : (
+          <ArrowRightIcon size={18} color={tone} />
+        )}
       </View>
     </Pressable>
   );
@@ -352,12 +332,13 @@ export function ModuleCards() {
     .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null);
   if (cards.length === 0) return null;
   return (
-    <View className="gap-3">
+    <View>
       {cards.map((card, i) => (
         <Animated.View
           key={card.key}
           entering={FadeInDown.delay(i * 60).duration(300)}
         >
+          {i > 0 ? <OutlineNeck /> : null}
           <ModuleCard moduleKey={card.key} view={card.view} />
         </Animated.View>
       ))}

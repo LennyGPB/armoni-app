@@ -36,10 +36,12 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - Opacités : tailwind.config.js ajoute 6, 8, 12 (`bg-fg/8`, `border-fg/12`) absentes de l'échelle par défaut.
 - Bouton principal d'un écran : `ui/liquid-button.tsx` (pilule de liquide, flèche dans une goutte ; un seul par écran, `quiet` pour « Passer ») ; les autres actions : `ui/button.tsx`. Marge sous un bouton collé en bas : `bottomSpace(insets.bottom)` (`ui/bottom-space.ts`). Pas de fondu opaque derrière : il couvre le dégradé du fond.
 - Forme d'une question selon son type : quantité ordonnée → `ui/liquid-gauge.tsx` (à gauche = pas de réponse) ; 2 ou 3 réponses illustrées → `ui/big-choice.tsx` ; longue liste → `ChipGroup` (icônes : `src/onboarding/choice-icons.tsx`). Prop `color` = couleur du module. Aiguillage : `src/onboarding/module-questions.tsx` (`SCALES`, `BIG`).
-- Cases à cocher : `ui/drop-check.tsx` (goutte qui se remplit) ; en liste, `CheckChain` (`src/home/blob.tsx`) relie les gouttes cochées qui se suivent. Fil de la journée sur l'accueil : `src/home/day-thread.tsx`. Badges reliés et habitudes du portrait : `src/onboarding/reveal-parts.tsx`.
-- Un blob n'est jamais vide : toujours un pictogramme dedans.
+- Listes : à cocher → `ui/check-chain.tsx` (gouttes reliées quand cochées ; la seule case de l'app, `ui/drop-check.tsx`) ; à lire ou à ouvrir (étapes, jours, historique) → `ui/thread-list.tsx` (gouttes sur un fil, pas de filets) ; une semaine → `ui/week-thread.tsx`. Accueil : `src/home/day-thread.tsx`. Portrait : `src/onboarding/reveal-parts.tsx` (`LinkedBadges`, aussi au Profil).
+- Écran vide ou attente de l'IA : `ui/hero.tsx` (grande bulle du module, titre, action), sans cadre.
+- Un blob n'est jamais vide : `BubbleIcon` avec l'icône et la couleur du module ; `Entity` sans enfant montre l'onde vocale.
+- Écran en feuille du bas (dump, check-in) : `ui/sheet-screen.tsx` en `transparentModal`. Pas de `formSheet` : sur Android, elle monte de toute la hauteur du clavier.
 - Choix : `ChipGroup` (fils liquides au choix ; `linked` pour des onglets). Pas de couleurs calculées (`mix`) dans un style animé : les calculer avant.
-- Briques communes : `ui/page.tsx` (écran empilé avec retour et pied flottant), `ui/tone-block.tsx`, `ui/check-row.tsx`.
+- Briques communes : `ui/page.tsx` (écran empilé avec retour et pied flottant), `ui/tone-block.tsx`.
 - Textes repris de fluid-web : `src/i18n/<nom>-messages.ts`, générés par un script à partir de ../fluid-web/messages (ne pas modifier à la main).
 - Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux. Tout nouvel écran de `(app)` doit être ajouté à `GUARDED` (sinon accessible, voire ouvert, pendant l'onboarding).
 - `BlurView`, `LinearGradient`, `Svg` n'acceptent pas `className` : style direct. Un `<Svg>` en calque doit avoir width/height explicites.

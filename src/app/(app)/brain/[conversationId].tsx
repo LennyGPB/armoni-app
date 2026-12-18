@@ -99,7 +99,11 @@ function Shell({
             fixed
             gradient={[colors.accent, colors.accent, colors.accent]}
           >
-            <ArrowLeftIcon size={20} color={colors.onAccent} strokeWidth={2.2} />
+            <ArrowLeftIcon
+              size={20}
+              color={colors.onAccent}
+              strokeWidth={2.2}
+            />
           </Entity>
         </Pressable>
         <Text

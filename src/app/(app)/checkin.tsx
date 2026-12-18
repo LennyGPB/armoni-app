@@ -1,17 +1,11 @@
+import { SheetScreen } from "@/ui/sheet-screen";
+import { LiquidButton } from "@/ui/liquid-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInRight, ZoomIn } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   fmt,
@@ -24,11 +18,9 @@ import {
 import { api } from "@/lib/api";
 import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
-import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/ui/icons";
-import { bottomSpace } from "@/ui/bottom-space";
+import { ArrowLeftIcon, CheckIcon } from "@/ui/icons";
 
 type TaskOutcome = "done" | "postpone" | "skip";
 type HabitOutcome = "done" | "not_today";
@@ -63,7 +55,6 @@ const EMPTY: Answers = {
 export default function CheckinScreen() {
   const t = useHomeT();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const { data } = useHome();
   const steps = data?.checkin.steps ?? [];
@@ -157,23 +148,25 @@ export default function CheckinScreen() {
 
   if (done) {
     return (
-      <Animated.View
-        entering={FadeIn}
-        className="flex-1 items-center justify-center gap-6 bg-bg px-8"
-      >
-        <Animated.View entering={ZoomIn.springify().damping(12)}>
-          <Entity size="lg" lively>
-            <CheckIcon
-              size={44}
-              color="rgba(255,255,255,0.92)"
-              strokeWidth={2.4}
-            />
-          </Entity>
+      <SheetScreen tall>
+        <Animated.View
+          entering={FadeIn}
+          className="flex-1 items-center justify-center gap-6 px-8"
+        >
+          <Animated.View entering={ZoomIn.springify().damping(12)}>
+            <Entity size="lg" lively>
+              <CheckIcon
+                size={44}
+                color="rgba(255,255,255,0.92)"
+                strokeWidth={2.4}
+              />
+            </Entity>
+          </Animated.View>
+          <Text className="text-center font-display text-2xl text-fg">
+            {t.checkin.done}
+          </Text>
         </Animated.View>
-        <Text className="text-center font-display text-2xl text-fg">
-          {t.checkin.done}
-        </Text>
-      </Animated.View>
+      </SheetScreen>
     );
   }
 
@@ -183,9 +176,41 @@ export default function CheckinScreen() {
   const answered = step ? stepAnswered(step, answers) : false;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1 bg-bg"
+    <SheetScreen
+      tall
+      footer={
+        <View className="flex-row items-center gap-3">
+          {index > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.checkin.back}
+              hitSlop={6}
+              disabled={save.isPending}
+              onPress={back}
+              className="size-11 items-center justify-center rounded-full active:bg-fg/6"
+            >
+              <ArrowLeftIcon size={20} color={colors.soft} />
+            </Pressable>
+          ) : null}
+          <View className="flex-1">
+            {last ? (
+              <LiquidButton
+                label={t.checkin.finish}
+                disabled={!canContinue || !step}
+                loading={save.isPending}
+                onPress={next}
+              />
+            ) : (
+              <LiquidButton
+                label={answered || !optional ? t.checkin.next : t.checkin.skip}
+                quiet={!answered}
+                disabled={!canContinue || !step}
+                onPress={next}
+              />
+            )}
+          </View>
+        </View>
+      }
     >
       <View className="px-6 pt-8">
         <LiquidTube
@@ -222,48 +247,7 @@ export default function CheckinScreen() {
           </Text>
         ) : null}
       </ScrollView>
-
-      <View
-        className="flex-row items-center justify-between gap-3 px-6 pt-3"
-        style={{ paddingBottom: bottomSpace(insets.bottom) }}
-      >
-        {index > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.checkin.back}
-            hitSlop={6}
-            disabled={save.isPending}
-            onPress={back}
-            className="size-11 items-center justify-center rounded-full active:bg-fg/6"
-          >
-            <ArrowLeftIcon size={20} color={colors.soft} />
-          </Pressable>
-        ) : (
-          <View />
-        )}
-        {last ? (
-          <Button
-            label={t.checkin.finish}
-            disabled={!canContinue || !step}
-            loading={save.isPending}
-            onPress={next}
-          />
-        ) : (
-          <Button
-            label={answered || !optional ? t.checkin.next : t.checkin.skip}
-            variant={answered ? "primary" : "secondary"}
-            disabled={!canContinue || !step}
-            onPress={next}
-            trailing={
-              <ArrowRightIcon
-                size={18}
-                color={answered ? colors.onAccent : colors.fg}
-              />
-            }
-          />
-        )}
-      </View>
-    </KeyboardAvoidingView>
+    </SheetScreen>
   );
 }
 
@@ -365,7 +349,9 @@ function StepView({
                     style={{
                       width: size,
                       height: size,
-                      backgroundColor: selected ? colors.accent : colors.surface,
+                      backgroundColor: selected
+                        ? colors.accent
+                        : colors.surface,
                       borderWidth: selected ? 0 : 1,
                       borderColor: `${colors.fg}0f`,
                       borderTopLeftRadius: size * 0.58,

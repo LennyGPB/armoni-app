@@ -1,3 +1,6 @@
+import { HeartIcon } from "@/onboarding/choice-icons";
+import { BubbleIcon } from "@/ui/bubble-icon";
+import { WeekThread } from "@/ui/week-thread";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -65,7 +68,12 @@ export default function ProgressTab() {
             <LinkedBlocks>
               {[
                 <Quests key="q" quests={data.quests} onOpen={setQuest} />,
-                <Streak key="s" streak={data.streak} />,
+                <Streak
+                  key="s"
+                  streak={data.streak}
+                  week={data.week}
+                  today={data.today}
+                />,
                 <Badges key="b" badges={data.badges} onOpen={setBadge} />,
                 <Week key="w" week={data.week} today={data.today} />,
               ]}
@@ -226,18 +234,41 @@ function QuestRow({
 
 /** Contour d'un joker utilisé : un petit blob vide. */
 const JOKER_SHAPE = {
-  width: 16,
-  height: 16,
+  width: 28,
+  height: 28,
   borderWidth: 2,
-  borderTopLeftRadius: 9,
-  borderTopRightRadius: 7,
-  borderBottomRightRadius: 9,
-  borderBottomLeftRadius: 7,
+  borderTopLeftRadius: 15,
+  borderTopRightRadius: 12,
+  borderBottomRightRadius: 15,
+  borderBottomLeftRadius: 13,
 } as const;
 
-function Streak({ streak }: { streak: Data["streak"] }) {
+const weekday = (day: string, width: "narrow" | "long") =>
+  new Intl.DateTimeFormat(deviceLocale, {
+    weekday: width,
+    timeZone: "UTC",
+  }).format(new Date(`${day}T12:00:00Z`));
+
+/** La série : les 7 derniers jours en perles reliées, et les jokers du mois. */
+function Streak({
+  streak,
+  week,
+  today,
+}: {
+  streak: Data["streak"];
+  week: Data["week"];
+  today: string;
+}) {
   const t = useProgressT();
   const { colors } = useTheme();
+  // Jours que la série traverse : un jour vide au milieu a été couvert par un joker.
+  const held = new Set<string>();
+  let left = streak.current;
+  for (const { day, xp } of [...week].reverse()) {
+    if (left <= 0) break;
+    if (xp > 0) left -= 1;
+    if (xp > 0 || day !== today) held.add(day);
+  }
   return (
     <HomeBlock
       tone="entity"
@@ -275,7 +306,7 @@ function Streak({ streak }: { streak: Data["streak"] }) {
         >
           {Array.from({ length: streak.jokersPerMonth }, (_, i) =>
             i < streak.jokersLeft ? (
-              <Entity key={i} size={16} fixed />
+              <BubbleIcon key={i} tone="entity" icon={HeartIcon} size={28} />
             ) : (
               <View
                 key={i}
@@ -285,6 +316,23 @@ function Streak({ streak }: { streak: Data["streak"] }) {
           )}
         </View>
       </View>
+      <WeekThread
+        color={colors.accent}
+        days={week.map(({ day, xp }) => ({
+          key: day,
+          letter: weekday(day, "narrow"),
+          accessibilityLabel: `${weekday(day, "long")} : ${fmt(t.feedback.gain, { xp })}`,
+          state:
+            xp > 0 || (day === today && streak.todayActive)
+              ? "done"
+              : day === today
+                ? "next"
+                : held.has(day)
+                  ? "bridge"
+                  : "rest",
+          today: day === today,
+        }))}
+      />
     </HomeBlock>
   );
 }
@@ -365,11 +413,6 @@ function Week({
   const { colors } = useTheme();
   const total = week.reduce((sum, d) => sum + d.xp, 0);
   const max = Math.max(1, ...week.map((d) => d.xp));
-  const narrow = (day: string) =>
-    new Intl.DateTimeFormat(deviceLocale, {
-      weekday: "narrow",
-      timeZone: "UTC",
-    }).format(new Date(`${day}T12:00:00Z`));
   return (
     <HomeBlock
       tone="entity"
@@ -401,7 +444,7 @@ function Week({
               <Text
                 className={`text-[11px] uppercase ${day === today ? "font-semibold text-fg" : "text-muted"}`}
               >
-                {narrow(day)}
+                {weekday(day, "narrow")}
               </Text>
             </View>
           ))}

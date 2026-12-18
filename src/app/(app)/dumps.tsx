@@ -1,3 +1,5 @@
+import { WaveIcon } from "@/ui/icons";
+import { Hero } from "@/ui/hero";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
@@ -28,9 +30,7 @@ export default function DumpsScreen() {
       ) : isError ? (
         <Text className="text-base text-muted">{t.brain.errors.generic}</Text>
       ) : data.dumps.length === 0 ? (
-        <View className="border border-fg/8 bg-surface p-6" style={BUBBLE_SM}>
-          <Text className="text-base text-soft">{t.dumps.empty}</Text>
-        </View>
+        <Hero tone="entity" icon={WaveIcon} title={t.dumps.empty} />
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-3">
           {data.dumps.map((dump) => (

@@ -1,9 +1,12 @@
+import { Hero } from "@/ui/hero";
+import { ThreadList } from "@/ui/thread-list";
+import { LiquidButton } from "@/ui/liquid-button";
 import { router, type Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useTravelT } from "@/i18n/travel-messages";
-import { Drop, LinkedBlocks, TonePill } from "@/modules/routines/liquid-parts";
+import { LinkedBlocks, TonePill } from "@/modules/routines/liquid-parts";
 import { Gauge } from "@/modules/travel/parts";
 import {
   daysUntil,
@@ -13,8 +16,6 @@ import {
   type TripSummary,
 } from "@/modules/travel/model";
 import { useTheme } from "@/theme/theme";
-import { Button } from "@/ui/button";
-import { Entity } from "@/ui/entity";
 import { ArrowRightIcon, ListIcon, PlaneIcon, SunIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
@@ -48,10 +49,9 @@ export default function TravelScreen() {
       onRefresh={() => void refetch()}
       footer={
         data ? (
-          <Button
+          <LiquidButton
             label={t.page.find}
             onPress={() => router.push("/travel/new" as Href)}
-            trailing={<ArrowRightIcon size={18} color={colors.onAccent} />}
           />
         ) : null
       }
@@ -108,15 +108,12 @@ export default function TravelScreen() {
               </Pressable>
             </ToneBlock>
           ) : data.count === 0 ? (
-            <View className="items-center gap-5 rounded-4xl border border-fg/12 px-6 py-10">
-              <Entity size="lg" lively />
-              <Text className="text-center font-display text-2xl text-fg">
-                {t.empty.title}
-              </Text>
-              <Text className="text-center text-base text-soft">
-                {t.empty.body}
-              </Text>
-            </View>
+            <Hero
+              tone="trip"
+              icon={PlaneIcon}
+              title={t.empty.title}
+              body={t.empty.body}
+            />
           ) : null}
 
           <LinkedBlocks>
@@ -136,25 +133,19 @@ export default function TravelScreen() {
                     <TonePill label={String(list.length)} color={colors.trip} />
                   }
                 >
-                  <View>
-                    {list.map((trip, i) => (
-                      <Pressable
-                        key={trip.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={fmt(t.page.open, {
-                          name: trip.title,
-                        })}
-                        onPress={() => open(trip.id)}
-                        className={`flex-row items-center gap-4 py-3 active:opacity-60 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                      >
-                        <Drop
-                          size={12}
-                          color={colors.trip}
-                          outline={trip.phase !== "DONE"}
-                        />
-                        <View className="flex-1">
+                  <ThreadList
+                    color={colors.trip}
+                    items={list.map((trip) => ({
+                      key: trip.id,
+                      outline: trip.phase !== "DONE",
+                      accessibilityLabel: fmt(t.page.open, {
+                        name: trip.title,
+                      }),
+                      onPress: () => open(trip.id),
+                      content: (
+                        <View>
                           <Text
-                            className="font-display text-lg tracking-tight text-fg"
+                            className="font-display text-lg leading-6 tracking-tight text-fg"
                             numberOfLines={1}
                           >
                             {trip.title}
@@ -166,10 +157,10 @@ export default function TravelScreen() {
                             {range(trip) || t.phase[trip.phase]}
                           </Text>
                         </View>
-                        <ArrowRightIcon size={16} color={colors.muted} />
-                      </Pressable>
-                    ))}
-                  </View>
+                      ),
+                      aside: <ArrowRightIcon size={16} color={colors.muted} />,
+                    }))}
+                  />
                 </ToneBlock>
               ) : null,
             )}

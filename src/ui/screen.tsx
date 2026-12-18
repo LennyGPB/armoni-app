@@ -13,7 +13,7 @@ import { useT } from "@/i18n";
 import { useTheme } from "@/theme/theme";
 import { Backdrop } from "./backdrop";
 import { Entity } from "./entity";
-import { UserIcon, WaveIcon } from "./icons";
+import { UserIcon } from "./icons";
 
 /**
  * Écran d'onglet : fond dégradé, en-tête fixe (petite entité + titre + profil), contenu défilant
@@ -43,9 +43,7 @@ export function Screen({
       >
         <View className="h-16 flex-row items-center justify-between gap-4">
           <View className="flex-1 flex-row items-center gap-2.5">
-            <Entity size="xs">
-              <WaveIcon size={14} color="#ffffff" strokeWidth={2.6} />
-            </Entity>
+            <Entity size="xs" />
             <Text
               accessibilityRole="header"
               numberOfLines={1}

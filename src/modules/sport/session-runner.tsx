@@ -10,11 +10,13 @@ import { rpc } from "@/lib/rpc";
 import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { Entity } from "@/ui/entity";
+import { BubbleIcon } from "@/ui/bubble-icon";
+import { LiquidButton } from "@/ui/liquid-button";
 import {
   ArrowLeftIcon,
   CheckIcon,
   CloseIcon,
+  LeafIcon,
   MinusIcon,
   PlusIcon,
 } from "@/ui/icons";
@@ -172,7 +174,7 @@ export function SessionRunner({ session }: { session: TodaySession }) {
           paddingBottom: bottomSpace(insets.bottom),
         }}
       >
-        <Entity size="lg" lively />
+        <BubbleIcon tone="sport" icon={CheckIcon} size={128} lively />
         <Text className="font-display text-3xl text-fg">
           {t.session.recapTitle}
         </Text>
@@ -210,7 +212,7 @@ export function SessionRunner({ session }: { session: TodaySession }) {
           ) : null}
         </View>
         <View className="mt-auto w-full">
-          <Button label={t.session.back} onPress={() => router.back()} />
+          <LiquidButton label={t.session.back} onPress={() => router.back()} />
         </View>
       </Animated.View>
     );
@@ -358,13 +360,14 @@ export function SessionRunner({ session }: { session: TodaySession }) {
           <ArrowLeftIcon color={colors.fg} />
         </RoundButton>
         {last ? (
-          <Button
-            label={save.isPending ? t.session.saving : t.session.finish}
-            loading={save.isPending}
-            disabled={doneCount === 0}
-            onPress={finish}
-            className="flex-1"
-          />
+          <View className="flex-1">
+            <LiquidButton
+              label={save.isPending ? t.session.saving : t.session.finish}
+              loading={save.isPending}
+              disabled={doneCount === 0}
+              onPress={finish}
+            />
+          </View>
         ) : (
           <Button
             label={t.session.next}
@@ -382,7 +385,7 @@ export function SessionRunner({ session }: { session: TodaySession }) {
           accessibilityLiveRegion="polite"
           className="absolute inset-0 items-center justify-center gap-8 bg-bg/95 px-8"
         >
-          <Entity size="lg" lively />
+          <BubbleIcon tone="sport" icon={LeafIcon} size={128} lively />
           <Text className="text-xs font-semibold uppercase tracking-widest text-muted">
             {t.session.rest}
           </Text>

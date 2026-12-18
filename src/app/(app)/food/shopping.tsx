@@ -1,3 +1,6 @@
+import { Hero } from "@/ui/hero";
+import { CheckChain } from "@/ui/check-chain";
+import { LiquidButton } from "@/ui/liquid-button";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -12,7 +15,7 @@ import {
   useShopping,
   useToggleShopping,
 } from "@/modules/food/model";
-import { LinkedBlocks, tick } from "@/modules/routines/liquid-parts";
+import { LinkedBlocks } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
@@ -52,7 +55,7 @@ export default function ShoppingScreen() {
       onRefresh={() => void refetch()}
       footer={
         toBuy.some((i) => i.checked) ? (
-          <Button
+          <LiquidButton
             label={t.clear}
             loading={clear.isPending}
             onPress={() => clear.mutate()}
@@ -100,7 +103,7 @@ export default function ShoppingScreen() {
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-6">
           {toBuy.length === 0 ? (
-            <Text className="text-sm text-muted">{t.empty}</Text>
+            <Hero tone="food" icon={CheckIcon} title={t.empty} />
           ) : null}
           <LinkedBlocks>
             {AISLES.map((aisle) => {
@@ -118,50 +121,28 @@ export default function ShoppingScreen() {
                     </Text>
                   }
                 >
-                  <View>
-                    {lines.map((item, i) => (
-                      <View
-                        key={item.id}
-                        className={`flex-row items-center gap-3 py-2 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                      >
-                        <Pressable
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: item.checked }}
-                          accessibilityLabel={fmt(t.check, { name: item.name })}
-                          onPress={() => {
-                            tick();
-                            toggle.mutate({ id: item.id, field: "checked" });
-                          }}
-                          className="flex-1 flex-row items-center gap-3"
+                  <CheckChain
+                    color={colors.food}
+                    rows={lines.map((item) => ({
+                      key: item.id,
+                      done: item.checked,
+                      label: fmt(t.check, { name: item.name }),
+                      onToggle: () =>
+                        toggle.mutate({ id: item.id, field: "checked" }),
+                      content: (
+                        <Text
+                          className={`flex-1 text-base ${item.checked ? "text-muted line-through" : "text-fg"}`}
+                          numberOfLines={1}
                         >
-                          <View
-                            className={`size-8 items-center justify-center rounded-full ${item.checked ? "" : "border border-fg/12 bg-fg/6"}`}
-                            style={
-                              item.checked
-                                ? { backgroundColor: colors.food }
-                                : undefined
-                            }
-                          >
-                            {item.checked ? (
-                              <CheckIcon
-                                size={16}
-                                color="#ffffff"
-                                strokeWidth={2.6}
-                              />
-                            ) : null}
-                          </View>
-                          <Text
-                            className={`flex-1 text-base ${item.checked ? "text-muted line-through" : "text-fg"}`}
-                            numberOfLines={1}
-                          >
-                            {item.name}
-                            {quantityLabel(item) ? (
-                              <Text className="text-xs text-muted">
-                                {`  ${quantityLabel(item)}`}
-                              </Text>
-                            ) : null}
-                          </Text>
-                        </Pressable>
+                          {item.name}
+                          {quantityLabel(item) ? (
+                            <Text className="text-xs text-muted">
+                              {`  ${quantityLabel(item)}`}
+                            </Text>
+                          ) : null}
+                        </Text>
+                      ),
+                      aside: (
                         <Pressable
                           accessibilityRole="button"
                           hitSlop={6}
@@ -174,9 +155,9 @@ export default function ShoppingScreen() {
                             {t.have}
                           </Text>
                         </Pressable>
-                      </View>
-                    ))}
-                  </View>
+                      ),
+                    }))}
+                  />
                 </ToneBlock>
               );
             })}

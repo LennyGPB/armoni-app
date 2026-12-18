@@ -70,23 +70,19 @@ export default function AppLayout() {
             name="profile-module/[module]"
             options={{ animation: "slide_from_right" }}
           />
-          {/* Le dump : feuille qui monte du bas (verre dépoli sur iOS). */}
+          {/* Le dump : feuille du bas (`ui/sheet-screen.tsx`). */}
           <Stack.Screen
             name="dump"
             options={{
-              presentation: "formSheet",
-              sheetAllowedDetents: [0.75],
-              sheetGrabberVisible: true,
-              sheetCornerRadius: 32,
+              presentation: "transparentModal",
+              contentStyle: { backgroundColor: "transparent" },
             }}
           />
           <Stack.Screen
             name="checkin"
             options={{
-              presentation: "formSheet",
-              sheetAllowedDetents: [0.75],
-              sheetGrabberVisible: true,
-              sheetCornerRadius: 32,
+              presentation: "transparentModal",
+              contentStyle: { backgroundColor: "transparent" },
             }}
           />
           {/* Tous les autres écrans, déclarés ici pour rester derrière la garde

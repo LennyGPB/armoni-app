@@ -1,3 +1,4 @@
+import { ThreadList } from "@/ui/thread-list";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -118,24 +119,16 @@ export default function RecipeScreen() {
               </View>
             </ToneBlock>
             <ToneBlock tone="food" icon={ListIcon} title={t.recipe.steps}>
-              <View>
-                {r.steps.map((step, index) => (
-                  <View
-                    key={index}
-                    className={`flex-row gap-4 py-3 ${index > 0 ? "border-t border-fg/8" : ""}`}
-                  >
-                    <Text
-                      className="w-5 font-display text-xl leading-7"
-                      style={{ color: colors.food }}
-                    >
-                      {index + 1}
-                    </Text>
-                    <Text className="flex-1 text-base leading-7 text-fg">
-                      {step}
-                    </Text>
-                  </View>
-                ))}
-              </View>
+              <ThreadList
+                color={colors.food}
+                items={r.steps.map((step, index) => ({
+                  key: String(index),
+                  mark: String(index + 1),
+                  content: (
+                    <Text className="text-base leading-6 text-fg">{step}</Text>
+                  ),
+                }))}
+              />
             </ToneBlock>
           </LinkedBlocks>
 

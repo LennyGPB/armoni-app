@@ -2,6 +2,7 @@
 export const fr = {
   common: {
     retry: "Réessayer",
+    close: "Fermer",
     error: "Une erreur est survenue. Réessaie.",
     offline: "Pas de connexion.",
   },
@@ -50,6 +51,7 @@ export type Messages = typeof fr;
 export const en: Messages = {
   common: {
     retry: "Retry",
+    close: "Close",
     error: "Something went wrong. Try again.",
     offline: "No connection.",
   },

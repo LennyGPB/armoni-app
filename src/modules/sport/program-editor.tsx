@@ -6,7 +6,7 @@ import { rpcOk } from "@/lib/rpc";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
-import { Entity } from "@/ui/entity";
+import { BubbleIcon } from "@/ui/bubble-icon";
 import { BoltIcon, CheckIcon, DumbbellIcon } from "@/ui/icons";
 import { ToneBlock } from "@/ui/tone-block";
 
@@ -30,7 +30,7 @@ export function ProgramChange() {
         accessibilityLiveRegion="polite"
         className="flex-row items-center gap-5 rounded-4xl border border-fg/12 p-5"
       >
-        <Entity size="md" lively />
+        <BubbleIcon tone="sport" icon={DumbbellIcon} size={72} lively />
         <Text className="flex-1 font-display text-lg text-soft">
           {t.program.working}
         </Text>

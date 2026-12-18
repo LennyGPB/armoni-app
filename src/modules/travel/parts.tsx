@@ -1,3 +1,4 @@
+import { PlaneIcon } from "@/ui/icons";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
@@ -9,7 +10,7 @@ import { rpcOk } from "@/lib/rpc";
 import { FieldBox, LiquidTube } from "@/modules/routines/liquid-parts";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
-import { Entity } from "@/ui/entity";
+import { BubbleIcon } from "@/ui/bubble-icon";
 import { GlassSheet } from "@/ui/glass-sheet";
 
 import {
@@ -31,7 +32,7 @@ export function Working({ text }: { text: string }) {
       accessibilityRole="progressbar"
       className="flex-row items-center gap-5 rounded-4xl border border-fg/12 p-5"
     >
-      <Entity size="md" lively />
+      <BubbleIcon tone="trip" icon={PlaneIcon} size={72} lively />
       <Text className="flex-1 font-display text-lg tracking-tight text-soft">
         {text}
       </Text>

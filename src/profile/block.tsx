@@ -34,7 +34,7 @@ export function ProfileBlock({
   );
 }
 
-/** Carte bulle (Card, fluid-web) : fond surface, filet discret, coin bas gauche resserré. */
+/** Carte bulle (Card, fluid-web) : fond surface, filet discret. */
 export function Card({
   padded = true,
   children,
@@ -44,7 +44,7 @@ export function Card({
 }) {
   return (
     <View
-      className={`rounded-[32px] rounded-bl-[10px] border border-fg/8 bg-surface ${padded ? "gap-4 p-6" : "overflow-hidden"}`}
+      className={`rounded-4xl border border-fg/8 bg-surface ${padded ? "gap-4 p-6" : "overflow-hidden"}`}
     >
       {children}
     </View>

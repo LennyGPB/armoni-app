@@ -1,3 +1,4 @@
+import { ThreadList } from "@/ui/thread-list";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -20,7 +21,7 @@ import {
 } from "@/modules/routines/model";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { Pill } from "@/ui/check-row";
+import { Pill } from "@/ui/pill";
 import { ListIcon, RepeatIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
@@ -168,42 +169,47 @@ export default function HabitScreen() {
             {data.checks.length === 0 ? (
               <Text className="text-sm text-muted">{t.detail.noHistory}</Text>
             ) : (
-              <View>
-                {data.checks.map((check, i) => (
-                  <View
-                    key={check.day}
-                    className={`flex-row items-center gap-3 py-1 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                  >
-                    <Drop color={colors.routine} />
-                    <Text className="flex-1 text-sm text-fg" numberOfLines={1}>
-                      {capitalize(
-                        new Intl.DateTimeFormat(deviceLocale, {
-                          weekday: "long",
-                          day: "numeric",
-                          month: "long",
-                          timeZone: "UTC",
-                        }).format(new Date(`${check.day}T12:00:00Z`)),
-                      )}
-                    </Text>
-                    <Text className="text-xs text-muted">
-                      {t.detail.source[
-                        check.source as keyof typeof t.detail.source
-                      ] ?? ""}
-                    </Text>
+              <ThreadList
+                color={colors.routine}
+                items={data.checks.map((check) => ({
+                  key: check.day,
+                  content: (
+                    <View className="flex-row items-baseline gap-3">
+                      <Text
+                        className="flex-1 text-base text-fg"
+                        numberOfLines={1}
+                      >
+                        {capitalize(
+                          new Intl.DateTimeFormat(deviceLocale, {
+                            weekday: "long",
+                            day: "numeric",
+                            month: "long",
+                            timeZone: "UTC",
+                          }).format(new Date(`${check.day}T12:00:00Z`)),
+                        )}
+                      </Text>
+                      <Text className="text-xs text-muted">
+                        {t.detail.source[
+                          check.source as keyof typeof t.detail.source
+                        ] ?? ""}
+                      </Text>
+                    </View>
+                  ),
+                  aside: (
                     <Pressable
                       accessibilityRole="button"
                       hitSlop={6}
                       disabled={undo.isPending}
                       onPress={() => undo.mutate(check.day)}
-                      className="rounded-full px-3 py-2 active:bg-fg/6"
+                      className="active:opacity-60"
                     >
                       <Text className="font-medium text-sm text-soft">
                         {t.detail.undo}
                       </Text>
                     </Pressable>
-                  </View>
-                ))}
-              </View>
+                  ),
+                }))}
+              />
             )}
           </ToneBlock>
 

@@ -8,7 +8,6 @@ import { useTravelT } from "@/i18n/travel-messages";
 import { rpc, rpcOk } from "@/lib/rpc";
 import { money } from "@/modules/cards";
 import {
-  Drop,
   Eyebrow,
   LinkedBlocks,
   LiquidTube,
@@ -16,7 +15,9 @@ import {
 } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { CheckRow } from "@/ui/check-row";
+import { CheckChain } from "@/ui/check-chain";
+import { LiquidButton } from "@/ui/liquid-button";
+import { ThreadList } from "@/ui/thread-list";
 import { BareInput, ChipGroup } from "@/ui/chips";
 import {
   BoltIcon,
@@ -72,61 +73,68 @@ export function ItinerarySection({ data }: Props) {
           icon={PlaneIcon}
           title={messages.trip.tabs.itinerary}
         >
-          {trip.itinerary.map((day, index) => {
-            const today = day.day === todayIndex;
-            return (
-              <View
-                key={day.day}
-                className={`gap-3 py-4 ${index > 0 ? "border-t border-fg/8" : ""}`}
-              >
-                <View className="flex-row items-center gap-2">
-                  <Drop
-                    color={today ? colors.trip : `${colors.trip}80`}
-                    outline={!today}
-                  />
-                  <Text
-                    className="flex-1 font-display text-lg leading-6 tracking-tight"
-                    style={{ color: today ? colors.trip : colors.fg }}
-                  >
-                    {fmt(t.day, { day: day.day })} · {day.title}
-                  </Text>
-                  {trip.startDate ? (
-                    <Text className="text-xs text-muted">
-                      {formatDay(dayDate(trip.startDate, day.day))}
-                    </Text>
-                  ) : null}
-                </View>
-                {day.off ? (
-                  <Text className="text-sm" style={{ color: colors.trip }}>
-                    {t.off}
-                  </Text>
-                ) : null}
-                {day.activities.map((a, i) => (
-                  <View key={i} className="flex-row gap-3">
-                    <Text className="w-12 pt-0.5 font-display text-sm text-muted">
-                      {a.time ?? "—"}
-                    </Text>
-                    <View className="flex-1">
-                      <Text className="text-base font-medium text-fg">
-                        {a.title}
+          <ThreadList
+            color={colors.trip}
+            items={trip.itinerary.map((day) => {
+              const today = day.day === todayIndex;
+              return {
+                key: String(day.day),
+                mark: String(day.day),
+                outline: !today,
+                content: (
+                  <View className="gap-3 pb-3">
+                    <View className="flex-row items-baseline gap-2">
+                      <Text
+                        className="flex-1 font-display text-lg leading-6 tracking-tight"
+                        style={{ color: today ? colors.trip : colors.fg }}
+                        accessibilityLabel={`${fmt(t.day, { day: day.day })} · ${day.title}`}
+                      >
+                        {day.title}
                       </Text>
-                      {a.description ? (
-                        <Text className="text-sm text-muted">
-                          {a.description}
+                      {trip.startDate ? (
+                        <Text className="text-xs text-muted">
+                          {formatDay(dayDate(trip.startDate, day.day))}
                         </Text>
                       ) : null}
                     </View>
+                    {day.off ? (
+                      <Text className="text-sm" style={{ color: colors.trip }}>
+                        {t.off}
+                      </Text>
+                    ) : null}
+                    {day.activities.map((a, i) => (
+                      <View key={i} className="flex-row gap-3">
+                        {a.time ? (
+                          <Text className="w-12 pt-0.5 font-display text-sm text-muted">
+                            {a.time}
+                          </Text>
+                        ) : null}
+                        <View className="flex-1">
+                          <Text className="text-base font-medium text-fg">
+                            {a.title}
+                          </Text>
+                          {a.description ? (
+                            <Text className="text-sm text-muted">
+                              {a.description}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                    ))}
                   </View>
-                ))}
-              </View>
-            );
-          })}
+                ),
+              };
+            })}
+          />
         </ToneBlock>
       ) : generate.isPending ? null : (
         <View className="gap-4 rounded-4xl border border-fg/12 p-5">
           <Text className="text-sm text-muted">{t.empty}</Text>
           {generate.isError ? <Failed text={t.failed} /> : null}
-          <Button label={t.create} onPress={() => generate.mutate(null)} />
+          <LiquidButton
+            label={t.create}
+            onPress={() => generate.mutate(null)}
+          />
         </View>
       )}
 
@@ -261,7 +269,7 @@ export function PrepSection({ data }: Props) {
         ) : (
           <>
             {generate.isError ? <Failed text={t.failed} /> : null}
-            <Button
+            <LiquidButton
               label={t.generate}
               onPress={() => generate.mutate(undefined)}
             />
@@ -312,16 +320,18 @@ function CheckList({
       void client.invalidateQueries({ queryKey: ["cards"] });
     },
   });
-  return items.map((item) => (
-    <CheckRow
-      key={item.id}
-      title={item.label}
-      done={item.checked}
+  return (
+    <CheckChain
       color={colors.trip}
-      label={item.label}
-      onToggle={() => toggle.mutate(item.id)}
+      rows={items.map((item) => ({
+        key: item.id,
+        title: item.label,
+        done: item.checked,
+        label: item.label,
+        onToggle: () => toggle.mutate(item.id),
+      }))}
     />
-  ));
+  );
 }
 
 // ─── Réservations ────────────────────────────────────────────
@@ -523,22 +533,20 @@ export function JournalSection({ data }: Props) {
           {trip.moments.length === 0 ? (
             <Text className="text-sm text-muted">{t.noMoments}</Text>
           ) : (
-            trip.moments.map((m, i) => (
-              <View
-                key={m.id}
-                className={`flex-row gap-3 py-2 ${i > 0 ? "border-t border-fg/8" : ""}`}
-              >
-                <View className="pt-1">
-                  <Drop color={colors.trip} />
-                </View>
-                <View className="flex-1 gap-0.5">
-                  <Text className="text-xs text-muted">
-                    {formatDay(m.date)}
-                  </Text>
-                  <Text className="text-base text-fg">{m.text}</Text>
-                </View>
-              </View>
-            ))
+            <ThreadList
+              color={colors.trip}
+              items={trip.moments.map((m) => ({
+                key: m.id,
+                content: (
+                  <View className="gap-0.5">
+                    <Text className="text-base text-fg">{m.text}</Text>
+                    <Text className="text-xs text-muted">
+                      {formatDay(m.date)}
+                    </Text>
+                  </View>
+                ),
+              }))}
+            />
           )}
           <View className="flex-row items-end gap-3">
             <View className="flex-1">

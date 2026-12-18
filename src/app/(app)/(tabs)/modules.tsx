@@ -48,31 +48,16 @@ export default function ModulesTab() {
         void home.refetch();
       }}
     >
-      {/* Titre et compteur sur une ligne (comme le web). */}
-      <View className="flex-row items-baseline justify-between gap-3">
-        <Text
-          numberOfLines={1}
-          className="flex-1 font-display text-lg tracking-tight text-fg"
-        >
-          {tc.modules.title}
-        </Text>
-        {home.data ? (
-          <Text
-            className="text-sm text-muted"
-            style={{ fontVariant: ["tabular-nums"] }}
-          >
-            {formatIcu(
-              tc.modules.count,
-              { active: enabled.size, total: MODULE_KEYS.length },
-              deviceLocale,
-            )}
-          </Text>
-        ) : null}
-      </View>
-      <View className="gap-3">
-        <View className="flex-row items-baseline justify-between">
-          <Text className="font-semibold text-xs uppercase tracking-[2.4px] text-muted">
-            {tc.modules.active}
+      <View className="gap-4">
+        <View className="flex-row items-baseline justify-between gap-3">
+          <Text className="font-display text-xl tracking-tight text-fg">
+            {home.data
+              ? formatIcu(
+                  tc.modules.count,
+                  { active: enabled.size, total: MODULE_KEYS.length },
+                  deviceLocale,
+                )
+              : tc.modules.title}
           </Text>
           <Pressable
             accessibilityRole="link"
@@ -89,7 +74,7 @@ export default function ModulesTab() {
       {others.length > 0 ? (
         <View className="mt-4 gap-4">
           <View className="gap-1">
-            <Text className="font-semibold text-xs uppercase tracking-[2.4px] text-muted">
+            <Text className="font-display text-xl tracking-tight text-fg">
               {tc.modules.discover}
             </Text>
             <Text className="text-sm text-soft">{tc.modules.discoverHint}</Text>

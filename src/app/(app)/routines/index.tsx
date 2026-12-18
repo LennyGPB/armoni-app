@@ -1,3 +1,7 @@
+import { BubbleIcon } from "@/ui/bubble-icon";
+import { CheckChain } from "@/ui/check-chain";
+import { ThreadList } from "@/ui/thread-list";
+import { LiquidButton } from "@/ui/liquid-button";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -18,18 +22,15 @@ import {
 } from "@/modules/routines/model";
 import { HabitSheet } from "@/modules/routines/habit-sheet";
 import {
-  BlobCheck,
   BlobPlus,
   Eyebrow,
   LinkedBlocks,
   LiquidTube,
   TonePill,
-  tick,
 } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { Entity } from "@/ui/entity";
-import { LeafIcon, ListIcon, PlusIcon, RepeatIcon } from "@/ui/icons";
+import { ArrowRightIcon, LeafIcon, ListIcon, RepeatIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -54,11 +55,7 @@ export default function RoutinesScreen() {
       onRefresh={() => void refetch()}
       footer={
         data ? (
-          <Button
-            label={t.new}
-            onPress={() => setCreating(true)}
-            icon={<PlusIcon size={18} color={colors.onAccent} />}
-          />
+          <LiquidButton label={t.new} onPress={() => setCreating(true)} />
         ) : null
       }
     >
@@ -89,40 +86,42 @@ export default function RoutinesScreen() {
                 <Text className="text-sm text-muted">{habits.length}</Text>
               }
             >
-              <View>
-                {habits.map((habit, i) => (
-                  <Pressable
-                    key={habit.id}
-                    accessibilityRole="button"
-                    onPress={() => router.push(`/routines/${habit.id}`)}
-                    className={`gap-0.5 py-2.5 active:opacity-60 ${i > 0 ? "border-t border-fg/8" : ""} ${habit.status === "PAUSED" ? "opacity-60" : ""}`}
-                  >
-                    <Text
-                      className="text-base leading-snug text-fg"
-                      numberOfLines={2}
+              <ThreadList
+                color={colors.routine}
+                items={habits.map((habit) => ({
+                  key: habit.id,
+                  outline: habit.status === "PAUSED",
+                  accessibilityLabel: habit.name,
+                  onPress: () => router.push(`/routines/${habit.id}`),
+                  content: (
+                    <View
+                      className={`gap-0.5 ${habit.status === "PAUSED" ? "opacity-60" : ""}`}
                     >
-                      {habit.name}
-                    </Text>
-                    <Text className="text-xs text-muted" numberOfLines={1}>
-                      {habit.status === "PAUSED"
-                        ? t.paused
-                        : [
-                            describeFrequency(habit, t),
-                            habit.streak.current > 0
-                              ? fmt(
-                                  habit.streak.unit === "weeks"
-                                    ? t.streakWeeks
-                                    : t.streakDays,
-                                  { count: habit.streak.current },
-                                )
-                              : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
+                      <Text className="text-base text-fg" numberOfLines={2}>
+                        {habit.name}
+                      </Text>
+                      <Text className="text-xs text-muted" numberOfLines={1}>
+                        {habit.status === "PAUSED"
+                          ? t.paused
+                          : [
+                              describeFrequency(habit, t),
+                              habit.streak.current > 0
+                                ? fmt(
+                                    habit.streak.unit === "weeks"
+                                      ? t.streakWeeks
+                                      : t.streakDays,
+                                    { count: habit.streak.current },
+                                  )
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                      </Text>
+                    </View>
+                  ),
+                  aside: <ArrowRightIcon size={16} color={colors.muted} />,
+                }))}
+              />
             </ToneBlock>
           </LinkedBlocks>
         </Animated.View>
@@ -178,49 +177,51 @@ function TodayBlock({
             if (items.length === 0) return null;
             return (
               <View key={group} className="gap-1">
-                <Eyebrow>{t.moments[group]}</Eyebrow>
-                {items.map((habit, i) => (
-                  <Pressable
-                    key={habit.id}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: habit.doneToday }}
-                    accessibilityLabel={fmt(
-                      habit.doneToday ? t.markUndo : t.markDone,
-                      { name: habit.name },
-                    )}
-                    onPress={() => {
-                      tick();
-                      onToggle(habit);
-                    }}
-                    className={`flex-row items-center gap-3 py-1.5 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                  >
-                    <View className="flex-1 gap-0.5">
-                      <Text
-                        className={`text-base ${habit.doneToday ? "text-muted line-through" : "text-fg"}`}
-                        numberOfLines={1}
-                      >
-                        {habit.name}
-                      </Text>
-                      {habit.targetMinutes ? (
-                        <Text className="text-xs text-muted">
-                          {fmt(t.minutes, { count: habit.targetMinutes })}
-                        </Text>
-                      ) : null}
-                    </View>
-                    {habit.doneToday ? (
-                      <TonePill
-                        color={colors.routine}
-                        label={fmt(
-                          habit.streak.unit === "weeks"
-                            ? t.streakShortWeeks
-                            : t.streakShortDays,
-                          { count: Math.max(1, habit.streak.current) },
-                        )}
-                      />
-                    ) : null}
-                    <BlobCheck done={habit.doneToday} color={colors.routine} />
-                  </Pressable>
-                ))}
+                {group === "ANYTIME" &&
+                habits.every(
+                  (h) => (h.moment ?? "ANYTIME") === group,
+                ) ? null : (
+                  <Eyebrow>{t.moments[group]}</Eyebrow>
+                )}
+                <CheckChain
+                  color={colors.routine}
+                  rows={items.map((habit) => ({
+                    key: habit.id,
+                    done: habit.doneToday,
+                    label: fmt(habit.doneToday ? t.markUndo : t.markDone, {
+                      name: habit.name,
+                    }),
+                    onToggle: () => onToggle(habit),
+                    content: (
+                      <>
+                        <View className="flex-1 gap-0.5">
+                          <Text
+                            className={`text-base leading-snug ${habit.doneToday ? "text-muted line-through" : "text-fg"}`}
+                            numberOfLines={2}
+                          >
+                            {habit.name}
+                          </Text>
+                          {habit.targetMinutes ? (
+                            <Text className="text-xs text-muted">
+                              {fmt(t.minutes, { count: habit.targetMinutes })}
+                            </Text>
+                          ) : null}
+                        </View>
+                        {habit.doneToday ? (
+                          <TonePill
+                            color={colors.routine}
+                            label={fmt(
+                              habit.streak.unit === "weeks"
+                                ? t.streakShortWeeks
+                                : t.streakShortDays,
+                              { count: Math.max(1, habit.streak.current) },
+                            )}
+                          />
+                        ) : null}
+                      </>
+                    ),
+                  }))}
+                />
               </View>
             );
           })}
@@ -288,7 +289,7 @@ function Ideas() {
       <Text className="text-sm text-soft">{t.ideas.hint}</Text>
       {ideas.isPending ? (
         <View className="flex-row items-center gap-5 py-4">
-          <Entity size="md" lively />
+          <BubbleIcon tone="routine" icon={LeafIcon} size={72} lively />
           <Text className="flex-1 font-display text-lg leading-6 text-soft">
             {t.ideas.loading}
           </Text>

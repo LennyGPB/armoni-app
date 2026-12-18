@@ -7,7 +7,7 @@ import { useBudgetT } from "@/i18n/budget-messages";
 import { useBudgetPlanT } from "@/i18n/budget-plan-messages";
 import { api } from "@/lib/api";
 import { rpcOk } from "@/lib/rpc";
-import { ExpenseRow, Gauge, Muted } from "@/modules/budget/components";
+import { ExpenseRow, Muted } from "@/modules/budget/components";
 import {
   fmt,
   money,
@@ -23,9 +23,9 @@ import {
   type ExpenseDraft,
 } from "@/modules/budget/sheets";
 import { useTheme } from "@/theme/theme";
-import { CheckRow, Pill } from "@/ui/check-row";
+import { CheckChain } from "@/ui/check-chain";
+import { Drop, LiquidTube } from "@/modules/routines/liquid-parts";
 import { ChipGroup } from "@/ui/chips";
-import { Entity } from "@/ui/entity";
 import { ArrowRightIcon, CloseIcon, PlusIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
@@ -136,16 +136,7 @@ function Balance({ data }: { data: BudgetPlan }) {
     return (
       <View className="flex-1 gap-1 px-5 py-4">
         <View className="flex-row items-center gap-2">
-          {/* Petit blob : vert, rouge si le montant passe sous zéro. */}
-          <Entity
-            size={14}
-            fixed
-            gradient={
-              negative
-                ? [colors.danger, colors.danger, colors.danger]
-                : undefined
-            }
-          />
+          <Drop size={10} color={negative ? colors.danger : colors.accent} />
           <Text className="text-sm font-semibold text-soft">{label}</Text>
         </View>
         <Text
@@ -172,6 +163,33 @@ function Balance({ data }: { data: BudgetPlan }) {
   );
 }
 
+/** Nom à gauche, montant à droite ; barré une fois réglé. */
+function Amount({
+  title,
+  value,
+  done,
+}: {
+  title: string;
+  value: string;
+  done: boolean;
+}) {
+  return (
+    <>
+      <Text
+        numberOfLines={2}
+        className={`flex-1 text-base leading-snug ${done ? "text-muted line-through" : "text-fg"}`}
+      >
+        {title}
+      </Text>
+      <Text
+        className={`text-base font-semibold ${done ? "text-muted" : "text-fg"}`}
+      >
+        {value}
+      </Text>
+    </>
+  );
+}
+
 /** Ligne d'ajout discrète en bas d'une liste. */
 function AddRow({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
@@ -179,10 +197,10 @@ function AddRow({ label, onPress }: { label: string; onPress: () => void }) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="flex-row items-center gap-3 py-2"
+      className="flex-row items-center gap-3.5 py-2"
     >
       <View
-        className="size-7 items-center justify-center rounded-full"
+        className="size-10 items-center justify-center rounded-full"
         style={{ backgroundColor: `${colors.accent}1f` }}
       >
         <PlusIcon size={16} color={colors.accent} strokeWidth={2.4} />
@@ -244,14 +262,12 @@ function Subscriptions({
   return (
     <>
       <Card>
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-muted">
-            {t.left}
-          </Text>
-          {subsTotal > 0 ? (
-            <Pill label={`${Math.round(ratio * 100)} %`} />
-          ) : null}
-        </View>
+        <Text
+          className="text-sm font-semibold"
+          style={{ color: colors.budget }}
+        >
+          {t.left}
+        </Text>
         <Text className="font-display text-4xl text-fg">
           {money(subsLeft, data.currency)}
         </Text>
@@ -261,34 +277,38 @@ function Subscriptions({
             total: money(subsTotal, data.currency),
           })}
         </Text>
-        <Gauge ratio={ratio} height={8} />
+        <LiquidTube
+          percent={ratio * 100}
+          color={colors.budget}
+          label={t.left}
+        />
       </Card>
       <Card>
         {data.subscriptions.length === 0 ? (
           <Muted>{t.noSubscriptions}</Muted>
         ) : (
-          data.subscriptions.map((s) => (
-            <View key={s.id} className="flex-row items-center">
-              <View className="flex-1">
-                <CheckRow
+          <CheckChain
+            color={colors.budget}
+            rows={data.subscriptions.map((s) => ({
+              key: s.id,
+              done: s.paid,
+              label: fmt(t.markPaid, { name: s.name }),
+              onToggle: () => toggle.mutate({ id: s.id, paid: !s.paid }),
+              content: (
+                <Amount
                   title={s.name}
+                  value={money(s.amountMinor, s.currency)}
                   done={s.paid}
-                  color={colors.accent}
-                  label={fmt(t.markPaid, { name: s.name })}
-                  onToggle={() => toggle.mutate({ id: s.id, paid: !s.paid })}
-                  pills={
-                    <Text className="text-base font-semibold text-soft">
-                      {money(s.amountMinor, s.currency)}
-                    </Text>
-                  }
                 />
-              </View>
-              <RemoveButton
-                label={fmt(t.stop, { name: s.name })}
-                onPress={() => stop.mutate(s.id)}
-              />
-            </View>
-          ))
+              ),
+              aside: (
+                <RemoveButton
+                  label={fmt(t.stop, { name: s.name })}
+                  onPress={() => stop.mutate(s.id)}
+                />
+              ),
+            }))}
+          />
         )}
         <AddRow label={t.addSubscription} onPress={onAdd} />
       </Card>
@@ -347,30 +367,28 @@ function Purchases({
         {data.purchases.length === 0 ? (
           <Muted>{t.noPurchases}</Muted>
         ) : (
-          data.purchases.map((p) => (
-            <View key={p.id} className="flex-row items-center">
-              <View className="flex-1">
-                <CheckRow
+          <CheckChain
+            color={colors.budget}
+            rows={data.purchases.map((p) => ({
+              key: p.id,
+              done: p.checked,
+              label: p.label,
+              onToggle: () => check.mutate({ id: p.id, checked: !p.checked }),
+              content: (
+                <Amount
                   title={p.label}
+                  value={money(p.amountMinor, data.currency)}
                   done={p.checked}
-                  color={colors.accent}
-                  label={p.label}
-                  onToggle={() =>
-                    check.mutate({ id: p.id, checked: !p.checked })
-                  }
-                  pills={
-                    <Text className="text-base font-semibold text-soft">
-                      {money(p.amountMinor, data.currency)}
-                    </Text>
-                  }
                 />
-              </View>
-              <RemoveButton
-                label={fmt(t.remove, { name: p.label })}
-                onPress={() => remove.mutate(p.id)}
-              />
-            </View>
-          ))
+              ),
+              aside: (
+                <RemoveButton
+                  label={fmt(t.remove, { name: p.label })}
+                  onPress={() => remove.mutate(p.id)}
+                />
+              ),
+            }))}
+          />
         )}
         <AddRow label={t.addPurchase} onPress={onAdd} />
       </Card>

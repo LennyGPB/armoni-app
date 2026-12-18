@@ -1,3 +1,6 @@
+import { Hero } from "@/ui/hero";
+import { LiquidButton } from "@/ui/liquid-button";
+import { PlaneIcon } from "@/ui/icons";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -14,7 +17,7 @@ import {
   type DestinationIdea,
 } from "@/modules/travel/model";
 import { LinkedBlocks } from "@/modules/routines/liquid-parts";
-import { Failed, Working } from "@/modules/travel/parts";
+import { Failed } from "@/modules/travel/parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput, ChipGroup } from "@/ui/chips";
@@ -64,12 +67,12 @@ export default function NewTripScreen() {
       backLabel={t.back}
       footer={
         !search.isPending && !(ideas && ideas.length > 0) ? (
-          <Button label={t.search} onPress={run} />
+          <LiquidButton label={t.search} onPress={run} />
         ) : null
       }
     >
       {search.isPending ? (
-        <Working text={t.searching} />
+        <Hero tone="trip" icon={PlaneIcon} title={t.searching} />
       ) : ideas && ideas.length > 0 ? (
         <View className="gap-4">
           <LinkedBlocks>

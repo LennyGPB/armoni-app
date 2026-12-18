@@ -11,10 +11,10 @@ import { HighlightedText } from "@/ui/highlighted-text";
 import { SparkIcon } from "@/ui/icons";
 
 import { useOnboardingT, type Generated } from "./model";
+import { keywords } from "./keywords";
 import { HabitChain, LinkedBadges } from "./reveal-parts";
 
 const ENTITY = 148;
-const MAX_WORDS = 4;
 
 /** L'entité se pose, gonflée de tout ce qu'elle vient d'avaler. */
 const LAND = new Keyframe({
@@ -40,23 +40,6 @@ const TITLE_WORD = new Keyframe({
     easing: Easing.out(Easing.cubic),
   },
 }).duration(620);
-
-/** Article en tête, retiré des badges (« un meilleur investisseur » → « Meilleur investisseur »). */
-const ARTICLE = /^(?:une?|des|les?|la|an?|the)\s+|^l['’]/i;
-
-/** Mots clés du portrait (**entre astérisques**), les plus courts d'abord, sans doublon. */
-function keywords(summary: string): string[] {
-  const found = [...summary.matchAll(/\*\*(.+?)\*\*/g)].map(([, text]) => {
-    const clean = text
-      .trim()
-      .replace(/[.,;:!?]+$/, "")
-      .replace(ARTICLE, "");
-    return clean.charAt(0).toUpperCase() + clean.slice(1);
-  });
-  return [...new Set(found)]
-    .sort((a, b) => a.length - b.length)
-    .slice(0, MAX_WORDS);
-}
 
 /**
  * L'effet « waouh » : l'entité vient d'avaler les réponses, elle rend ce qu'elle a compris.

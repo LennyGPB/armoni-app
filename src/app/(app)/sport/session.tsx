@@ -1,13 +1,14 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useSportT } from "@/i18n/sport-messages";
 import { useSport, type TodaySession } from "@/modules/sport/model";
 import { SessionRunner } from "@/modules/sport/session-runner";
 import { Backdrop } from "@/ui/backdrop";
 import { Button } from "@/ui/button";
-import { Entity } from "@/ui/entity";
+import { Hero } from "@/ui/hero";
+import { DumbbellIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -38,17 +39,13 @@ export default function SessionScreen() {
 
   return (
     <Page backLabel={t.session.close}>
-      <View className="items-center gap-6 py-16">
-        <Entity size="lg" />
-        <Text className="text-center font-display text-xl text-fg">
-          {t.session.noSession}
-        </Text>
+      <Hero tone="sport" icon={DumbbellIcon} title={t.session.noSession}>
         <Button
           label={t.session.back}
           variant="secondary"
           onPress={() => router.back()}
         />
-      </View>
+      </Hero>
     </Page>
   );
 }

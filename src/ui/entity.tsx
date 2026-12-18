@@ -12,12 +12,14 @@ import Animated, {
 
 import { useTheme } from "@/theme/theme";
 
+import { WaveIcon } from "./icons";
+
 const SIZES = { xs: 28, sm: 40, tab: 56, md: 80, lg: 128, xl: 192 } as const;
 
 /**
  * L'entité Armoni : bulle organique mate (nacre → vert → vert profond) qui ondule et flotte.
  * Tout tourne sur le thread UI (Reanimated) : aucune charge sur le JS.
- * `children` : un pictogramme posé au centre, qui suit la bulle.
+ * `children` : un pictogramme posé au centre, qui suit la bulle (par défaut, l'onde vocale).
  */
 export function Entity({
   size = "md",
@@ -91,6 +93,27 @@ export function Entity({
     ],
   }));
 
+  // Jamais vide : sans pictogramme, la voix d'Armoni.
+  const glyph =
+    children === undefined && px >= 24 ? (
+      <View>
+        <View style={{ position: "absolute", left: 1, top: 1 }}>
+          <WaveIcon
+            size={px * 0.44}
+            color="rgba(0,0,0,0.25)"
+            strokeWidth={2.2}
+          />
+        </View>
+        <WaveIcon
+          size={px * 0.44}
+          color="rgba(255,255,255,0.92)"
+          strokeWidth={2.2}
+        />
+      </View>
+    ) : (
+      children
+    );
+
   return (
     // Android : un style animé mêlé à un style fixe dans un tableau perd le style fixe.
     // Taille et rognage vivent donc dans les styles animés ; `style` sur une vue simple.
@@ -117,7 +140,7 @@ export function Entity({
             style={{ position: "absolute", inset: 0 }}
           />
         </Animated.View>
-        {children ? (
+        {glyph ? (
           <View
             style={{
               position: "absolute",
@@ -126,7 +149,7 @@ export function Entity({
               justifyContent: "center",
             }}
           >
-            {children}
+            {glyph}
           </View>
         ) : null}
       </Animated.View>

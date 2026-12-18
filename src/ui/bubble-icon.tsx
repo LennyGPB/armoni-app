@@ -26,10 +26,12 @@ export function BubbleIcon({
   tone,
   icon: Icon,
   size = 48,
+  lively = false,
 }: {
   tone: ModuleTone | "entity";
   icon: IconComponent;
   size?: number;
+  lively?: boolean;
 }) {
   const { colors } = useTheme();
   const base = tone === "entity" ? colors.entityTint : colors[tone];
@@ -43,7 +45,7 @@ export function BubbleIcon({
         ] as const);
   const glyph = Math.round(size * 0.42);
   return (
-    <Entity size={size} gradient={gradient}>
+    <Entity size={size} gradient={gradient} lively={lively}>
       <View>
         <View style={{ position: "absolute", left: 1, top: 1 }}>
           <Icon size={glyph} color="rgba(0,0,0,0.25)" strokeWidth={2} />

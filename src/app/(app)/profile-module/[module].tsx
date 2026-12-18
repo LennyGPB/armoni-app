@@ -14,7 +14,7 @@ import {
   type ModuleKey,
 } from "@/onboarding/model";
 import { useProfile, useProfileMutation } from "@/profile/model";
-import { Button } from "@/ui/button";
+import { LiquidButton } from "@/ui/liquid-button";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -67,7 +67,7 @@ function Form({
       title={title}
       backLabel={o.onboarding.back}
       footer={
-        <Button
+        <LiquidButton
           label={t.save}
           loading={save.isPending}
           onPress={() =>
