@@ -75,6 +75,7 @@ export function Page({
             <Entity
               size={44}
               fixed
+              still
               gradient={[colors.accent, colors.accent, colors.accent]}
             >
               <ArrowLeftIcon

@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
+  withSequence,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
@@ -13,8 +13,9 @@ import { useTheme } from "@/theme/theme";
 import { CheckIcon } from "./icons";
 
 /**
- * Case à cocher en goutte : contour organique qui ondule, rempli depuis son centre quand
- * `checked`. Décorative : la ligne porte le libellé et le rôle.
+ * Case à cocher en goutte : contour organique, rempli depuis son centre quand `checked` ; il
+ * ondule une fois quand on la touche. Immobile sinon : une animation sans fin par ligne rend le
+ * défilement saccadé. Décorative : la ligne porte le libellé et le rôle.
  */
 export function DropCheck({
   checked,
@@ -26,15 +27,13 @@ export function DropCheck({
   size?: number;
   /** Couleur du module ; par défaut, l'accent. */
   color?: string;
-  /** Décale l'ondulation d'une ligne à l'autre. */
+  /** Varie la forme d'une ligne à l'autre. */
   phase?: number;
 }) {
   const { colors } = useTheme();
   const tone = color ?? colors.accent;
   const ring = checked ? tone : `${colors.fg}40`;
   const bg = colors.bg;
-  // Vide : le dégradé du fond reste visible.
-  const back = checked ? bg : "transparent";
   const on = useSharedValue(checked ? 1 : 0);
   const morph = useSharedValue(0);
   useEffect(() => {
@@ -44,15 +43,15 @@ export function DropCheck({
         : withTiming(0, { duration: 180 }),
     );
   }, [on, checked]);
+  const first = useRef(true);
   useEffect(() => {
-    morph.set(
-      withRepeat(
-        withTiming(1, { duration: 2800, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true,
-      ),
-    );
-  }, [morph]);
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const wave = { duration: 380, easing: Easing.inOut(Easing.sin) };
+    morph.set(withSequence(withTiming(1, wave), withTiming(0, wave)));
+  }, [morph, checked]);
 
   const drop = useAnimatedStyle(() => {
     const r = (base: number, p: number) =>
@@ -65,7 +64,8 @@ export function DropCheck({
       overflow: "hidden",
       borderWidth: 2,
       borderColor: ring,
-      backgroundColor: back,
+      // Vide : le dégradé du fond reste visible. Plein : pas de liseré entre bord et remplissage.
+      backgroundColor: on.get() > 0.98 ? tone : "transparent",
       borderTopLeftRadius: r(0.54, 0),
       borderTopRightRadius: r(0.43, 0.5),
       borderBottomRightRadius: r(0.52, 1),

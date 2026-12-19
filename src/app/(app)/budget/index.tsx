@@ -107,8 +107,6 @@ export default function BudgetScreen() {
             </Text>
             <ArrowRightIcon size={16} color="#8f8f8f" />
           </Pressable>
-          {/* Place pour la carte du bas. */}
-          <View className="h-24" />
         </Animated.View>
       )}
 

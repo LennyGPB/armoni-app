@@ -12,6 +12,7 @@ export { mix };
 /**
  * Icône « 3D » : une petite bulle mate de la matière de l'entité, à la couleur du module
  * (ou verte pour `entity`), avec le pictogramme embossé (ombre en creux + trait nacré).
+ * Petite, elle est immobile (il y en a beaucoup par page) ; grande ou `lively`, elle ondule.
  * Toujours mate, sans halo. Décorative.
  */
 export function BubbleIcon({
@@ -37,7 +38,12 @@ export function BubbleIcon({
         ] as const);
   const glyph = Math.round(size * 0.42);
   return (
-    <Entity size={size} gradient={gradient} lively={lively}>
+    <Entity
+      size={size}
+      gradient={gradient}
+      lively={lively}
+      still={!lively && size <= 52}
+    >
       <View>
         <View style={{ position: "absolute", left: 1, top: 1 }}>
           <Icon size={glyph} color="rgba(0,0,0,0.25)" strokeWidth={2} />

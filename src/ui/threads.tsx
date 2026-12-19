@@ -18,7 +18,8 @@ export type Box = { x: number; y: number; w: number; h: number };
 
 /**
  * Fil liquide entre deux éléments : il se dessine d'un trait à son apparition,
- * avec une goutte qui respire au milieu. Ses extrémités passent sous les éléments
+ * avec une goutte au milieu qui respire deux fois, puis se pose (une animation sans fin par
+ * fil rend le défilement saccadé). Ses extrémités passent sous les éléments
  * (opaques), qui semblent ainsi reliés par la matière. À placer dans un <Svg>.
  */
 export function Thread({
@@ -49,6 +50,8 @@ export function Thread({
         withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) }),
       );
     }
+    // Déjà là à l'arrivée : immobile.
+    if (!animate) return;
     breath.set(
       withDelay(
         480,
@@ -57,7 +60,7 @@ export function Thread({
             withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }),
             withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.sin) }),
           ),
-          -1,
+          2,
         ),
       ),
     );

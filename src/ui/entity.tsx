@@ -25,6 +25,7 @@ export function Entity({
   size = "md",
   lively = false,
   fixed = false,
+  still = false,
   gradient,
   children,
   style,
@@ -34,6 +35,8 @@ export function Entity({
   lively?: boolean;
   /** Ne flotte ni ne tourne : seule la forme ondule (bouton ancré, ex. barre du bas). */
   fixed?: boolean;
+  /** Immobile : petites bulles répétées dans une page qui défile. */
+  still?: boolean;
   /** Matière : nacre → teinte → profondeur (par défaut, le vert de l'entité). */
   gradient?: readonly [string, string, string];
   children?: ReactNode;
@@ -45,6 +48,7 @@ export function Entity({
   const float = useSharedValue(0);
 
   useEffect(() => {
+    if (still) return;
     const duration = lively ? 5200 : 8000;
     morph.set(
       withRepeat(
@@ -62,7 +66,7 @@ export function Entity({
         -1,
       ),
     );
-  }, [lively, morph, float]);
+  }, [lively, still, morph, float]);
 
   const amp = lively ? 0.09 : 0.06;
   const body = useAnimatedStyle(() => {

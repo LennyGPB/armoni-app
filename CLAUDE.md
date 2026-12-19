@@ -50,6 +50,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux. Tout nouvel écran de `(app)` doit être ajouté à `GUARDED` (sinon accessible, voire ouvert, pendant l'onboarding).
 - `BlurView`, `LinearGradient`, `Svg` n'acceptent pas `className` : style direct. Un `<Svg>` en calque doit avoir width/height explicites.
 - Animations : Reanimated uniquement (`.get()` / `.set()`, règle du React Compiler).
+- Pas d'animation sans fin (`withRepeat` -1) dans un élément répété d'une page qui défile (ligne, case, petite bulle, fil) : sur Android, chacune force un recalcul de la page à chaque image. La jouer au toucher, ou `still` sur `Entity`.
 - Style animé (`useAnimatedStyle`) : seul sur sa vue animée. Jamais avec `className` ni dans un tableau avec un style fixe (Android perd alors classes et style fixe) : mettre les classes sur une vue simple autour/dedans, ou les valeurs fixes dans le style animé. `entering`/`layout` + `className` : sans souci.
 - Chaque écran qui charge affiche un Skeleton, jamais un écran vide.
 
