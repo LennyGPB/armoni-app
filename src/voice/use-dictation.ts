@@ -28,6 +28,9 @@ export const voiceAvailable = (() => {
 /** Android 12 et avant : pas d'écoute continue, elle s'arrête après une phrase. */
 const CONTINUOUS = Platform.OS === "ios" || Number(Platform.Version) >= 33;
 
+/** Plus un mot pendant ce temps : le micro se ferme. */
+const SILENCE = 20_000;
+
 export type VoiceError = "denied" | "network" | "failed";
 
 /** Silence ou arrêt voulu : rien à signaler. */
@@ -53,7 +56,10 @@ export function useDictation(onText: (text: string) => void) {
   const kept = useRef("");
   // Faux dès que l'utilisateur reprend la main : les derniers résultats ne l'écrasent pas.
   const live = useRef(false);
+  // Micro vraiment ouvert (pas pendant la demande d'autorisation).
+  const open = useRef(false);
   const mounted = useRef(true);
+  const silence = useRef<ReturnType<typeof setTimeout>>(undefined);
   const emit = useRef(onText);
   useEffect(() => {
     emit.current = onText;
@@ -65,6 +71,8 @@ export function useDictation(onText: (text: string) => void) {
     const subscriptions = [
       speech.addListener("result", (event) => {
         if (!live.current) return;
+        clearTimeout(silence.current);
+        silence.current = setTimeout(() => speech.stop(), SILENCE);
         const text = join(kept.current, event.results[0]?.transcript ?? "");
         if (event.isFinal) kept.current = text;
         emit.current(text);
@@ -87,18 +95,22 @@ export function useDictation(onText: (text: string) => void) {
         );
       }),
       speech.addListener("end", () => {
+        clearTimeout(silence.current);
+        open.current = false;
         live.current = false;
         setListening(false);
         volume.set(withTiming(0, { duration: 200 }));
       }),
     ];
-    // Le micro ne reste jamais ouvert en arrière-plan. (« inactive » : la demande d'autorisation.)
+    // Le micro ne reste jamais ouvert en arrière-plan. La demande d'autorisation y met aussi
+    // l'app un instant : elle ne doit pas annuler l'écoute qui va suivre.
     const app = AppState.addEventListener("change", (state) => {
-      if (state === "background" && live.current) speech.stop();
+      if (state === "background" && open.current) speech.stop();
     });
     return () => {
       mounted.current = false;
       live.current = false;
+      clearTimeout(silence.current);
       subscriptions.forEach((s) => s.remove());
       app.remove();
       speech.abort();
@@ -120,6 +132,8 @@ export function useDictation(onText: (text: string) => void) {
         return;
       }
       setListening(true);
+      open.current = true;
+      silence.current = setTimeout(() => speech.stop(), SILENCE);
       speech.start({
         lang: deviceLocale === "fr" ? "fr-FR" : "en-US",
         interimResults: true,
@@ -131,6 +145,8 @@ export function useDictation(onText: (text: string) => void) {
         volumeChangeEventOptions: { enabled: true, intervalMillis: 120 },
       });
     } catch {
+      clearTimeout(silence.current);
+      open.current = false;
       live.current = false;
       if (!mounted.current) return;
       setListening(false);

@@ -178,16 +178,18 @@ export default function DumpSheet() {
     phase.kind === "compose" ? (
       <>
         {voiceAvailable ? (
-          <VoiceDrop
-            listening={voice.listening}
-            error={voice.error}
-            volume={voice.volume}
-            onPress={() => {
-              if (voice.listening) return voice.stop();
-              Keyboard.dismiss();
-              void voice.start(text);
-            }}
-          />
+          <View className="pb-2">
+            <VoiceDrop
+              listening={voice.listening}
+              error={voice.error}
+              volume={voice.volume}
+              onPress={() => {
+                if (voice.listening) return voice.stop();
+                Keyboard.dismiss();
+                void voice.start(text);
+              }}
+            />
+          </View>
         ) : null}
         <LiquidButton label={t.submit} disabled={!trimmed} onPress={run} />
       </>

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   View,
 } from "react-native";
@@ -38,7 +37,7 @@ export function GlassSheet({
       navigationBarTranslucent
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={{ flex: 1 }}
       >
         <Animated.View

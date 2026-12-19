@@ -1,0 +1,8 @@
+// Windows : CMake remplace le début des chemins trop longs par une empreinte (limite : 260).
+allprojects {
+  ['com.android.application', 'com.android.library'].each { id ->
+    plugins.withId(id) {
+      android.defaultConfig.externalNativeBuild.cmake.arguments '-DCMAKE_OBJECT_PATH_MAX=240'
+    }
+  }
+}
