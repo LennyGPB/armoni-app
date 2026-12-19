@@ -1,14 +1,11 @@
 import { useEffect } from "react";
 import { Text, View } from "react-native";
 import Animated, {
-  Easing,
   LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withRepeat,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
@@ -16,6 +13,7 @@ import { useToneColor } from "@/home/blob";
 import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { mix } from "@/ui/bubble-icon";
+import { lap, MotionView, swing, useClock } from "@/ui/motion";
 
 import { BADGE_ICONS, badgeTone, type BadgeView } from "./model";
 
@@ -145,27 +143,13 @@ export function LevelDrop({
 }) {
   const { colors } = useTheme();
   const fill = Math.min(1, Math.max(0, ratio));
-  const morph = useSharedValue(0);
-  useEffect(() => {
-    morph.set(
-      withRepeat(
-        withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true,
-      ),
-    );
-  }, [morph]);
+  const clock = useClock();
   const back = mix(colors.bg, colors.accent, 0.12);
   const shape = useAnimatedStyle(() => {
+    const m = swing(clock.get(), 3200);
     const r = (base: number, phase: number) =>
-      DROP * (base + 0.04 * Math.sin((morph.get() + phase) * Math.PI));
+      DROP * (base + 0.04 * Math.sin((m + phase) * Math.PI));
     return {
-      width: DROP,
-      height: DROP,
-      overflow: "hidden",
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: back,
       borderTopLeftRadius: r(0.54, 0),
       borderTopRightRadius: r(0.44, 0.5),
       borderBottomRightRadius: r(0.52, 1),
@@ -180,7 +164,19 @@ export function LevelDrop({
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fill * 100) }}
       style={{ width: DROP + 36, height: DROP + 8, alignItems: "center" }}
     >
-      <Animated.View style={shape}>
+      <MotionView
+        style={[
+          {
+            width: DROP,
+            height: DROP,
+            overflow: "hidden",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: back,
+          },
+          shape,
+        ]}
+      >
         <Tide ratio={fill} duration={5200} opacity={0.45} />
         <Tide ratio={fill} duration={3800} opacity={0.7} reverse />
         <Text className="font-semibold text-sm text-fg">{caption}</Text>
@@ -190,7 +186,7 @@ export function LevelDrop({
         >
           {level}
         </Text>
-      </Animated.View>
+      </MotionView>
       {/* Deux gouttes qui s'en échappent. */}
       {[
         { right: 4, top: 22, size: 16 },
@@ -226,32 +222,37 @@ function Tide({
 }) {
   const { colors } = useTheme();
   const id = reverse ? "tide-front" : "tide-back";
-  const shift = useSharedValue(0);
+  const clock = useClock();
   const rise = useSharedValue(0);
-  useEffect(() => {
-    shift.set(
-      withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false),
-    );
-  }, [shift, duration]);
   useEffect(() => {
     rise.set(withDelay(200, withSpring(ratio, { damping: 16, stiffness: 40 })));
   }, [rise, ratio]);
   // Pâle et opaque : le chiffre passe devant, en clair comme en sombre.
   const top = mix(colors.bg, colors.accent, 0.5);
-  const style = useAnimatedStyle(() => ({
-    position: "absolute",
-    left: 0,
-    top: 0,
-    width: DROP * 2,
-    height: TIDE,
-    opacity,
-    transform: [
-      { translateX: -DROP * (reverse ? 1 - shift.get() : shift.get()) },
-      { translateY: DROP - rise.get() * (DROP + CREST) },
-    ],
-  }));
+  const style = useAnimatedStyle(() => {
+    const shift = lap(clock.get(), duration);
+    return {
+      transform: [
+        { translateX: -DROP * (reverse ? 1 - shift : shift) },
+        { translateY: DROP - rise.get() * (DROP + CREST) },
+      ],
+    };
+  });
   return (
-    <Animated.View style={style} pointerEvents="none">
+    <MotionView
+      pointerEvents="none"
+      style={[
+        {
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: DROP * 2,
+          height: TIDE,
+          opacity,
+        },
+        style,
+      ]}
+    >
       {/* Deux périodes : le raccord ne se voit pas quand la nappe reboucle. */}
       <Svg
         width={DROP * 2}
@@ -270,7 +271,7 @@ function Tide({
           fill={`url(#${id})`}
         />
       </Svg>
-    </Animated.View>
+    </MotionView>
   );
 }
 

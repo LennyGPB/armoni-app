@@ -3,10 +3,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
@@ -16,6 +14,7 @@ import { useTheme } from "@/theme/theme";
 
 import { mix } from "./bubble-icon";
 import { ArrowRightIcon } from "./icons";
+import { calm, lap, MotionView, swing, useClock } from "./motion";
 
 const HEIGHT = 68;
 const DROP = 48;
@@ -180,29 +179,32 @@ function Wave({
   reverse?: boolean;
   press: { get: () => number };
 }) {
-  const shift = useSharedValue(0);
-  useEffect(() => {
-    shift.set(
-      withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false),
-    );
-  }, [shift, duration]);
-  const style = useAnimatedStyle(() => ({
-    position: "absolute",
-    left: 0,
-    top: 0,
-    width: width * 2,
-    // Marge : le ressort peut remonter la nappe au-delà du niveau enfoncé.
-    height: HEIGHT + 30,
-    opacity,
-    transform: [
-      {
-        translateX: reverse ? -width * (1 - shift.get()) : -width * shift.get(),
-      },
-      { translateY: REST + offset + (PRESSED - REST) * press.get() },
-    ],
-  }));
+  const clock = useClock();
+  const style = useAnimatedStyle(() => {
+    const shift = lap(clock.get(), duration);
+    return {
+      transform: [
+        { translateX: -width * (reverse ? 1 - shift : shift) },
+        { translateY: REST + offset + (PRESSED - REST) * press.get() },
+      ],
+    };
+  });
   return (
-    <Animated.View pointerEvents="none" style={style}>
+    <MotionView
+      pointerEvents="none"
+      style={[
+        {
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: width * 2,
+          // Marge : le ressort peut remonter la nappe au-delà du niveau enfoncé.
+          height: HEIGHT + 30,
+          opacity,
+        },
+        style,
+      ]}
+    >
       <Svg
         width={width * 2}
         height={HEIGHT + 30}
@@ -211,7 +213,7 @@ function Wave({
       >
         <Path d="M0 7Q25 -5 50 7T100 7T150 7T200 7V98H0Z" fill={color} />
       </Svg>
-    </Animated.View>
+    </MotionView>
   );
 }
 
@@ -225,35 +227,17 @@ function ArrowDrop({
   color: string;
   moving: boolean;
 }) {
-  const morph = useSharedValue(0);
-  const nudge = useSharedValue(0);
+  const clock = useClock();
+  // Désactivé : la flèche se pose.
+  const push = useSharedValue(moving ? 1 : 0);
   useEffect(() => {
-    morph.set(
-      withRepeat(
-        withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true,
-      ),
-    );
-    nudge.set(
-      moving
-        ? withRepeat(
-            withTiming(1, { duration: 900, easing: Easing.inOut(Easing.sin) }),
-            -1,
-            true,
-          )
-        : withTiming(0),
-    );
-  }, [morph, nudge, moving]);
+    push.set(withTiming(moving ? 1 : 0));
+  }, [push, moving]);
   const shape = useAnimatedStyle(() => {
+    const m = swing(calm(clock.get()), 2600);
     const r = (base: number, phase: number) =>
-      DROP * (base + 0.07 * Math.sin((morph.get() + phase) * Math.PI));
+      DROP * (base + 0.07 * Math.sin((m + phase) * Math.PI));
     return {
-      width: DROP,
-      height: DROP,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: fill,
       borderTopLeftRadius: r(0.54, 0),
       borderTopRightRadius: r(0.42, 0.5),
       borderBottomRightRadius: r(0.52, 1),
@@ -261,13 +245,26 @@ function ArrowDrop({
     };
   });
   const arrow = useAnimatedStyle(() => ({
-    transform: [{ translateX: -1.5 + nudge.get() * 3 }],
+    transform: [
+      { translateX: -1.5 + swing(clock.get(), 900) * push.get() * 3 },
+    ],
   }));
   return (
-    <Animated.View style={shape}>
-      <Animated.View style={arrow}>
+    <MotionView
+      style={[
+        {
+          width: DROP,
+          height: DROP,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: fill,
+        },
+        shape,
+      ]}
+    >
+      <MotionView style={arrow}>
         <ArrowRightIcon size={22} color={color} strokeWidth={2.4} />
-      </Animated.View>
-    </Animated.View>
+      </MotionView>
+    </MotionView>
   );
 }

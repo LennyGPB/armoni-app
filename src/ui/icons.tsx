@@ -1,12 +1,19 @@
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 
 /** Icônes au trait (24×24), couleur via `color`. Décoratives : le libellé est porté par le bouton. */
-type IconProps = { size?: number; color: string; strokeWidth?: number };
+type IconProps = {
+  size?: number;
+  color: string;
+  strokeWidth?: number;
+  /** Relief : couleur d'une ombre décalée d'un point, sous le trait (même dessin, un seul SVG). */
+  shadow?: string;
+};
 
 export function Base({
   size = 22,
   color,
   strokeWidth = 1.8,
+  shadow,
   children,
 }: IconProps & { children: React.ReactNode }) {
   return (
@@ -20,6 +27,11 @@ export function Base({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
+      {shadow ? (
+        <G x={24 / size} y={24 / size} stroke={shadow}>
+          {children}
+        </G>
+      ) : null}
       {children}
     </Svg>
   );

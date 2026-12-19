@@ -49,12 +49,12 @@ export function Embossed({
   size: number;
 }) {
   return (
-    <View>
-      <View style={{ position: "absolute", left: 1, top: 1 }}>
-        <Icon size={size} color="rgba(0,0,0,0.4)" strokeWidth={2.75} />
-      </View>
-      <Icon size={size} color="#ffffff" strokeWidth={2.75} />
-    </View>
+    <Icon
+      size={size}
+      color="#ffffff"
+      shadow="rgba(0,0,0,0.4)"
+      strokeWidth={2.75}
+    />
   );
 }
 
@@ -88,7 +88,7 @@ export function BlobCheck({
     <View className="size-11 items-center justify-center">
       <Animated.View style={popStyle}>
         {done ? (
-          <Entity size={30} gradient={gradient} fixed>
+          <Entity size={30} gradient={gradient} fixed still>
             <Embossed icon={CheckIcon} size={15} />
           </Entity>
         ) : (
@@ -122,7 +122,7 @@ export function BlobAction({
   const gradient = useGradient(tone);
   return (
     <View className="size-11 items-center justify-center">
-      <Entity size={32} gradient={gradient} fixed>
+      <Entity size={32} gradient={gradient} fixed still>
         <Embossed icon={icon} size={14} />
       </Entity>
     </View>

@@ -24,6 +24,7 @@ import { useLocale } from "@/i18n";
 import { ApiError } from "@/lib/api";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeRoot, useTheme } from "@/theme/theme";
+import { StageClock } from "@/ui/motion";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -87,6 +88,7 @@ function RootStack({ ready }: { ready: boolean }) {
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack
         key={locale}
+        screenLayout={({ children }) => <StageClock>{children}</StageClock>}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },

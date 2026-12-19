@@ -1,13 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
+import { useAnimatedStyle } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
+
+import { lap, MotionView, useClock } from "./motion";
 
 /**
  * Liquide d'une carte (repris de fluid-web) : monte selon `fill` (0–100), deux vagues
@@ -76,29 +72,28 @@ function Wave({
   reverse?: boolean;
   d: string;
 }) {
-  const shift = useSharedValue(0);
-  useEffect(() => {
-    shift.set(
-      withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false),
-    );
-  }, [shift, duration]);
-  // Style animé seul (taille et position comprises) : règle Android de l'app.
-  const style = useAnimatedStyle(() => ({
-    position: "absolute",
-    left: 0,
-    bottom: "100%",
-    marginBottom: -1,
-    width: width * 2,
-    height,
-    opacity,
-    transform: [
-      {
-        translateX: reverse ? -width * (1 - shift.get()) : -width * shift.get(),
-      },
-    ],
-  }));
+  const clock = useClock();
+  const style = useAnimatedStyle(() => {
+    const shift = lap(clock.get(), duration);
+    return {
+      transform: [{ translateX: -width * (reverse ? 1 - shift : shift) }],
+    };
+  });
   return (
-    <Animated.View style={style}>
+    <MotionView
+      style={[
+        {
+          position: "absolute",
+          left: 0,
+          bottom: "100%",
+          marginBottom: -1,
+          width: width * 2,
+          height,
+          opacity,
+        },
+        style,
+      ]}
+    >
       <Svg
         width={width * 2}
         height={height}
@@ -107,6 +102,6 @@ function Wave({
       >
         <Path d={d} fill={color} />
       </Svg>
-    </Animated.View>
+    </MotionView>
   );
 }

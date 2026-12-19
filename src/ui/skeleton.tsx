@@ -1,16 +1,11 @@
-import { useEffect } from "react";
 import { View, type DimensionValue } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
+import { useAnimatedStyle } from "react-native-reanimated";
+
+import { calm, MotionView, swing, useClock } from "./motion";
 
 /**
  * Skeleton : formes grises qui respirent doucement à la place du contenu qui charge.
- * Une seule animation partagée par bloc, sur le thread UI.
+ * Tous battent ensemble, sur l'horloge de l'écran.
  */
 export function Skeleton({
   width = "100%",
@@ -23,34 +18,21 @@ export function Skeleton({
   radius?: number;
   className?: string;
 }) {
-  const pulse = useSharedValue(0.5);
-  useEffect(() => {
-    pulse.set(
-      withRepeat(
-        withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }),
-        -1,
-        true,
-      ),
-    );
-  }, [pulse]);
-  // Taille dans le style animé : la vue animée garde la place du contenu, ligne ou colonne.
+  const clock = useClock();
   const style = useAnimatedStyle(() => ({
-    opacity: pulse.get(),
-    width,
-    height,
+    opacity: 0.5 + 0.5 * swing(calm(clock.get()), 900),
   }));
   return (
-    // Opacité animée sur une vue seule (Android perd sinon classes et taille).
-    <Animated.View
+    <MotionView
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={style}
+      style={[{ width, height }, style]}
     >
       <View
         className={`bg-fg/8 ${className ?? ""}`}
         style={{ flex: 1, borderRadius: radius }}
       />
-    </Animated.View>
+    </MotionView>
   );
 }
 

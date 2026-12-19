@@ -1,5 +1,3 @@
-import { View } from "react-native";
-
 import type { ModuleTone } from "@/theme/palette";
 import { mix } from "@/theme/palette";
 import { useTheme } from "@/theme/theme";
@@ -44,12 +42,12 @@ export function BubbleIcon({
       lively={lively}
       still={!lively && size <= 52}
     >
-      <View>
-        <View style={{ position: "absolute", left: 1, top: 1 }}>
-          <Icon size={glyph} color="rgba(0,0,0,0.25)" strokeWidth={2} />
-        </View>
-        <Icon size={glyph} color="rgba(255,255,255,0.92)" strokeWidth={2} />
-      </View>
+      <Icon
+        size={glyph}
+        color="rgba(255,255,255,0.92)"
+        shadow="rgba(0,0,0,0.25)"
+        strokeWidth={2}
+      />
     </Entity>
   );
 }

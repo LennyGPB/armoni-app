@@ -3,10 +3,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
@@ -16,6 +14,7 @@ import { useTheme } from "@/theme/theme";
 
 import { mix } from "./bubble-icon";
 import type { IconComponent } from "./icons";
+import { calm, MotionView, swing, useClock } from "./motion";
 import { Thread } from "./threads";
 
 export type BigOption = {
@@ -159,7 +158,7 @@ function Bubble({
   const size = useSharedValue(selected ? 1 : dimmed ? -1 : 0);
   const filled = useSharedValue(selected ? 1 : 0);
   const pressed = useSharedValue(0);
-  const morph = useSharedValue(0);
+  const clock = useClock();
   useEffect(() => {
     size.set(
       withSpring(selected ? 1 : dimmed ? -1 : 0, {
@@ -169,29 +168,12 @@ function Bubble({
     );
     filled.set(withTiming(selected ? 1 : 0, { duration: 260 }));
   }, [size, filled, selected, dimmed]);
-  useEffect(() => {
-    morph.set(
-      withRepeat(
-        withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true,
-      ),
-    );
-  }, [morph]);
-
   const shape = useAnimatedStyle(() => {
+    const m = swing(calm(clock.get()), 3200);
     const r = (b: number, p: number) =>
-      54 + b + 9 * Math.sin((morph.get() + phase + p) * Math.PI);
+      54 + b + 9 * Math.sin((m + phase + p) * Math.PI);
     const s = size.get();
     return {
-      width,
-      height: HEIGHT,
-      overflow: "hidden",
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: base,
-      borderWidth: 1,
-      borderColor: line,
       borderTopLeftRadius: r(8, 0),
       borderTopRightRadius: r(-4, 0.5),
       borderBottomRightRadius: r(6, 1),
@@ -201,14 +183,6 @@ function Bubble({
       ],
     };
   });
-  const liquid = useAnimatedStyle(() => ({
-    position: "absolute",
-    left: -1,
-    right: -1,
-    top: -1,
-    bottom: -1,
-    opacity: filled.get(),
-  }));
   const ink = useAnimatedStyle(() => ({ opacity: filled.get() }));
   const rest = useAnimatedStyle(() => ({ opacity: 1 - filled.get() }));
 
@@ -224,15 +198,34 @@ function Bubble({
         onPress();
       }}
     >
-      <Animated.View style={shape}>
-        <Animated.View style={liquid}>
+      <MotionView
+        style={[
+          {
+            width,
+            height: HEIGHT,
+            overflow: "hidden",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: base,
+            borderWidth: 1,
+            borderColor: line,
+          },
+          shape,
+        ]}
+      >
+        <MotionView
+          style={[
+            { position: "absolute", left: -1, right: -1, top: -1, bottom: -1 },
+            ink,
+          ]}
+        >
           <LinearGradient
             colors={matter}
             start={{ x: 0.1, y: 0 }}
             end={{ x: 0.9, y: 1 }}
             style={{ flex: 1 }}
           />
-        </Animated.View>
+        </MotionView>
         <View style={{ height: ICON, width: ICON }}>
           <Animated.View style={rest}>
             <Icon size={ICON} color={tone} strokeWidth={1.7} />
@@ -263,7 +256,7 @@ function Bubble({
         >
           {option.label}
         </Text>
-      </Animated.View>
+      </MotionView>
     </Pressable>
   );
 }

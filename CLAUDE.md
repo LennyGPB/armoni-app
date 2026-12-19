@@ -57,13 +57,16 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux. Tout nouvel écran de `(app)` doit être ajouté à `GUARDED` (sinon accessible, voire ouvert, pendant l'onboarding).
 - `BlurView`, `LinearGradient`, `Svg` n'acceptent pas `className` : style direct. Un `<Svg>` en calque doit avoir width/height explicites.
 - Animations : Reanimated uniquement (`.get()` / `.set()`, règle du React Compiler).
-- Pas d'animation sans fin (`withRepeat` -1) dans un élément répété d'une page qui défile (ligne, case, petite bulle, fil) : sur Android, chacune force un recalcul de la page à chaque image. La jouer au toucher, ou `still` sur `Entity`.
-- Style animé (`useAnimatedStyle`) : seul sur sa vue animée. Jamais avec `className` ni dans un tableau avec un style fixe (Android perd alors classes et style fixe) : mettre les classes sur une vue simple autour/dedans, ou les valeurs fixes dans le style animé. `entering`/`layout` + `className` : sans souci.
+- Animation sans fin : jamais `withRepeat(-1)`, mais l'horloge de l'écran (`useClock()` + `swing`/`lap`, `src/ui/motion.tsx`). Elle s'arrête quand l'écran n'est plus devant ; `StageClock` est posé par les `_layout.tsx` (`screenLayout`).
+- Ce qui bouge en continu : `MotionView` avec `style={[fixe, animé]}`, et dans le style animé seulement `transform`, `opacity`, rayons et couleurs. Une seule valeur de mise en page (width, height, position, overflow…), même constante, force un recalcul de la page à chaque image. C'est l'option `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` (package.json, `reanimated` ; la changer demande une nouvelle build).
+- `Animated.View` (branchée sur NativeWind) : style animé seul, jamais avec `className` ni dans un tableau (Android perd classes et style fixe) ; sinon `MotionView`. `entering`/`layout` + `className` : sans souci.
+- Petites bulles répétées : `still` sur `Entity` (simples vues). Icône en relief : prop `shadow` de l'icône, pas deux icônes superposées. Pas de SVG plus grand que ce qui se voit.
 - Chaque écran qui charge affiche un Skeleton, jamais un écran vide.
 
 ## Commandes
 - npx expo start / npx expo start --clear
 - bash scripts/build-android.sh (Git Bash) : version de développement Android, APK dans `C:\armoni-build`. À refaire seulement après un module natif ou un changement de plugin dans app.json ; ensuite `npx expo start` suffit. `npx expo run:android` échoue ici (chemins Windows de plus de 260 caractères).
+- bash scripts/build-android.sh debugOptimized : même version de développement, code natif optimisé (plus fluide, à préférer). `release` : sans Metro, pour juger la vraie fluidité. Chaque build efface l'APK de l'autre variante.
 - npx tsc --noEmit / npx expo lint
 
 Avant de terminer une tâche : lint + typecheck sans erreur.

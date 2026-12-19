@@ -3,13 +3,10 @@ import * as Haptics from "expo-haptics";
 import { router, type Tabs } from "expo-router";
 import { useEffect, useState, type ComponentProps } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
-import Animated, {
+import {
   Easing,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +16,7 @@ import { useTheme } from "@/theme/theme";
 
 import { mix } from "./bubble-icon";
 import { BrainIcon, ChartIcon, GridIcon, HomeIcon } from "./icons";
+import { calm, MotionView, swing, useClock } from "./motion";
 
 type BottomTabBarProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
@@ -68,9 +66,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   }, [slot, x]);
   const column = width / 5;
   const activeStyle = useAnimatedStyle(() => ({
-    position: "absolute",
-    top: (BAR_HEIGHT - BLOB) / 2,
-    left: x.get() * column + column / 2 - BLOB / 2,
+    transform: [{ translateX: x.get() * column + column / 2 - BLOB / 2 }],
   }));
 
   const tab = (index: number) => {
@@ -141,9 +137,15 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         </View>
 
         {width > 0 ? (
-          <Animated.View pointerEvents="none" style={activeStyle}>
+          <MotionView
+            pointerEvents="none"
+            style={[
+              { position: "absolute", left: 0, top: (BAR_HEIGHT - BLOB) / 2 },
+              activeStyle,
+            ]}
+          >
             <GlassBlob size={BLOB} key={slot} hop />
-          </Animated.View>
+          </MotionView>
         ) : null}
 
         <View className="flex-row items-center px-1">
@@ -200,16 +202,9 @@ function GlassBlob({
     ? mix(colors.surface, colors.accent, 0.15)
     : `${colors.accent}26`;
   const border = `${colors.accent}40`;
-  const morph = useSharedValue(0);
+  const clock = useClock();
   const squash = useSharedValue(hop ? 1 : 0);
   useEffect(() => {
-    morph.set(
-      withRepeat(
-        withTiming(1, { duration: 3500, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true,
-      ),
-    );
     if (hop)
       squash.set(
         withTiming(0, {
@@ -217,18 +212,13 @@ function GlassBlob({
           easing: Easing.bezier(0.3, 1.2, 0.5, 1),
         }),
       );
-  }, [morph, squash, hop]);
+  }, [squash, hop]);
   const style = useAnimatedStyle(() => {
-    const m = morph.get();
+    const m = swing(calm(clock.get()), 3500);
     const r = (base: number, phase: number) =>
       size * (base + 0.07 * Math.sin((m + phase) * Math.PI));
     const s = squash.get();
     return {
-      width: size,
-      height: size,
-      backgroundColor: fill,
-      borderWidth: 1,
-      borderColor: border,
       borderTopLeftRadius: r(0.56, 0),
       borderTopRightRadius: r(0.44, 0.5),
       borderBottomRightRadius: r(0.52, 1),
@@ -240,7 +230,20 @@ function GlassBlob({
       ],
     };
   });
-  return <Animated.View style={style} />;
+  return (
+    <MotionView
+      style={[
+        {
+          width: size,
+          height: size,
+          backgroundColor: fill,
+          borderWidth: 1,
+          borderColor: border,
+        },
+        style,
+      ]}
+    />
+  );
 }
 
 const EQ_BARS = [
@@ -271,30 +274,16 @@ function Bar({
   height: number;
   delay: number;
 }) {
-  const scale = useSharedValue(1);
-  useEffect(() => {
-    scale.set(
-      withDelay(
-        delay,
-        withRepeat(
-          withSequence(
-            withTiming(0.35, {
-              duration: 550,
-              easing: Easing.inOut(Easing.sin),
-            }),
-            withTiming(1, { duration: 550, easing: Easing.inOut(Easing.sin) }),
-          ),
-          -1,
-        ),
-      ),
-    );
-  }, [scale, delay]);
+  const clock = useClock();
   const style = useAnimatedStyle(() => ({
-    width: 3,
-    height,
-    borderRadius: 2,
-    backgroundColor: color,
-    transform: [{ scaleY: scale.get() }],
+    transform: [{ scaleY: 1 - 0.65 * swing(calm(clock.get()) - delay, 550) }],
   }));
-  return <Animated.View style={style} />;
+  return (
+    <MotionView
+      style={[
+        { width: 3, height, borderRadius: 2, backgroundColor: color },
+        style,
+      ]}
+    />
+  );
 }

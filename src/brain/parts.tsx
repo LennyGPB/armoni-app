@@ -107,7 +107,7 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
       entering={FadeInDown.duration(300)}
       className="flex-row gap-3"
     >
-      <Entity size={36} />
+      <Entity size={36} still />
       <View className="flex-1 gap-3">
         <View className="rounded-4xl rounded-tl-lg bg-surface/70 px-5 py-4">
           <AnswerText text={message.content} />

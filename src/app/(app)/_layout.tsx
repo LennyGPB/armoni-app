@@ -9,6 +9,7 @@ import type { ModuleTone } from "@/theme/palette";
 import { ModuleTheme, useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
 import { Entity } from "@/ui/entity";
+import { StageClock } from "@/ui/motion";
 
 /** Écrans réservés aux comptes onboardés (à compléter à chaque nouvel écran de `(app)`). */
 const GUARDED = [
@@ -74,7 +75,9 @@ export default function AppLayout() {
     <View className="flex-1">
       <Stack
         screenLayout={({ route, children }) => (
-          <ModuleTheme tone={toneOf(route)}>{children}</ModuleTheme>
+          <StageClock>
+            <ModuleTheme tone={toneOf(route)}>{children}</ModuleTheme>
+          </StageClock>
         )}
         screenOptions={{
           headerShown: false,

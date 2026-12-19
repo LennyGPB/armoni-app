@@ -27,6 +27,7 @@ import { useChoiceT } from "@/i18n/choice-messages";
 import { useTheme } from "@/theme/theme";
 
 import { mix } from "./bubble-icon";
+import { calm, MotionView, swing, useClock } from "./motion";
 
 const TRACK = 56;
 const DROP = 64;
@@ -153,27 +154,13 @@ export function LiquidGauge({
     width: x.get() + nudge.get() + DROP / 2,
     opacity: Math.max(0, Math.min(1, (x.get() + nudge.get()) / 24)),
   }));
-  const morph = useSharedValue(0);
-  useEffect(() => {
-    morph.set(
-      withRepeat(
-        withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true,
-      ),
-    );
-  }, [morph]);
+  const clock = useClock();
   const drop = useAnimatedStyle(() => {
     const stretch = Math.min(0.28, Math.abs(x.get() - trail.get()) / 180);
+    const m = swing(calm(clock.get()), 2400);
     const r = (base: number, phase: number) =>
-      DROP * (base + 0.06 * Math.sin((morph.get() + phase) * Math.PI));
+      DROP * (base + 0.06 * Math.sin((m + phase) * Math.PI));
     return {
-      position: "absolute",
-      left: 0,
-      top: 0,
-      width: DROP,
-      height: DROP,
-      overflow: "hidden",
       borderTopLeftRadius: r(0.53, 0),
       borderTopRightRadius: r(0.44, 0.5),
       borderBottomRightRadius: r(0.52, 1),
@@ -280,7 +267,19 @@ export function LiquidGauge({
                   ))
                 : null}
             </View>
-            <Animated.View style={drop}>
+            <MotionView
+              style={[
+                {
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  width: DROP,
+                  height: DROP,
+                  overflow: "hidden",
+                },
+                drop,
+              ]}
+            >
               <LinearGradient
                 colors={matter}
                 start={{ x: 0.1, y: 0 }}
@@ -305,7 +304,7 @@ export function LiquidGauge({
                   />
                 ))}
               </LinearGradient>
-            </Animated.View>
+            </MotionView>
           </View>
         </GestureDetector>
       </GestureHandlerRootView>
