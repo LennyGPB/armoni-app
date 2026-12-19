@@ -42,7 +42,7 @@ import { ToneBlock } from "@/ui/tone-block";
 
 /**
  * Fiche d'un livre : où on en est, ce qu'on en garde, le résumé, les lectures. Le bouton du bas
- * fait lire.
+ * commence le livre, puis note où on en est.
  */
 export default function BookScreen() {
   const t = useReadingT();
@@ -111,13 +111,12 @@ export default function BookScreen() {
               userBook.status === "READ"
                 ? own.again
                 : userBook.status === "READING"
-                  ? own.resume
+                  ? own.log
                   : own.start
             }
             loading={start.isPending}
             onPress={() => {
-              if (userBook.status === "READING")
-                return router.push(`/reading/session/${bookId}` as Href);
+              if (userBook.status === "READING") return setSheet("page");
               // Commencer n'est pas avoir lu : retour à Lecture, le livre y est « En cours ».
               start.mutate(
                 { bookId, again: userBook.status === "READ" },
@@ -219,7 +218,12 @@ export default function BookScreen() {
         </GlassSheet>
       ) : null}
       {data && sheet === "page" ? (
-        <PageSheet bookId={bookId} data={data} onClose={close} />
+        <PageSheet
+          bookId={bookId}
+          current={data.userBook?.progressPages ?? 0}
+          total={data.book.pageCount}
+          onClose={close}
+        />
       ) : null}
       {sheet === "note" ? <NoteSheet bookId={bookId} onClose={close} /> : null}
     </Page>

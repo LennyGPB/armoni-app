@@ -5,11 +5,12 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { useReadingOwnT } from "@/i18n/reading-own-messages";
 import { useReadingT } from "@/i18n/reading-messages";
 import { useTheme } from "@/theme/theme";
+import { Button } from "@/ui/button";
 import { GlassSheet } from "@/ui/glass-sheet";
 import { MinusIcon, PlusIcon } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
 
-import { fmt, readingAction, useReadingMutation, type BookPage } from "./model";
+import { fmt, readingAction, useReadingMutation } from "./model";
 
 const JUMPS = [5, 10, 20] as const;
 
@@ -113,52 +114,67 @@ function Round({
   );
 }
 
-/** Enregistre la page : avancer compte comme une lecture, reculer est une correction. */
-export function useSavePage(bookId: string, current: number) {
-  return useReadingMutation((page: number | null) =>
-    page !== null && page < current
-      ? readingAction("updateProgress", { bookId, page, percent: null })
-      : readingAction("logReadingAction", {
-          bookId,
-          page: page === current ? null : page,
-        }),
-  );
-}
-
-/** Depuis la fiche : changer sa page sans passer par le mode lecture. */
+/**
+ * « Noter ma lecture » : la page où on en est. Avancer compte comme une lecture du jour ;
+ * reculer est une correction.
+ */
 export function PageSheet({
   bookId,
-  data,
+  current,
+  total,
   onClose,
+  onFinished,
 }: {
   bookId: string;
-  data: BookPage;
+  current: number;
+  total: number | null;
   onClose: () => void;
+  /** Dernière page atteinte : le livre est lu. */
+  onFinished?: () => void;
 }) {
   const own = useReadingOwnT();
   const t = useReadingT();
-  const current = data.userBook?.progressPages ?? 0;
   const [page, setPage] = useState(current);
-  const save = useSavePage(bookId, current);
+  const save = useReadingMutation((value: number | null) =>
+    value !== null && value < current
+      ? readingAction("updateProgress", { bookId, page: value, percent: null })
+      : readingAction("logReadingAction", { bookId, page: value }),
+  );
+  const send = (value: number | null) =>
+    save.mutate(value, {
+      onSuccess: () => {
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Success,
+        );
+        onClose();
+        if (value !== null && total !== null && value >= total) onFinished?.();
+      },
+    });
   return (
     <GlassSheet open onClose={onClose}>
       <Text className="text-center font-display text-2xl text-fg">
         {own.where}
       </Text>
-      <PagePicker page={page} total={data.book.pageCount} onPage={setPage} />
+      <PagePicker page={page} total={total} onPage={setPage} />
       {save.isError ? (
         <Text className="text-center text-sm text-danger">
           {t.errors.generic}
         </Text>
       ) : null}
-      <LiquidButton
-        label={t.detail.save}
-        loading={save.isPending}
-        onPress={() => {
-          if (page === current) return onClose();
-          save.mutate(page, { onSuccess: onClose });
-        }}
-      />
+      <View className="gap-2 pt-1">
+        <Button
+          label={own.unknown}
+          variant="ghost"
+          disabled={save.isPending}
+          onPress={() => send(null)}
+        />
+        <LiquidButton
+          label={t.detail.save}
+          disabled={page === current}
+          loading={save.isPending}
+          onPress={() => send(page)}
+        />
+      </View>
     </GlassSheet>
   );
 }

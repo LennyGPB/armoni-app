@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { deviceLocale } from "@/i18n";
 import { useReadingT } from "@/i18n/reading-messages";
 import { useReadingOwnT } from "@/i18n/reading-own-messages";
+import { PageSheet } from "@/modules/reading/page-picker";
 import { AddBookSheet } from "@/modules/reading/add-book-sheet";
 import {
   fmt,
@@ -41,7 +42,7 @@ const BLOB = {
 
 const openBook = (id: string) => router.push(`/reading/${id}` as Href);
 
-/** Lecture : le livre en cours (ou à commencer), la semaine, recos, étagères ; le bouton du bas fait lire. */
+/** Lecture : le livre en cours (ou à commencer), la semaine, recos, étagères ; le bouton du bas commence le livre, puis note où on en est. */
 export default function ReadingScreen() {
   const t = useReadingT();
   const own = useReadingOwnT();
@@ -50,6 +51,7 @@ export default function ReadingScreen() {
   const [adding, setAdding] = useState(false);
 
   const start = useStartReading();
+  const [logging, setLogging] = useState<LibraryEntry | null>(null);
 
   const library = data?.library ?? [];
   const reading = library.filter((e) => e.status === "READING");
@@ -76,12 +78,11 @@ export default function ReadingScreen() {
               </Text>
             ) : null}
             <LiquidButton
-              label={started ? own.resume : own.start}
+              label={started ? own.log : own.start}
               // Jusqu'à ce que la page montre le livre « En cours ».
               loading={start.isPending || (start.isSuccess && isRefetching)}
               onPress={() => {
-                if (started)
-                  return router.push(`/reading/session/${shown.id}` as Href);
+                if (started) return setLogging(shown);
                 // Le livre passe « En cours » : la page se met à jour sur place.
                 start.mutate(
                   { bookId: shown.id, again: false },
@@ -156,6 +157,16 @@ export default function ReadingScreen() {
         </Animated.View>
       )}
 
+      {logging ? (
+        <PageSheet
+          bookId={logging.id}
+          current={logging.progressPages ?? 0}
+          total={logging.pageCount}
+          onClose={() => setLogging(null)}
+          // Livre terminé : sa fiche, pour lui donner une note.
+          onFinished={() => openBook(logging.id)}
+        />
+      ) : null}
       <AddBookSheet open={adding} onClose={() => setAdding(false)} />
     </Page>
   );
