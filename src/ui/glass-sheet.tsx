@@ -1,10 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Pressable, View } from "react-native";
 import Animated, { FadeIn, SlideInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -36,10 +31,7 @@ export function GlassSheet({
       statusBarTranslucent
       navigationBarTranslucent
     >
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={{ flex: 1 }}
-      >
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Animated.View
           entering={FadeIn.duration(200)}
           style={{

@@ -383,10 +383,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
     <View className="flex-1 bg-bg">
       <Backdrop tall={welcome} />
 
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior="padding"
-      >
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         {/* Barre du haut : retour, progression liquide, compteur (masquée sur l'accueil). */}
         <View style={{ paddingTop: insets.top + 8 }} className="px-5">
           {!welcome ? (

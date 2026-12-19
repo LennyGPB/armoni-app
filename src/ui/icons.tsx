@@ -72,6 +72,25 @@ export const MailIcon = (p: IconProps) => (
     <Path d="m4.5 7.5 7.5 5.5 7.5-5.5" />
   </Base>
 );
+export const LockIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Rect x="5" y="10.5" width="14" height="9.5" rx="3" />
+    <Path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v1.5" />
+  </Base>
+);
+export const EyeIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <Circle cx="12" cy="12" r="3" />
+  </Base>
+);
+export const EyeOffIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <Circle cx="12" cy="12" r="3" />
+    <Path d="M4.5 19.5l15-15" />
+  </Base>
+);
 
 /** Logos (remplis). */
 export const AppleLogo = ({ size = 20, color }: IconProps) => (
