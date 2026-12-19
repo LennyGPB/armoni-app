@@ -1,21 +1,32 @@
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
+import { useState } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useT } from "@/i18n";
 import { useFoodT } from "@/i18n/food-messages";
+import { useFoodOwnT } from "@/i18n/food-own-messages";
+import { ErrorNote } from "@/modules/food/meal-slider";
 import { fmt, useFavorites, useFoodAction } from "@/modules/food/model";
+import { RecipeSheet } from "@/modules/food/recipe-parts";
+import { TonePill } from "@/modules/routines/liquid-parts";
+import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { FoodIcon } from "@/ui/icons";
+import { Hero } from "@/ui/hero";
+import { ArrowRightIcon, HeartIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
+import { ThreadList } from "@/ui/thread-list";
 import { ToneBlock } from "@/ui/tone-block";
 
-/** Recettes favorites, à remettre au menu de ce soir. */
+/** Recettes favorites : on les ouvre, et on les met au menu de ce soir. */
 export default function FavoritesScreen() {
   const t = useFoodT().favorites;
+  const own = useFoodOwnT();
   const common = useT().common;
+  const { colors } = useTheme();
   const { data, isPending, isError, refetch, isRefetching } = useFavorites();
+  const [openId, setOpenId] = useState<string | null>(null);
   const apply = useFoodAction(
     "applyFavorite",
     ({ favoriteId, mealId }: { favoriteId: string; mealId: string }) => [
@@ -24,6 +35,8 @@ export default function FavoritesScreen() {
     ],
   );
   const tonightId = data?.tonightMealId;
+  // Retirée des favoris : elle quitte la liste, sa feuille se ferme avec.
+  const open = data?.favorites.find((f) => f.id === openId);
 
   return (
     <Page
@@ -44,56 +57,75 @@ export default function FavoritesScreen() {
           />
         </View>
       ) : data.favorites.length === 0 ? (
-        <Text className="text-sm text-muted">{t.empty}</Text>
+        <Hero
+          tone="food"
+          icon={HeartIcon}
+          title={own.favoritesEmpty}
+          body={own.favoritesHint}
+        />
       ) : (
         <Animated.View entering={FadeInDown.duration(300)}>
           <ToneBlock
             tone="food"
-            icon={FoodIcon}
+            icon={HeartIcon}
             title={t.title}
             aside={
-              <Text className="text-xs font-semibold text-food">
-                {data.favorites.length}
-              </Text>
+              <TonePill
+                label={String(data.favorites.length)}
+                color={colors.food}
+              />
             }
           >
-            <View>
-              {data.favorites.map((f, i) => (
-                <View
-                  key={f.id}
-                  className={`flex-row items-center gap-4 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                >
-                  <View className="flex-1 gap-0.5">
-                    <Text className="font-display text-lg tracking-tight text-fg">
+            <ThreadList
+              color={colors.food}
+              items={data.favorites.map((f) => ({
+                key: f.id,
+                accessibilityLabel: fmt(own.open, { name: f.title }),
+                onPress: () => setOpenId(f.id),
+                content: (
+                  <View className="gap-0.5">
+                    <Text className="font-medium text-base text-fg">
                       {f.title}
                     </Text>
                     <Text className="text-sm text-muted">
                       {fmt(t.minutes, { count: f.recipe.minutes })}
                     </Text>
                   </View>
-                  {tonightId ? (
-                    <Button
-                      label={t.use}
-                      variant="secondary"
-                      className="h-11 px-4"
-                      loading={
-                        apply.isPending && apply.variables?.favoriteId === f.id
-                      }
-                      disabled={apply.isPending}
-                      onPress={() =>
-                        apply.mutate(
-                          { favoriteId: f.id, mealId: tonightId },
-                          { onSuccess: () => router.back() },
-                        )
-                      }
-                    />
-                  ) : null}
-                </View>
-              ))}
-            </View>
+                ),
+                aside: <ArrowRightIcon size={16} color={colors.muted} />,
+              }))}
+            />
           </ToneBlock>
         </Animated.View>
       )}
+
+      {open ? (
+        <RecipeSheet
+          key={open.id}
+          recipe={open.recipe}
+          favorite
+          onClose={() => setOpenId(null)}
+        >
+          {apply.isError ? <ErrorNote text={own.error} /> : null}
+          {tonightId ? (
+            <Button
+              label={t.use}
+              loading={apply.isPending}
+              onPress={() =>
+                apply.mutate(
+                  { favoriteId: open.id, mealId: tonightId },
+                  {
+                    onSuccess: () => {
+                      setOpenId(null);
+                      router.dismissTo("/food" as Href);
+                    },
+                  },
+                )
+              }
+            />
+          ) : null}
+        </RecipeSheet>
+      ) : null}
     </Page>
   );
 }

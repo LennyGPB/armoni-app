@@ -7,6 +7,8 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useT } from "@/i18n";
 import { useFoodT } from "@/i18n/food-messages";
+import { useFoodOwnT } from "@/i18n/food-own-messages";
+import { AISLE_ICONS } from "@/modules/food/aisle-icons";
 import {
   AISLES,
   fmt,
@@ -15,11 +17,15 @@ import {
   useShopping,
   useToggleShopping,
 } from "@/modules/food/model";
-import { LinkedBlocks } from "@/modules/routines/liquid-parts";
+import {
+  LinkedBlocks,
+  LiquidTube,
+  TonePill,
+} from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
-import { CheckIcon, ListIcon, PlusIcon } from "@/ui/icons";
+import { CheckIcon, CloseIcon, HomeIcon, PlusIcon } from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -27,6 +33,7 @@ import { ToneBlock } from "@/ui/tone-block";
 /** Liste de courses par rayon : cocher pendant les courses, ajouter un article. */
 export default function ShoppingScreen() {
   const t = useFoodT().shopping;
+  const own = useFoodOwnT();
   const common = useT().common;
   const { colors } = useTheme();
   const { data, isPending, isError, refetch, isRefetching } = useShopping();
@@ -40,6 +47,7 @@ export default function ShoppingScreen() {
   const items = data ?? [];
   const toBuy = items.filter((i) => !i.have);
   const owned = items.filter((i) => i.have);
+  const bought = toBuy.filter((i) => i.checked).length;
   const submit = () => {
     const value = name.trim();
     if (!value) return;
@@ -54,7 +62,7 @@ export default function ShoppingScreen() {
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
       footer={
-        toBuy.some((i) => i.checked) ? (
+        bought > 0 ? (
           <LiquidButton
             label={t.clear}
             loading={clear.isPending}
@@ -103,8 +111,30 @@ export default function ShoppingScreen() {
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-6">
           {toBuy.length === 0 ? (
-            <Hero tone="food" icon={CheckIcon} title={t.empty} />
-          ) : null}
+            <Hero
+              tone="food"
+              icon={CheckIcon}
+              title={t.empty}
+              body={own.shoppingHint}
+            />
+          ) : (
+            <View className="gap-3">
+              <LiquidTube
+                percent={(bought / toBuy.length) * 100}
+                color={colors.food}
+                label={t.title}
+              />
+              <View className="flex-row items-center justify-between gap-3">
+                <Text className="text-sm font-semibold text-food">
+                  {fmt(own.bought, { done: bought, total: toBuy.length })}
+                </Text>
+                <View className="flex-row items-center gap-1.5">
+                  <HomeIcon size={15} color={colors.muted} />
+                  <Text className="text-sm text-muted">{own.haveLegend}</Text>
+                </View>
+              </View>
+            </View>
+          )}
           <LinkedBlocks>
             {AISLES.map((aisle) => {
               const lines = toBuy.filter((i) => i.aisle === aisle);
@@ -113,12 +143,13 @@ export default function ShoppingScreen() {
                 <ToneBlock
                   key={aisle}
                   tone="food"
-                  icon={ListIcon}
+                  icon={AISLE_ICONS[aisle]}
                   title={t.aisles[aisle]}
                   aside={
-                    <Text className="text-xs font-semibold text-food">
-                      {lines.length}
-                    </Text>
+                    <TonePill
+                      label={`${lines.filter((i) => i.checked).length}/${lines.length}`}
+                      color={colors.food}
+                    />
                   }
                 >
                   <CheckChain
@@ -145,15 +176,16 @@ export default function ShoppingScreen() {
                       aside: (
                         <Pressable
                           accessibilityRole="button"
+                          accessibilityLabel={fmt(own.haveOne, {
+                            name: item.name,
+                          })}
                           hitSlop={6}
                           onPress={() =>
                             toggle.mutate({ id: item.id, field: "have" })
                           }
-                          className="rounded-full px-3 py-2 active:bg-fg/6"
+                          className="size-10 items-center justify-center rounded-full bg-fg/6 active:opacity-60"
                         >
-                          <Text className="font-medium text-sm text-soft">
-                            {t.have}
-                          </Text>
+                          <HomeIcon size={17} color={colors.soft} />
                         </Pressable>
                       ),
                     }))}
@@ -164,7 +196,7 @@ export default function ShoppingScreen() {
           </LinkedBlocks>
 
           {owned.length > 0 ? (
-            <ToneBlock tone="food" icon={CheckIcon} title={t.owned}>
+            <ToneBlock tone="food" icon={HomeIcon} title={t.owned}>
               <View className="flex-row flex-wrap gap-2">
                 {owned.map((item) => (
                   <Pressable
@@ -174,9 +206,10 @@ export default function ShoppingScreen() {
                     onPress={() =>
                       toggle.mutate({ id: item.id, field: "have" })
                     }
-                    className="rounded-full bg-fg/6 px-3 py-1.5"
+                    className="flex-row items-center gap-2 rounded-full border border-fg/8 bg-surface py-2 pl-4 pr-3 active:opacity-60"
                   >
                     <Text className="text-sm text-soft">{item.name}</Text>
+                    <CloseIcon size={12} color={colors.muted} />
                   </Pressable>
                 ))}
               </View>

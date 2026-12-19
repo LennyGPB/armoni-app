@@ -207,6 +207,23 @@ export const PencilIcon = (p: IconProps) => (
     <Path d="M14.5 5.5l4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z" />
   </Base>
 );
+export const HeartIcon = ({
+  filled = false,
+  ...p
+}: IconProps & { filled?: boolean }) => (
+  <Base {...p}>
+    <Path
+      d="M12 19.5C7 16 4 13 4 9.500A4.200 4.200 0 0 1 12 7.700 4.200 4.200 0 0 1 20 9.500C20 13 17 16 12 19.500z"
+      fill={filled ? p.color : "none"}
+    />
+  </Base>
+);
+export const TimerIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Circle cx="12" cy="13.5" r="7" />
+    <Path d="M12 9.500v4l2.500 1.500M9.500 3.500h5" />
+  </Base>
+);
 export const SparkIcon = (p: IconProps) => (
   <Base {...p}>
     <Path d="M12 4.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6zM18.5 16.5c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z" />

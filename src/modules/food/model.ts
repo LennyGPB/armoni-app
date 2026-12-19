@@ -196,11 +196,15 @@ export function dayName(day: number, weekday: "short" | "long" = "short") {
   }).format(new Date(Date.UTC(2026, 0, 4 + day)));
 }
 
-export function quantityLabel(i: {
-  quantity: number | null;
-  unit: string | null;
-}) {
-  return i.quantity
-    ? `${i.quantity}${i.unit ? ` ${i.unit}` : ""}`
-    : (i.unit ?? "");
+/** « 1,5 kg » ; `factor` : pour plus ou moins de personnes que la recette. */
+export function quantityLabel(
+  i: { quantity: number | null; unit: string | null },
+  factor = 1,
+) {
+  if (!i.quantity) return i.unit ?? "";
+  const value = i.quantity * factor;
+  const amount = new Intl.NumberFormat(deviceLocale, {
+    maximumFractionDigits: value >= 10 ? 0 : value >= 1 ? 1 : 2,
+  }).format(value);
+  return `${amount}${i.unit ? ` ${i.unit}` : ""}`;
 }

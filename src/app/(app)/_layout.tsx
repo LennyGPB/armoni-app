@@ -31,6 +31,7 @@ const GUARDED = [
   "food/shopping",
   "food/favorites",
   "food/recipe/[mealId]",
+  "food/cook/[mealId]",
   "travel/index",
   "travel/new",
   "travel/edit",
