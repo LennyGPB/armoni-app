@@ -138,6 +138,16 @@ export function useReadingMutation<V>(request: (vars: V) => Promise<unknown>) {
   });
 }
 
+/** Commence un livre (il passe « En cours ») ; déjà lu, il repart de zéro. */
+export function useStartReading() {
+  return useReadingMutation(
+    ({ bookId, again }: { bookId: string; again: boolean }) =>
+      again
+        ? readingAction("updateProgress", { bookId, page: null, percent: 0 })
+        : readingAction("setReadingStatus", { bookId, status: "READING" }),
+  );
+}
+
 export const searchCatalog = (query: string) =>
   rpc<CatalogSuggestion[]>("reading", "searchCatalog", query);
 

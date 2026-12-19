@@ -16,6 +16,7 @@ import {
   readingAction,
   useBook,
   useReadingMutation,
+  useStartReading,
   type BookNote,
   type BookPage,
   type ReadingStatus,
@@ -65,6 +66,8 @@ export default function BookScreen() {
     }),
   );
 
+  const start = useStartReading();
+
   const userBook = data?.userBook ?? null;
 
   return (
@@ -111,7 +114,16 @@ export default function BookScreen() {
                   ? own.resume
                   : own.start
             }
-            onPress={() => router.push(`/reading/session/${bookId}` as Href)}
+            loading={start.isPending}
+            onPress={() => {
+              if (userBook.status === "READING")
+                return router.push(`/reading/session/${bookId}` as Href);
+              // Commencer n'est pas avoir lu : retour à Lecture, le livre y est « En cours ».
+              start.mutate(
+                { bookId, again: userBook.status === "READ" },
+                { onSuccess: () => router.dismissTo("/reading" as Href) },
+              );
+            }}
           />
         )
       }

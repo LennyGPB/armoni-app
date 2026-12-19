@@ -72,9 +72,8 @@ function Session({ bookId, data }: { bookId: string; data: BookPage }) {
   const t = useReadingT();
   const own = useReadingOwnT();
   const { colors } = useTheme();
-  // Un livre déjà lu qu'on rouvre : on repart de la première page.
-  const [again] = useState(data.userBook?.status === "READ");
-  const [current] = useState(again ? 0 : (data.userBook?.progressPages ?? 0));
+  // Figé : la fiche se recharge après l'enregistrement.
+  const [current] = useState(data.userBook?.progressPages ?? 0);
   const [step, setStep] = useState<"read" | "page" | "done">("read");
   const [page, setPage] = useState(current);
   const [noting, setNoting] = useState(false);

@@ -12,6 +12,7 @@ import {
   readingAction,
   useReading,
   useReadingMutation,
+  useStartReading,
   type LibraryEntry,
   type Recommendation,
 } from "@/modules/reading/model";
@@ -48,6 +49,8 @@ export default function ReadingScreen() {
   const { data, isPending, isError, refetch, isRefetching } = useReading();
   const [adding, setAdding] = useState(false);
 
+  const start = useStartReading();
+
   const library = data?.library ?? [];
   const reading = library.filter((e) => e.status === "READING");
   // Rien en cours : les prochains de la liste, prêts à commencer.
@@ -66,10 +69,27 @@ export default function ReadingScreen() {
       onRefresh={() => void refetch()}
       footer={
         shown ? (
-          <LiquidButton
-            label={started ? own.resume : own.start}
-            onPress={() => router.push(`/reading/session/${shown.id}` as Href)}
-          />
+          <View className="gap-3">
+            {start.isError ? (
+              <Text className="text-center text-sm text-danger">
+                {t.errors.generic}
+              </Text>
+            ) : null}
+            <LiquidButton
+              label={started ? own.resume : own.start}
+              // Jusqu'à ce que la page montre le livre « En cours ».
+              loading={start.isPending || (start.isSuccess && isRefetching)}
+              onPress={() => {
+                if (started)
+                  return router.push(`/reading/session/${shown.id}` as Href);
+                // Le livre passe « En cours » : la page se met à jour sur place.
+                start.mutate(
+                  { bookId: shown.id, again: false },
+                  { onSuccess: () => setIndex(0) },
+                );
+              }}
+            />
+          </View>
         ) : null
       }
     >
