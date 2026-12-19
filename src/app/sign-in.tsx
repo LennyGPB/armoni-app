@@ -55,7 +55,7 @@ type Mode = "signIn" | "signUp";
  */
 export default function SignInScreen() {
   const t = useT();
-  const { signInWithApple } = useAuth();
+  const { signInWithApple, signInWithGoogle } = useAuth();
   const [mode, setMode] = useState<Mode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -113,7 +113,7 @@ export default function SignInScreen() {
               ? void run(signInWithApple)
               : setError(t.auth.errors.apple_not_configured)
           }
-          onGoogle={() => setError(t.auth.errors.google_not_configured)}
+          onGoogle={() => void run(signInWithGoogle)}
           error={error}
           pending={pending}
         />

@@ -20,6 +20,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - `src/lib/auth.tsx` : session, `useAuth()` ; React Query pour toutes les données serveur.
 - `src/i18n` : textes FR/EN (`useT()`).
 - `src/app/sign-in.tsx` + `src/auth` : connexion en deux temps. Accueil (`brain-scene.tsx` : l'entité reliée à ses six modules, qui lui envoient leur matière tour à tour ; créer un compte, se connecter, Apple et Google en deux gouttes reliées), puis email et mot de passe (`auth-field.tsx`), bouton posé sur le clavier.
+- Google (`src/auth/google.ts`) : fenêtre native Android, jeton vérifié par `POST /auth/google`. `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (.env) = client « Web » ; le client « Android » (package + SHA-1 de la clé de signature) est dans la console Google : en ajouter un pour la clé du Play Store. iOS : client iOS + plugin `iosUrlScheme` à faire.
 - `src/onboarding` : modèle (étapes, modules, questions ; miroir de ../armoni-api/src/modules/registry.ts), écrans et champs. Textes : src/i18n/onboarding-messages.ts (repris de fluid-web).
 - `src/onboarding/welcome.tsx` : accueil de l'onboarding (promesse en deux temps + démo : une phrase devient une goutte, l'entité l'avale et montre le module). Textes propres : src/i18n/welcome-messages.ts.
 - `src/onboarding/tone-field.tsx` : choix du ton (aussi dans le Profil) : l'entité redit son message dans le ton touché, avec son allure ; fil liquide du ton choisi à la bulle.

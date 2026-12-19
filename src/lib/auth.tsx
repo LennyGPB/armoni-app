@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { googleIdToken } from "@/auth/google";
 import { deviceLocale, deviceTimeZone } from "@/i18n";
 import { cancelReminders } from "@/notifications/schedule";
 import {
@@ -42,6 +43,7 @@ type AuthValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signInWithApple: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   /** Efface le compte et toutes ses données, puis revient à la connexion. */
   deleteAccount: () => Promise<void>;
@@ -138,6 +140,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               idToken: credential.identityToken,
               ...(name ? { name } : {}),
             },
+          }),
+        );
+      },
+      signInWithGoogle: async () => {
+        const idToken = await googleIdToken();
+        if (!idToken) return;
+        await start(
+          await api<TokenPair>("/auth/google", {
+            method: "POST",
+            auth: false,
+            body: { idToken },
           }),
         );
       },
