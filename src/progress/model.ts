@@ -13,10 +13,12 @@ import {
   FoodIcon,
   LeafIcon,
   ListIcon,
+  MoonIcon,
   PlaneIcon,
   RepeatIcon,
   SmileIcon,
   WalletIcon,
+  type IconComponent,
 } from "@/ui/icons";
 
 import { SparkIcon, StarIcon } from "./icons";
@@ -144,3 +146,18 @@ export const BADGE_ICONS = {
 
 export const badgeTone = (tone: BadgeView["tone"]): ModuleTone | "entity" =>
   tone === "accent" ? "entity" : tone;
+
+/** Une quête porte la couleur et l'icône de son module. */
+export const QUEST_LOOK: Record<
+  QuestMetric,
+  { tone: ModuleTone | "entity"; icon: IconComponent }
+> = {
+  READING_DAYS: { tone: "read", icon: BookIcon },
+  WORKOUTS: { tone: "sport", icon: DumbbellIcon },
+  HABIT_CHECKS: { tone: "routine", icon: RepeatIcon },
+  MEALS_COOKED: { tone: "food", icon: FoodIcon },
+  TASKS_DONE: { tone: "entity", icon: ListIcon },
+  CHECKINS: { tone: "entity", icon: MoonIcon },
+  ACTIVE_DAYS: { tone: "entity", icon: BoltIcon },
+  NO_SPEND_WEEKEND: { tone: "budget", icon: WalletIcon },
+};

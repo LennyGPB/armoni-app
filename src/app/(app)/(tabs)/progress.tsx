@@ -9,14 +9,17 @@ import Animated, {
   LinearTransition,
 } from "react-native-reanimated";
 
-import { BlobCheck, HomeBlock, LinkedBlocks } from "@/home/blob";
+import { HomeBlock, LinkedBlocks, useToneColor } from "@/home/blob";
 import { deviceLocale, useT } from "@/i18n";
 import { useProgressT } from "@/i18n/progress-messages";
-import { HistoryIcon, SparkIcon, StarIcon } from "@/progress/icons";
-import { BadgeDrop, LiquidBar } from "@/progress/liquid";
+import { SparkIcon, StarIcon } from "@/progress/icons";
+import { LiquidTube, TonePill } from "@/modules/routines/liquid-parts";
+import { BadgeDrop, Beads, LevelDrop } from "@/progress/liquid";
 import {
+  badgeTone,
   fmt,
   PROGRESS_KEY,
+  QUEST_LOOK,
   questGoal,
   questTitle,
   useProgress,
@@ -25,15 +28,15 @@ import {
   type QuestView,
 } from "@/progress/model";
 import { useTheme } from "@/theme/theme";
-import { Entity } from "@/ui/entity";
 import { GlassSheet } from "@/ui/glass-sheet";
-import { BoltIcon, ListIcon } from "@/ui/icons";
+import { CheckIcon, ChevronDownIcon, ListIcon } from "@/ui/icons";
 import { Screen } from "@/ui/screen";
 import { Skeleton } from "@/ui/skeleton";
+import { ThreadList } from "@/ui/thread-list";
 
 type Data = NonNullable<ReturnType<typeof useProgress>["data"]>;
 
-/** Progression (comme le web) : niveau et titre, puis quêtes, série, badges, XP des 7 jours reliés. */
+/** Progression : le niveau qui se remplit, puis quêtes, série et badges reliés. */
 export default function ProgressTab() {
   const tabs = useT();
   const client = useQueryClient();
@@ -52,9 +55,8 @@ export default function ProgressTab() {
       {isPending ? (
         <View className="gap-10">
           <View className="items-center gap-4 pt-2">
-            <Skeleton width={128} height={128} />
+            <Skeleton width={176} height={176} />
             <Skeleton width={192} height={32} />
-            <Skeleton width="100%" height={16} />
           </View>
           <View className="h-40 rounded-4xl border border-fg/12" />
           <View className="h-56 rounded-4xl border border-fg/12" />
@@ -75,7 +77,6 @@ export default function ProgressTab() {
                   today={data.today}
                 />,
                 <Badges key="b" badges={data.badges} onOpen={setBadge} />,
-                <Week key="w" week={data.week} today={data.today} />,
               ]}
             </LinkedBlocks>
           </Animated.View>
@@ -93,46 +94,28 @@ function Header({ data }: { data: Data }) {
   return (
     <Animated.View
       entering={FadeInDown.duration(350)}
-      className="items-center gap-3"
+      className="items-center gap-5"
     >
-      <View className="size-32 items-center justify-center">
-        {/* Une goutte pâle derrière l'entité. */}
-        <View
-          className="absolute size-32 bg-accent/8"
-          style={{
-            borderTopLeftRadius: 74,
-            borderTopRightRadius: 54,
-            borderBottomRightRadius: 70,
-            borderBottomLeftRadius: 58,
-          }}
-        />
-        <Entity size={80} lively>
-          <View>
-            <View style={{ position: "absolute", left: 1, top: 2 }}>
-              <BoltIcon size={36} color="rgba(0,0,0,0.25)" />
-            </View>
-            <BoltIcon size={36} color="rgba(255,255,255,0.9)" />
-          </View>
-        </Entity>
-      </View>
-      <View className="items-center gap-1">
-        <Text className="font-semibold text-xs uppercase tracking-[2.4px] text-accent">
-          {fmt(t.level, { level: level.level })}
-        </Text>
-        <Text className="text-center font-display text-3xl tracking-tight text-fg">
+      <LevelDrop
+        level={level.level}
+        ratio={level.max ? 1 : level.ratio}
+        caption={fmt(t.level, { level: "" }).trim()}
+        label={fmt(t.level, { level: level.level })}
+      />
+      <View className="items-center gap-1.5">
+        <Text className="text-center font-display text-[32px] leading-10 tracking-tight text-fg">
           {data.title ?? t.titles.fallback[data.tier]}
         </Text>
-      </View>
-      <View className="w-full max-w-sm gap-2">
-        <LiquidBar ratio={level.ratio} />
-        <Text className="text-center text-xs text-muted">
+        <Text className="text-center font-semibold text-sm text-accent">
           {level.max
             ? t.maxLevel
             : fmt(t.xpLeft, { xp: level.left, level: level.level + 1 })}
-          {data.nextThemeLevel
-            ? ` · ${fmt(t.rewards.nextTheme, { level: data.nextThemeLevel })}`
-            : ""}
         </Text>
+        {data.nextThemeLevel ? (
+          <Text className="text-center text-sm text-muted">
+            {fmt(t.rewards.nextTheme, { level: data.nextThemeLevel })}
+          </Text>
+        ) : null}
       </View>
     </Animated.View>
   );
@@ -163,7 +146,11 @@ function Quests({
         <Text className="pb-3 pt-3 text-sm text-muted">{t.quests.empty}</Text>
       ) : (
         <View className="gap-1 pb-3 pt-2">
-          {quests.map((q) => (
+          {/* Ce qui reste à faire en haut. */}
+          {[
+            ...quests.filter((q) => !q.state.done && !q.state.failed),
+            ...quests.filter((q) => q.state.done || q.state.failed),
+          ].map((q) => (
             <QuestRow key={q.id} quest={q} onPress={() => onOpen(q)} />
           ))}
         </View>
@@ -172,7 +159,7 @@ function Quests({
   );
 }
 
-/** Une quête à plat : objectif, récompense, jauge dessous ; réussie, une ligne cochée. */
+/** Une quête : la bulle de son module, et une perle par pas ; les pas faits se relient. */
 function QuestRow({
   quest,
   onPress,
@@ -182,51 +169,45 @@ function QuestRow({
 }) {
   const t = useProgressT();
   const { state } = quest;
-  const reward = (
-    <Text className="font-semibold text-xs text-accent">
-      {fmt(t.quests.reward, { xp: quest.xp })}
-    </Text>
-  );
-  if (state.done)
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${questTitle(t, quest)} · ${t.quests.done}`}
-        onPress={onPress}
-        className="-ml-2 flex-row items-center gap-1 active:opacity-70"
-      >
-        <BlobCheck tone="entity" done />
-        <Text
-          numberOfLines={1}
-          className="flex-1 text-sm text-muted line-through"
-        >
-          {questGoal(t, quest)}
-        </Text>
-        {reward}
-      </Pressable>
-    );
+  const { tone, icon } = QUEST_LOOK[quest.metric];
+  const color = useToneColor(tone);
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${questTitle(t, quest)} · ${
+        state.done
+          ? t.quests.done
+          : state.failed
+            ? t.quests.failed
+            : `${state.value}/${state.target}`
+      }`}
       onPress={onPress}
-      className={`gap-2 py-2 active:opacity-70 ${state.failed ? "opacity-55" : ""}`}
+      className={`flex-row items-center gap-3.5 py-2.5 active:opacity-60 ${state.failed ? "opacity-50" : ""}`}
     >
-      <View className="flex-row items-baseline justify-between gap-3">
-        <Text numberOfLines={1} className="flex-1 font-medium text-sm text-fg">
-          {questGoal(t, quest)}
-        </Text>
-        {reward}
-      </View>
-      <View className="flex-row items-center gap-3">
-        <View className="flex-1">
-          <LiquidBar
-            ratio={state.value / Math.max(1, state.target)}
-            size="sm"
+      <BubbleIcon tone={tone} icon={state.done ? CheckIcon : icon} size={44} />
+      <View className="flex-1 gap-2">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text
+            numberOfLines={2}
+            className={`flex-1 font-medium text-base leading-snug ${state.done ? "text-muted line-through" : "text-fg"}`}
+          >
+            {questGoal(t, quest)}
+          </Text>
+          <TonePill
+            label={fmt(t.quests.reward, { xp: quest.xp })}
+            color={color}
           />
         </View>
-        <Text className="text-xs text-muted">
-          {state.failed ? t.quests.failed : `${state.value}/${state.target}`}
-        </Text>
+        {state.failed ? (
+          <Text className="text-sm text-muted">{t.quests.failed}</Text>
+        ) : state.done ? null : (
+          <Beads
+            value={state.value}
+            target={state.target}
+            color={color}
+            label={questGoal(t, quest)}
+          />
+        )}
       </View>
     </Pressable>
   );
@@ -249,7 +230,9 @@ const weekday = (day: string, width: "narrow" | "long") =>
     timeZone: "UTC",
   }).format(new Date(`${day}T12:00:00Z`));
 
-/** La série : les 7 derniers jours en perles reliées, et les jokers du mois. */
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** La série : les 7 derniers jours en perles reliées (touche un jour : son XP), et les jokers. */
 function Streak({
   streak,
   week,
@@ -261,6 +244,10 @@ function Streak({
 }) {
   const t = useProgressT();
   const { colors } = useTheme();
+  /** Jour touché. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const shown = week.find((d) => d.day === picked);
+  const total = week.reduce((sum, d) => sum + d.xp, 0);
   // Jours que la série traverse : un jour vide au milieu a été couvert par un joker.
   const held = new Set<string>();
   let left = streak.current;
@@ -285,35 +272,26 @@ function Streak({
               })}
             </Text>
           </View>
+        ) : total > 0 ? (
+          <TonePill
+            label={fmt(t.feedback.gain, { xp: total })}
+            color={colors.accent}
+          />
         ) : null
       }
     >
-      <View className="flex-row items-end justify-between gap-4 pb-3 pt-3">
-        <View className="flex-1 gap-1">
+      <View className="pb-3 pt-3">
+        <View className="gap-1">
           <Text className="font-display text-3xl tracking-tight text-fg">
             {fmt(t.streak.days, { count: streak.current })}
           </Text>
           <Text className="text-sm text-soft">
-            {streak.todayActive ? t.streak.todayDone : t.streak.todayPending}
+            {shown
+              ? `${capital(weekday(shown.day, "long"))} : ${fmt(t.feedback.gain, { xp: shown.xp })}`
+              : streak.todayActive
+                ? t.streak.todayDone
+                : t.streak.todayPending}
           </Text>
-        </View>
-        <View
-          className="flex-row items-center gap-1.5 pb-1"
-          accessible
-          accessibilityLabel={fmt(t.streak.jokers, {
-            count: streak.jokersLeft,
-          })}
-        >
-          {Array.from({ length: streak.jokersPerMonth }, (_, i) =>
-            i < streak.jokersLeft ? (
-              <BubbleIcon key={i} tone="entity" icon={HeartIcon} size={28} />
-            ) : (
-              <View
-                key={i}
-                style={{ ...JOKER_SHAPE, borderColor: `${colors.fg}26` }}
-              />
-            ),
-          )}
         </View>
       </View>
       <WeekThread
@@ -330,14 +308,30 @@ function Streak({
                 : held.has(day)
                   ? "bridge"
                   : "rest",
-          today: day === today,
+          today: picked ? day === picked : day === today,
         }))}
+        onPress={(day) => setPicked(picked === day ? null : day)}
       />
+      <View className="mt-2 flex-row items-center gap-2 border-t border-fg/8 pb-1 pt-3">
+        {Array.from({ length: streak.jokersPerMonth }, (_, i) =>
+          i < streak.jokersLeft ? (
+            <BubbleIcon key={i} tone="entity" icon={HeartIcon} size={28} />
+          ) : (
+            <View
+              key={i}
+              style={{ ...JOKER_SHAPE, borderColor: `${colors.fg}26` }}
+            />
+          ),
+        )}
+        <Text className="ml-1 text-sm text-muted">
+          {fmt(t.streak.jokers, { count: streak.jokersLeft })}
+        </Text>
+      </View>
     </HomeBlock>
   );
 }
 
-/** Badges : obtenus d'abord, puis les plus avancés ; les 3 suivants, le reste en dépliant. */
+/** Badges : ceux obtenus, le prochain en grand, et tout le reste en dépliant. */
 function Badges({
   badges,
   onOpen,
@@ -346,111 +340,101 @@ function Badges({
   onOpen: (badge: BadgeView) => void;
 }) {
   const t = useProgressT();
+  const { colors } = useTheme();
   const [all, setAll] = useState(false);
-  const earned = badges.filter((b) => b.earned).length;
-  const sorted = [...badges].sort(
-    (a, b) =>
-      Number(b.earned) - Number(a.earned) ||
-      b.value / Math.max(1, b.target) - a.value / Math.max(1, a.target),
-  );
-  const shown = all ? sorted : sorted.slice(0, earned + 3);
+  const earned = badges.filter((b) => b.earned);
+  const locked = badges
+    .filter((b) => !b.earned)
+    .sort(
+      (a, b) =>
+        b.value / Math.max(1, b.target) - a.value / Math.max(1, a.target),
+    );
+  const next = locked.at(0);
+  const shown = all ? [...earned, ...locked.slice(1)] : earned;
   return (
     <HomeBlock
       tone="entity"
       icon={StarIcon}
       title={t.badges.title}
       aside={
-        <Text className="text-sm text-muted">
-          {fmt(t.badges.count, { count: earned, total: badges.length })}
-        </Text>
+        <TonePill
+          label={`${earned.length}/${badges.length}`}
+          color={colors.accent}
+        />
       }
     >
-      <Animated.View
-        layout={LinearTransition}
-        className="flex-row flex-wrap gap-y-4 pb-1 pt-3"
-      >
-        {shown.map((b) => (
-          <Pressable
-            key={b.key}
-            accessibilityRole="button"
-            onPress={() => onOpen(b)}
-            className="w-1/4 items-center gap-1.5 active:opacity-70"
-          >
-            <BadgeDrop badge={b} />
-            <Text
-              numberOfLines={2}
-              className={`text-center font-medium text-[11px] leading-tight ${b.earned ? "text-fg" : "text-muted"}`}
+      {next ? <NextBadge badge={next} onPress={() => onOpen(next)} /> : null}
+      {shown.length > 0 ? (
+        <Animated.View
+          layout={LinearTransition}
+          className="flex-row flex-wrap gap-y-4 pb-2 pt-2"
+        >
+          {shown.map((b) => (
+            <Pressable
+              key={b.key}
+              accessibilityRole="button"
+              onPress={() => onOpen(b)}
+              className="w-1/4 items-center gap-1.5 active:opacity-70"
             >
-              {t.badges.items[b.key].name}
-            </Text>
-          </Pressable>
-        ))}
-      </Animated.View>
-      {sorted.length > earned + 3 ? (
+              <BadgeDrop badge={b} />
+              <Text
+                numberOfLines={2}
+                className={`text-center font-medium text-xs leading-tight ${b.earned ? "text-fg" : "text-muted"}`}
+              >
+                {t.badges.items[b.key].name}
+              </Text>
+            </Pressable>
+          ))}
+        </Animated.View>
+      ) : null}
+      {locked.length > 1 ? (
         <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: all }}
           onPress={() => setAll((v) => !v)}
           hitSlop={8}
-          className="self-start py-2"
+          className="flex-row items-center gap-1.5 self-center py-3 active:opacity-60"
         >
-          <Text className="font-medium text-sm text-muted">
+          <Text className="font-semibold text-sm text-accent">
             {all ? t.badges.less : t.badges.all}
           </Text>
+          <View style={{ transform: [{ rotate: all ? "180deg" : "0deg" }] }}>
+            <ChevronDownIcon size={14} color={colors.accent} />
+          </View>
         </Pressable>
       ) : null}
     </HomeBlock>
   );
 }
 
-/** Les 7 derniers jours : une colonne de liquide par jour, le total en face. */
-function Week({
-  week,
-  today,
+/** Le badge le plus proche : ce qu'il demande, et où on en est. */
+function NextBadge({
+  badge,
+  onPress,
 }: {
-  week: { day: string; xp: number }[];
-  today: string;
+  badge: BadgeView;
+  onPress: () => void;
 }) {
   const t = useProgressT();
-  const { colors } = useTheme();
-  const total = week.reduce((sum, d) => sum + d.xp, 0);
-  const max = Math.max(1, ...week.map((d) => d.xp));
+  const color = useToneColor(badgeTone(badge.tone));
+  const { name, desc } = t.badges.items[badge.key];
   return (
-    <HomeBlock
-      tone="entity"
-      icon={HistoryIcon}
-      title={t.history.title}
-      aside={
-        total > 0 ? (
-          <Text className="font-semibold text-sm text-accent">
-            {fmt(t.feedback.gain, { xp: total })}
-          </Text>
-        ) : null
-      }
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      className="flex-row items-center gap-4 py-3 active:opacity-60"
     >
-      {total === 0 ? (
-        <Text className="pb-2 pt-3 text-sm text-muted">{t.history.empty}</Text>
-      ) : (
-        <View className="h-32 flex-row items-end gap-2 pb-2 pt-4">
-          {week.map(({ day, xp }) => (
-            <View key={day} className="h-full flex-1 items-center gap-1.5">
-              <View className="w-full flex-1 justify-end overflow-hidden rounded-full bg-fg/6">
-                <View
-                  className="w-full rounded-full"
-                  style={{
-                    height: `${Math.round((xp / max) * 100)}%`,
-                    backgroundColor: colors.accent,
-                  }}
-                />
-              </View>
-              <Text
-                className={`text-[11px] uppercase ${day === today ? "font-semibold text-fg" : "text-muted"}`}
-              >
-                {weekday(day, "narrow")}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </HomeBlock>
+      <BadgeDrop badge={badge} size={84} />
+      <View className="flex-1 gap-1">
+        <Text className="font-display text-xl tracking-tight text-fg">
+          {name}
+        </Text>
+        <Text className="text-sm text-soft">{desc}</Text>
+        <Text className="font-semibold text-sm" style={{ color }}>
+          {fmt(t.badges.progress, { value: badge.value, target: badge.target })}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 
@@ -462,7 +446,7 @@ function QuestSheet({
   onClose: () => void;
 }) {
   const t = useProgressT();
-  const { colors } = useTheme();
+  const color = useToneColor(quest ? QUEST_LOOK[quest.metric].tone : "entity");
   const detail = useQuestDetail(quest?.id ?? null);
   const day = (d: string) =>
     new Intl.DateTimeFormat(deviceLocale, {
@@ -474,27 +458,30 @@ function QuestSheet({
   return (
     <GlassSheet open={quest !== null} onClose={onClose}>
       {quest ? (
-        <View className="gap-4 p-6">
+        <View className="gap-5 pb-2">
           <View className="gap-1">
             <Text className="font-display text-2xl text-fg">
               {questTitle(t, quest)}
             </Text>
             <Text className="text-base text-soft">{questGoal(t, quest)}</Text>
           </View>
-          <View className="flex-row items-center gap-3">
-            <View className="flex-1">
-              <LiquidBar
-                ratio={quest.state.value / Math.max(1, quest.state.target)}
-                color={colors.accent}
-              />
-            </View>
-            <Text className="text-sm font-semibold text-accent">
-              {quest.state.done
-                ? `${t.quests.done} · ${fmt(t.quests.reward, { xp: quest.xp })}`
-                : quest.state.failed
-                  ? t.quests.failed
-                  : `${quest.state.value}/${quest.state.target} · ${fmt(t.quests.reward, { xp: quest.xp })}`}
-            </Text>
+          <View className="flex-row items-center justify-between gap-3">
+            <Beads
+              value={quest.state.value}
+              target={quest.state.target}
+              color={color}
+              label={questGoal(t, quest)}
+            />
+            <TonePill
+              color={color}
+              label={
+                quest.state.done
+                  ? `${t.quests.done} · ${fmt(t.quests.reward, { xp: quest.xp })}`
+                  : quest.state.failed
+                    ? t.quests.failed
+                    : fmt(t.quests.reward, { xp: quest.xp })
+              }
+            />
           </View>
           <Text className="text-sm text-muted">
             {t.quests.howItCounts[quest.metric]}
@@ -511,22 +498,30 @@ function QuestSheet({
                   {t.quests.detail.nothingYet}
                 </Text>
               ) : (
-                detail.data.counted.slice(0, 8).map((item, i) => (
-                  <View
-                    key={`${item.day}-${i}`}
-                    className="flex-row items-center gap-3"
-                  >
-                    <Text numberOfLines={1} className="flex-1 text-sm text-fg">
-                      {item.label ??
-                        (item.source
-                          ? (t.history.sources as Record<string, string>)[
-                              item.source
-                            ]
-                          : day(item.day))}
-                    </Text>
-                    <Text className="text-xs text-muted">{day(item.day)}</Text>
-                  </View>
-                ))
+                <ThreadList
+                  color={color}
+                  items={detail.data.counted.slice(0, 6).map((item, i) => ({
+                    key: `${item.day}-${i}`,
+                    content: (
+                      <View className="flex-row items-baseline gap-3">
+                        <Text
+                          numberOfLines={1}
+                          className="flex-1 text-base text-fg"
+                        >
+                          {item.label ??
+                            (item.source
+                              ? (t.history.sources as Record<string, string>)[
+                                  item.source
+                                ]
+                              : day(item.day))}
+                        </Text>
+                        <Text className="text-xs text-muted">
+                          {day(item.day)}
+                        </Text>
+                      </View>
+                    ),
+                  }))}
+                />
               )}
             </View>
           ) : null}
@@ -544,11 +539,11 @@ function BadgeSheet({
   onClose: () => void;
 }) {
   const t = useProgressT();
-  const { colors } = useTheme();
+  const color = useToneColor(badge ? badgeTone(badge.tone) : "entity");
   return (
     <GlassSheet open={badge !== null} onClose={onClose}>
       {badge ? (
-        <View className="items-center gap-4 p-6">
+        <View className="items-center gap-4 pb-2">
           <BadgeDrop badge={badge} size={96} />
           <View className="items-center gap-1">
             <Text className="font-display text-2xl text-fg">
@@ -559,7 +554,7 @@ function BadgeSheet({
             </Text>
           </View>
           {badge.earned ? (
-            <Text className="text-sm font-medium text-accent">
+            <Text className="text-sm font-medium" style={{ color }}>
               {badge.unlockedAt
                 ? fmt(t.badges.earnedOn, {
                     date: new Intl.DateTimeFormat(deviceLocale, {
@@ -571,10 +566,11 @@ function BadgeSheet({
                 : t.quests.done}
             </Text>
           ) : (
-            <View className="w-full gap-2">
-              <LiquidBar
-                ratio={badge.value / Math.max(1, badge.target)}
-                color={colors.accent}
+            <View className="w-full gap-4 pt-2">
+              <LiquidTube
+                percent={(badge.value / Math.max(1, badge.target)) * 100}
+                color={color}
+                label={t.badges.items[badge.key].name}
               />
               <Text className="text-center text-xs text-muted">
                 {fmt(t.badges.progress, {
