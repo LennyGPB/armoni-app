@@ -1,7 +1,7 @@
-import { OutlineNeck } from "@/ui/neck";
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Fragment } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { deviceLocale } from "@/i18n";
@@ -13,7 +13,8 @@ import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { ArrowRightIcon } from "@/ui/icons";
 import { Liquid } from "@/ui/liquid";
-import { SkeletonCard } from "@/ui/skeleton";
+import { NECK, OutlineNeck } from "@/ui/neck";
+import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 
 /** Données renvoyées par GET /views/cards (une entrée par module actif). */
 type CardData = {
@@ -316,10 +317,126 @@ function ModuleCard({
   );
 }
 
-/** Les cartes des modules actifs, dans l'ordre de l'utilisateur. */
-export function ModuleCards() {
+const TILE_WIDTH = 152;
+const TILE_HEIGHT = 152;
+
+/** Version compacte pour l'accueil : la bulle, le chiffre, et l'essentiel en deux lignes. */
+function ModuleTile({
+  moduleKey,
+  view,
+}: {
+  moduleKey: ModuleKey;
+  view: CardView;
+}) {
+  const { colors } = useTheme();
+  const def = MODULES[moduleKey];
+  const tone = colors[def.tone];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[view.label, view.title, view.figure]
+        .filter(Boolean)
+        .join(" : ")}
+      onPress={() => router.push(view.href)}
+      className="justify-between overflow-hidden rounded-4xl p-4 active:opacity-80"
+      style={{
+        width: TILE_WIDTH,
+        height: TILE_HEIGHT,
+        borderWidth: 1,
+        borderColor: `${tone}55`,
+      }}
+    >
+      {view.fill !== undefined ? (
+        <Liquid fill={view.fill} color={tone} />
+      ) : null}
+      <View className="flex-row items-center justify-between">
+        <View style={{ opacity: view.muted ? 0.6 : 1 }}>
+          <BubbleIcon tone={def.tone} icon={def.icon} size={44} />
+        </View>
+        {view.figure ? (
+          <Text
+            numberOfLines={1}
+            className="font-display text-lg"
+            style={{ color: tone }}
+          >
+            {view.figure}
+          </Text>
+        ) : null}
+      </View>
+      <View className="gap-0.5">
+        <Text
+          numberOfLines={1}
+          className="font-semibold text-xs"
+          style={{ color: tone }}
+        >
+          {view.label}
+        </Text>
+        <Text
+          numberOfLines={2}
+          className={`font-medium text-sm leading-[18px] ${view.muted ? "text-soft" : "text-fg"}`}
+        >
+          {view.title}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+/** Modules actifs, dans l'ordre de l'utilisateur. */
+function useCardViews() {
   const t = useModuleCardsT();
   const { data, isPending } = useCards();
+  const cards = (data?.cards ?? [])
+    .map((card) => ({ key: card.key, view: describe(card, t) }))
+    .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null);
+  return { cards, isPending };
+}
+
+/** Accueil : les modules en petites tuiles reliées, à faire glisser. */
+export function ModuleSlider() {
+  const { cards, isPending } = useCardViews();
+  if (isPending)
+    return (
+      <View className="flex-row overflow-hidden" style={{ gap: NECK }}>
+        {[0, 1, 2].map((i) => (
+          <Skeleton
+            key={i}
+            width={TILE_WIDTH}
+            height={TILE_HEIGHT}
+            radius={32}
+          />
+        ))}
+      </View>
+    );
+  if (cards.length === 0) return null;
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      decelerationRate="fast"
+      snapToInterval={TILE_WIDTH + NECK}
+      // Jusqu'aux bords de l'écran (marge de `Screen` : 20).
+      style={{ marginHorizontal: -20 }}
+      contentContainerStyle={{ paddingHorizontal: 20 }}
+    >
+      {cards.map((card, i) => (
+        <Fragment key={card.key}>
+          {i > 0 ? (
+            // L'attache, recentrée sur la hauteur d'une tuile.
+            <View style={{ marginTop: (TILE_HEIGHT - 112) / 2 - 44 }}>
+              <OutlineNeck side />
+            </View>
+          ) : null}
+          <ModuleTile moduleKey={card.key} view={card.view} />
+        </Fragment>
+      ))}
+    </ScrollView>
+  );
+}
+
+/** Onglet Modules : les cartes en grand. */
+export function ModuleCards() {
+  const { cards, isPending } = useCardViews();
   if (isPending)
     return (
       <View className="gap-3">
@@ -327,9 +444,6 @@ export function ModuleCards() {
         <SkeletonCard lines={1} />
       </View>
     );
-  const cards = (data?.cards ?? [])
-    .map((card) => ({ key: card.key, view: describe(card, t) }))
-    .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null);
   if (cards.length === 0) return null;
   return (
     <View>

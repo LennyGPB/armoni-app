@@ -12,7 +12,7 @@ import { useT } from "@/i18n";
 import { useModuleCardsT } from "@/i18n/module-cards-messages";
 import { useReviewT } from "@/i18n/review-messages";
 import { rpcOk } from "@/lib/rpc";
-import { CARDS_KEY, ModuleCards } from "@/modules/cards";
+import { CARDS_KEY, ModuleSlider } from "@/modules/cards";
 import { PROGRESS_KEY } from "@/progress/model";
 import { useTheme } from "@/theme/theme";
 import { ArrowRightIcon } from "@/ui/icons";
@@ -199,7 +199,7 @@ export default function HomeScreen() {
               </Text>
             </Pressable>
           </View>
-          <ModuleCards />
+          <ModuleSlider />
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(280).duration(350)}>
