@@ -18,6 +18,7 @@ const GUARDED = [
   "routines/[habitId]",
   "reading/index",
   "reading/[bookId]",
+  "reading/session/[bookId]",
   "budget/index",
   "budget/more",
   "budget/month/[month]",

@@ -41,7 +41,7 @@ export function CardSlider<T>({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [first] = useState(start);
   const single = items.length === 1;
-  const width = screen - MARGIN * 2 - (single ? 0 : NECK + PEEK - MARGIN);
+  const width = screen - MARGIN * 2 - (NECK + PEEK - MARGIN);
   const step = width + NECK;
 
   useImperativeHandle(ref, () => ({
@@ -49,11 +49,13 @@ export function CardSlider<T>({
       scroll.current?.scrollTo({ x: index * step, animated: true }),
   }));
 
+  // Une seule carte : rien à faire glisser, elle prend la largeur des autres blocs.
+  if (single) return <View>{render(items[0])}</View>;
+
   return (
     <ScrollView
       ref={scroll}
       horizontal
-      scrollEnabled={!single}
       showsHorizontalScrollIndicator={false}
       decelerationRate="fast"
       snapToInterval={step}

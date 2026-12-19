@@ -26,6 +26,7 @@ export function Page({
   aside,
   children,
   footer,
+  ambient,
   refreshing = false,
   onRefresh,
 }: {
@@ -34,6 +35,8 @@ export function Page({
   aside?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** Calque derrière le haut du contenu (il défile avec lui), ex. couverture floutée. */
+  ambient?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
 }) {
@@ -61,6 +64,7 @@ export function Page({
           ) : undefined
         }
       >
+        {ambient}
         {/* Comme le web : goutte verte (retour) et titre sur la même ligne. */}
         <View className="flex-row items-center gap-4">
           <Pressable

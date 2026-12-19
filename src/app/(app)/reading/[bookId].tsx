@@ -1,18 +1,16 @@
-import { LiquidButton } from "@/ui/liquid-button";
-import { useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useState, type ReactNode } from "react";
+import { router, useLocalSearchParams, type Href } from "expo-router";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { deviceLocale } from "@/i18n";
 import { useReadingT } from "@/i18n/reading-messages";
+import { useReadingOwnT } from "@/i18n/reading-own-messages";
 import {
   fmt,
   formatDate,
-  NOTE_KIND_LABELS,
-  NOTE_KINDS,
   plainText,
   READING_STATUSES,
   readingAction,
@@ -20,31 +18,39 @@ import {
   useReadingMutation,
   type BookNote,
   type BookPage,
-  type NoteKind,
   type ReadingStatus,
 } from "@/modules/reading/model";
+import { NoteSheet } from "@/modules/reading/note-sheet";
+import { PageSheet } from "@/modules/reading/page-picker";
 import { BookCover, RatingStars } from "@/modules/reading/parts";
 import {
-  FieldBox,
   LinkedBlocks,
   LiquidTube,
+  TonePill,
 } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
-import { Button } from "@/ui/button";
-import { BareInput, ChipGroup } from "@/ui/chips";
+import { AddRow, RemoveButton } from "@/ui/add-row";
+import { ChipGroup } from "@/ui/chips";
 import { GlassSheet } from "@/ui/glass-sheet";
-import { BookIcon, CheckIcon, CloseIcon, ListIcon } from "@/ui/icons";
+import { BookIcon, ListIcon, PencilIcon } from "@/ui/icons";
+import { LiquidButton } from "@/ui/liquid-button";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
+import { ThreadList } from "@/ui/thread-list";
 import { ToneBlock } from "@/ui/tone-block";
 
-/** Fiche d'un livre : progression, statut, note, résumé, notes et citations, sessions. */
+/**
+ * Fiche d'un livre : où on en est, ce qu'on en garde, le résumé, les lectures. Le bouton du bas
+ * fait lire.
+ */
 export default function BookScreen() {
   const t = useReadingT();
+  const own = useReadingOwnT();
   const { colors } = useTheme();
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
   const { data, isPending, isError, refetch, isRefetching } = useBook(bookId);
-  const [statusOpen, setStatusOpen] = useState(false);
+  const [sheet, setSheet] = useState<"status" | "page" | "note" | null>(null);
+  const close = () => setSheet(null);
   const status = useReadingMutation((next: ReadingStatus) =>
     readingAction("setReadingStatus", { bookId, status: next }),
   );
@@ -66,6 +72,9 @@ export default function BookScreen() {
       backLabel={t.detail.back}
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
+      ambient={
+        data?.book.coverUrl ? <CoverGlow uri={data.book.coverUrl} /> : null
+      }
       aside={
         userBook ? (
           <Pressable
@@ -73,8 +82,8 @@ export default function BookScreen() {
             accessibilityLabel={fmt(t.detail.changeStatus, {
               status: t.statuses[userBook.status],
             })}
-            onPress={() => setStatusOpen(true)}
-            className={`h-10 flex-row items-center gap-2 rounded-full border border-fg/12 px-4 ${status.isPending ? "opacity-50" : ""}`}
+            onPress={() => setSheet("status")}
+            className={`h-10 flex-row items-center gap-2 rounded-full border border-fg/12 bg-bg/60 px-4 active:opacity-70 ${status.isPending ? "opacity-50" : ""}`}
           >
             <View
               className="size-2 rounded-full"
@@ -87,23 +96,32 @@ export default function BookScreen() {
         ) : null
       }
       footer={
-        data && !userBook ? (
+        !data ? null : !userBook ? (
           <LiquidButton
             label={t.detail.addToList}
             loading={addToList.isPending}
             onPress={() => addToList.mutate(undefined)}
           />
-        ) : null
+        ) : (
+          <LiquidButton
+            label={
+              userBook.status === "READ"
+                ? own.again
+                : userBook.status === "READING"
+                  ? own.resume
+                  : own.start
+            }
+            onPress={() => router.push(`/reading/session/${bookId}` as Href)}
+          />
+        )
       }
     >
       {isPending ? (
         <>
-          <View className="flex-row items-end gap-5">
-            <Skeleton width={110} height={165} radius={10} />
-            <View className="flex-1 gap-2">
-              <Skeleton width="90%" height={24} />
-              <Skeleton width="50%" height={14} />
-            </View>
+          <View className="items-center gap-4">
+            <Skeleton width={148} height={222} radius={14} />
+            <Skeleton width="70%" height={28} />
+            <Skeleton width="40%" height={14} />
           </View>
           <SkeletonCard lines={2} />
           <SkeletonCard lines={3} />
@@ -112,104 +130,57 @@ export default function BookScreen() {
         <Text className="text-base text-muted">{t.errors.generic}</Text>
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-8">
-          {/* Ambiance : la couverture floutée derrière le haut de la fiche, fondue dans le fond. */}
-          {data.book.coverUrl ? (
-            <View
-              pointerEvents="none"
-              style={{
-                position: "absolute",
-                left: -20,
-                right: -20,
-                top: -24,
-                height: 520,
-                overflow: "hidden",
-              }}
-            >
-              <Image
-                source={{ uri: data.book.coverUrl }}
-                style={{
-                  position: "absolute",
-                  left: -40,
-                  right: -40,
-                  top: -40,
-                  bottom: -40,
-                  opacity: 0.7,
-                }}
-                contentFit="cover"
-                blurRadius={40}
-                accessibilityIgnoresInvertColors
-              />
-              <LinearGradient
-                colors={[
-                  colors.bg,
-                  `${colors.bg}80`,
-                  `${colors.bg}80`,
-                  colors.bg,
-                ]}
-                locations={[0, 0.2, 0.55, 1]}
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                }}
+          <Header data={data} />
+          {userBook && (userBook.status === "READ" || userBook.rating) ? (
+            <View className="-mt-4 items-center">
+              <RatingStars
+                rating={userBook.rating}
+                disabled={rate.isPending}
+                label={(count) => fmt(t.detail.rateLabel, { count })}
+                onRate={(rating) => rate.mutate(rating)}
               />
             </View>
           ) : null}
-          <Header
-            data={data}
-            rating={
-              userBook ? (
-                <RatingStars
-                  rating={userBook.rating}
-                  disabled={rate.isPending}
-                  label={(count) => fmt(t.detail.rateLabel, { count })}
-                  onRate={(rating) => rate.mutate(rating)}
-                />
-              ) : null
-            }
-          />
           <LinkedBlocks>
-            {userBook ? (
-              <ProgressBlock
-                key={userBook.progressPages ?? -1}
-                bookId={bookId}
-                data={data}
-              />
+            {userBook?.status === "READING" ? (
+              <ProgressBlock data={data} onEdit={() => setSheet("page")} />
             ) : null}
+            <Notes notes={data.notes} onAdd={() => setSheet("note")} />
             {data.book.description ? (
               <About text={plainText(data.book.description)} />
             ) : null}
-            <Notes bookId={bookId} notes={data.notes} />
             {data.sessions.length > 0 ? (
               <ToneBlock
                 tone="read"
                 icon={ListIcon}
                 title={t.detail.sessions}
                 aside={
-                  <Text className="text-sm text-muted">
-                    {data.sessions.length}
-                  </Text>
+                  <TonePill
+                    label={String(data.sessions.length)}
+                    color={colors.read}
+                  />
                 }
               >
-                <View>
-                  {data.sessions.map((session, i) => (
-                    <View
-                      key={session.id}
-                      className={`flex-row items-center justify-between gap-3 py-3 ${i > 0 ? "border-t border-fg/8" : ""}`}
-                    >
-                      <Text className="text-sm capitalize text-fg">
-                        {formatDate(session.date)}
-                      </Text>
-                      <Text className="text-sm text-muted">
-                        {session.pages
-                          ? fmt(t.detail.sessionPages, { count: session.pages })
-                          : t.detail.sessionNoPages}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
+                <ThreadList
+                  color={colors.read}
+                  items={data.sessions.slice(0, 10).map((session) => ({
+                    key: session.id,
+                    content: (
+                      <View className="flex-row items-baseline justify-between gap-3">
+                        <Text className="flex-1 text-base capitalize text-fg">
+                          {formatDate(session.date)}
+                        </Text>
+                        <Text className="text-sm text-muted">
+                          {session.pages
+                            ? fmt(t.detail.sessionPages, {
+                                count: session.pages,
+                              })
+                            : t.detail.sessionNoPages}
+                        </Text>
+                      </View>
+                    ),
+                  }))}
+                />
               </ToneBlock>
             ) : null}
           </LinkedBlocks>
@@ -217,159 +188,150 @@ export default function BookScreen() {
       )}
 
       {userBook ? (
-        <GlassSheet open={statusOpen} onClose={() => setStatusOpen(false)}>
+        <GlassSheet open={sheet === "status"} onClose={close}>
           <Text className="font-display text-2xl text-fg">
             {t.detail.status}
           </Text>
-          <View>
-            {READING_STATUSES.map((value) => {
-              const checked = value === userBook.status;
-              return (
-                <Pressable
-                  key={value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked }}
-                  onPress={() => {
-                    setStatusOpen(false);
-                    if (!checked) status.mutate(value);
-                  }}
-                  className="h-12 flex-row items-center gap-3"
-                >
-                  <Text
-                    className={`flex-1 text-base ${checked ? "font-semibold text-fg" : "text-soft"}`}
-                  >
-                    {t.statuses[value]}
-                  </Text>
-                  {checked ? (
-                    <CheckIcon
-                      size={18}
-                      color={colors.read}
-                      strokeWidth={2.5}
-                    />
-                  ) : null}
-                </Pressable>
-              );
-            })}
-          </View>
+          <ChipGroup
+            options={READING_STATUSES.map((value) => ({
+              value,
+              label: t.statuses[value],
+            }))}
+            value={[userBook.status]}
+            onChange={(next) => {
+              const picked = READING_STATUSES.find((v) => v === next[0]);
+              close();
+              if (picked && picked !== userBook.status) status.mutate(picked);
+            }}
+          />
         </GlassSheet>
       ) : null}
+      {data && sheet === "page" ? (
+        <PageSheet bookId={bookId} data={data} onClose={close} />
+      ) : null}
+      {sheet === "note" ? <NoteSheet bookId={bookId} onClose={close} /> : null}
     </Page>
   );
 }
 
-function Header({ data, rating }: { data: BookPage; rating: ReactNode }) {
-  const t = useReadingT();
+/**
+ * La couverture floutée derrière le haut de la fiche. Fondue avant l'endroit où commence le
+ * dégradé du fond : plus bas, son bord se verrait.
+ */
+function CoverGlow({ uri }: { uri: string }) {
   const { colors } = useTheme();
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        height: 300,
+        overflow: "hidden",
+      }}
+    >
+      <Image
+        source={{ uri }}
+        style={{ position: "absolute", inset: 0, opacity: 0.6 }}
+        contentFit="cover"
+        blurRadius={40}
+        accessibilityIgnoresInvertColors
+      />
+      <LinearGradient
+        colors={[`${colors.bg}4d`, `${colors.bg}99`, colors.bg]}
+        locations={[0, 0.5, 1]}
+        style={{ position: "absolute", inset: 0 }}
+      />
+    </View>
+  );
+}
+
+function Header({ data }: { data: BookPage }) {
+  const t = useReadingT();
   const { book, community } = data;
   const meta = [
     book.publishedYear ? String(book.publishedYear) : null,
     book.pageCount ? fmt(t.detail.pages, { count: book.pageCount }) : null,
+    community
+      ? `★ ${new Intl.NumberFormat(deviceLocale, {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        }).format(community.average)}`
+      : null,
   ].filter((part): part is string => part !== null);
   return (
-    <View className="flex-row items-end gap-5">
-      <BookCover uri={book.coverUrl} width={128} title={book.title} />
-      <View className="flex-1 gap-2 pb-1">
-        {community ? (
-          <View className="flex-row items-center gap-1.5 self-start rounded-full border border-fg/12 bg-fg/6 px-3 py-1">
-            <Text className="text-sm" style={{ color: colors.read }}>
-              ★
-            </Text>
-            <Text className="font-display text-sm text-fg">
-              {new Intl.NumberFormat(deviceLocale, {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              }).format(community.average)}
-            </Text>
-            <Text className="text-sm text-muted">
-              {fmt(t.detail.communityCount, { count: community.count })}
-            </Text>
-          </View>
-        ) : null}
+    <View className="items-center gap-5">
+      <BookCover uri={book.coverUrl} width={148} title={book.title} />
+      <View className="items-center gap-1.5 px-2">
         <Text
           accessibilityRole="header"
-          className="font-display text-[32px] leading-[41px] tracking-tight text-fg"
+          className="text-center font-display text-[30px] leading-[38px] tracking-tight text-fg"
         >
           {book.title}
         </Text>
         {book.authors.length > 0 ? (
-          <Text className="text-base text-soft">{book.authors.join(", ")}</Text>
+          <Text className="text-center text-base text-soft">
+            {book.authors.join(", ")}
+          </Text>
         ) : null}
         {meta.length > 0 ? (
-          <Text className="text-sm text-muted">{meta.join(" · ")}</Text>
+          <Text className="text-center text-sm text-muted">
+            {meta.join(" · ")}
+          </Text>
         ) : null}
-        {rating}
       </View>
     </View>
   );
 }
 
-/** Progression : pourcentage, barre, page atteinte (le bouton n'apparaît que si elle change). */
-function ProgressBlock({ bookId, data }: { bookId: string; data: BookPage }) {
+/** Où on en est ; toucher pour changer sa page. */
+function ProgressBlock({
+  data,
+  onEdit,
+}: {
+  data: BookPage;
+  onEdit: () => void;
+}) {
   const t = useReadingT();
+  const own = useReadingOwnT();
   const { colors } = useTheme();
-  const current = data.userBook?.progressPages ?? null;
-  const [page, setPage] = useState(current !== null ? String(current) : "");
-  const save = useReadingMutation((value: number) =>
-    readingAction("updateProgress", { bookId, page: value, percent: null }),
-  );
-  const parsed = Number(page);
-  const valid =
-    page.trim() !== "" &&
-    Number.isInteger(parsed) &&
-    parsed >= 0 &&
-    parsed <= 10000 &&
-    parsed !== current;
-  const hint = [
-    data.book.pageCount
-      ? fmt(t.detail.ofPages, { count: data.book.pageCount })
-      : null,
-    data.eveningsLeft !== null
-      ? fmt(t.eveningsLeft, { count: data.eveningsLeft })
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
+  const page = data.userBook?.progressPages ?? 0;
   return (
-    <ToneBlock
-      tone="read"
-      icon={BookIcon}
-      title={t.detail.progress}
-      aside={
-        <Text className="font-display text-xl" style={{ color: colors.read }}>
-          {fmt(t.progress, { percent: data.progress })}
-        </Text>
-      }
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={own.edit}
+      onPress={onEdit}
+      className="active:opacity-70"
     >
-      <LiquidTube
-        percent={data.progress}
-        color={data.coverColor ?? colors.read}
-        label={fmt(t.progressLabel, { title: data.book.title })}
-      />
-      <View className="flex-row items-end gap-3">
-        <View className="w-24">
-          <FieldBox>
-            <BareInput
-              accessibilityLabel={t.detail.pageInput}
-              placeholder={t.detail.pagePlaceholder}
-              keyboardType="number-pad"
-              value={page}
-              onChangeText={(text) => setPage(text.replace(/\D/g, ""))}
-            />
-          </FieldBox>
+      <ToneBlock
+        tone="read"
+        icon={BookIcon}
+        title={t.detail.progress}
+        aside={<PencilIcon size={18} color={colors.muted} />}
+      >
+        <View className="flex-row items-baseline justify-between gap-3 pt-1">
+          <Text className="font-display text-3xl text-fg">
+            {data.book.pageCount
+              ? fmt(t.pageOf, { page, total: data.book.pageCount })
+              : `${t.detail.notePage} ${page}`}
+          </Text>
+          {data.eveningsLeft !== null ? (
+            <Text className="text-sm text-muted">
+              {fmt(t.eveningsLeft, { count: data.eveningsLeft })}
+            </Text>
+          ) : null}
         </View>
-        <Text className="mb-3 flex-1 text-sm text-muted" numberOfLines={2}>
-          {hint}
-        </Text>
-      </View>
-      {valid ? (
-        <Button
-          label={t.detail.save}
-          loading={save.isPending}
-          onPress={() => save.mutate(parsed)}
-        />
-      ) : null}
-    </ToneBlock>
+        <View className="py-3">
+          <LiquidTube
+            percent={data.progress}
+            color={colors.read}
+            label={fmt(t.progressLabel, { title: data.book.title })}
+          />
+        </View>
+      </ToneBlock>
+    </Pressable>
   );
 }
 
@@ -377,12 +339,12 @@ function About({ text }: { text: string }) {
   const t = useReadingT();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
-  const long = text.length > 320;
+  const long = text.length > 240;
   return (
     <ToneBlock tone="read" icon={BookIcon} title={t.detail.about}>
       <Text
         className="text-base leading-6 text-soft"
-        numberOfLines={expanded || !long ? undefined : 6}
+        numberOfLines={expanded || !long ? undefined : 4}
       >
         {text}
       </Text>
@@ -391,7 +353,7 @@ function About({ text }: { text: string }) {
           accessibilityRole="button"
           hitSlop={8}
           onPress={() => setExpanded((e) => !e)}
-          className="self-start"
+          className="self-start py-1"
         >
           <Text className="text-sm font-medium" style={{ color: colors.read }}>
             {expanded ? t.detail.showLess : t.detail.showMore}
@@ -402,91 +364,64 @@ function About({ text }: { text: string }) {
   );
 }
 
-/** Notes et citations : la liste, puis un champ ; le type et le bouton viennent quand on écrit. */
-function Notes({ bookId, notes }: { bookId: string; notes: BookNote[] }) {
+/** Ce qu'on garde du livre : phrases (goutte pleine) et idées (contour). */
+function Notes({ notes, onAdd }: { notes: BookNote[]; onAdd: () => void }) {
   const t = useReadingT();
+  const own = useReadingOwnT();
   const { colors } = useTheme();
-  const kinds = NOTE_KIND_LABELS[deviceLocale];
-  const [kind, setKind] = useState<NoteKind>("QUOTE");
-  const [content, setContent] = useState("");
-  const add = useReadingMutation(() =>
-    readingAction("addBookNote", { bookId, kind, content, page: null }),
-  );
   const remove = useReadingMutation((noteId: string) =>
     readingAction("deleteBookNote", noteId),
   );
-
   return (
     <ToneBlock
       tone="read"
-      icon={ListIcon}
+      icon={PencilIcon}
       title={t.detail.notes}
       aside={
         notes.length > 0 ? (
-          <Text className="text-sm text-muted">{notes.length}</Text>
+          <TonePill label={String(notes.length)} color={colors.read} />
         ) : null
       }
     >
-      {notes
-        .filter((note) => !(remove.isPending && remove.variables === note.id))
-        .map((note) => (
-          <View key={note.id} className="flex-row items-start gap-3 py-2">
-            <View className="flex-1 gap-1">
-              <Text
-                className={
-                  note.kind === "QUOTE"
-                    ? "font-display text-lg italic leading-6 text-fg"
-                    : "text-base text-fg"
-                }
-              >
-                {note.kind === "QUOTE" ? `« ${note.content} »` : note.content}
-              </Text>
-              <Text className="text-xs text-muted">
-                {note.page ? `${t.detail.notePage} ${note.page} · ` : ""}
-                {formatDate(note.createdAt, "short")}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.detail.deleteNote}
-              hitSlop={8}
-              onPress={() => remove.mutate(note.id)}
-              className="size-8 items-center justify-center"
-            >
-              <CloseIcon size={16} color={colors.muted} />
-            </Pressable>
-          </View>
-        ))}
-      <BareInput
-        accessibilityLabel={t.detail.notePlaceholder}
-        placeholder={t.detail.notePlaceholder}
-        value={content}
-        maxLength={1000}
-        multiline
-        onChangeText={setContent}
-      />
-      {content.trim() ? (
-        <Animated.View entering={FadeInDown.duration(220)} className="gap-3">
-          <ChipGroup
-            linked
-            options={NOTE_KINDS.map((value) => ({
-              value,
-              label: kinds[value],
+      {notes.length > 0 ? (
+        <ThreadList
+          color={colors.read}
+          items={notes
+            .filter(
+              (note) => !(remove.isPending && remove.variables === note.id),
+            )
+            .map((note) => ({
+              key: note.id,
+              outline: note.kind === "THOUGHT",
+              content: (
+                <View className="gap-1">
+                  <Text
+                    className={
+                      note.kind === "QUOTE"
+                        ? "font-display text-lg leading-6 text-fg"
+                        : "text-base leading-6 text-fg"
+                    }
+                  >
+                    {note.kind === "QUOTE"
+                      ? `« ${note.content} »`
+                      : note.content}
+                  </Text>
+                  <Text className="text-xs text-muted">
+                    {note.page ? `${t.detail.notePage} ${note.page} · ` : ""}
+                    {formatDate(note.createdAt, "short")}
+                  </Text>
+                </View>
+              ),
+              aside: (
+                <RemoveButton
+                  label={t.detail.deleteNote}
+                  onPress={() => remove.mutate(note.id)}
+                />
+              ),
             }))}
-            value={[kind]}
-            onChange={(next) =>
-              setKind(NOTE_KINDS.find((v) => v === next[0]) ?? kind)
-            }
-          />
-          <Button
-            label={t.detail.addNote}
-            loading={add.isPending}
-            onPress={() =>
-              add.mutate(undefined, { onSuccess: () => setContent("") })
-            }
-          />
-        </Animated.View>
+        />
       ) : null}
+      <AddRow label={own.addNote} onPress={onAdd} />
     </ToneBlock>
   );
 }

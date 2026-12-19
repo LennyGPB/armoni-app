@@ -135,25 +135,6 @@ export const MEDIA_GLASS = {
   borderWidth: 1,
 } as const;
 
-/** Petite pastille en verre sur une image (catégorie, statut). */
-export function MediaPill({
-  label,
-  dot = false,
-}: {
-  label: string;
-  dot?: boolean;
-}) {
-  return (
-    <View
-      className="h-8 flex-row items-center gap-1.5 self-start rounded-full px-3"
-      style={MEDIA_GLASS}
-    >
-      {dot ? <View className="size-1.5 rounded-full bg-white" /> : null}
-      <Text className="font-medium text-xs text-white">{label}</Text>
-    </View>
-  );
-}
-
 function Star({
   size,
   color,

@@ -52,7 +52,12 @@ export type Recommendation = {
   book: BookView;
 };
 
-export type ReadingPage = { library: LibraryEntry[]; recos: Recommendation[] };
+export type ReadingPage = {
+  library: LibraryEntry[];
+  recos: Recommendation[];
+  /** Les 7 derniers jours, aujourd'hui compris (absent : API pas à jour). */
+  week?: { day: string; read: boolean }[];
+};
 
 export type BookNote = {
   id: string;
