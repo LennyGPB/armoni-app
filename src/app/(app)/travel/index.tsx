@@ -58,10 +58,18 @@ export default function TravelScreen() {
       onRefresh={() => void refetch()}
       footer={
         data ? (
-          <LiquidButton
-            label={t.page.find}
-            onPress={() => router.push("/travel/new" as Href)}
-          />
+          <View className="gap-3">
+            <Button
+              label={own.create}
+              variant="secondary"
+              icon={<PlusIcon size={18} color={colors.fg} />}
+              onPress={() => router.push("/travel/edit" as Href)}
+            />
+            <LiquidButton
+              label={t.page.find}
+              onPress={() => router.push("/travel/new" as Href)}
+            />
+          </View>
         ) : null
       }
     >
@@ -175,12 +183,8 @@ export default function TravelScreen() {
             )}
           </LinkedBlocks>
 
-          <Button
-            label={own.create}
-            variant="secondary"
-            icon={<PlusIcon size={18} color={colors.fg} />}
-            onPress={() => router.push("/travel/edit" as Href)}
-          />
+          {/* Place du deuxième bouton du pied (la page ne compte que le principal). */}
+          <View className="h-9" />
         </Animated.View>
       )}
     </Page>
