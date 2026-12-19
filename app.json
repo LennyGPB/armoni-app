@@ -47,6 +47,21 @@
           "color": "#2e7a53",
           "enableRemoteNotifications": false
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Armoni écoute ce que tu lui dictes pour l'écrire à ta place.",
+          "speechRecognitionPermission": "Armoni transforme ta voix en texte."
+        }
+      ],
+      [
+        "expo-dev-client",
+        {
+          "toolsButton": false,
+          "skipOnboarding": true,
+          "showMenuAtLaunch": false
+        }
       ]
     ],
     "experiments": {

@@ -156,7 +156,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               hitSlop={6}
               onPress={() => {
                 void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                router.push("/dump");
+                router.push({ pathname: "/dump", params: { voice: "1" } });
               }}
               style={{
                 width: CAPTURE,

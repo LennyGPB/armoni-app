@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Keyboard, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 
 import { ActionCard } from "@/dump/action-card";
@@ -24,6 +24,8 @@ import { Entity } from "@/ui/entity";
 import { CheckIcon } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
 import { SheetScreen } from "@/ui/sheet-screen";
+import { useDictation, voiceAvailable } from "@/voice/use-dictation";
+import { VoiceDrop } from "@/voice/voice-drop";
 
 type Phase =
   | { kind: "compose" }
@@ -40,17 +42,26 @@ type Phase =
 const AI_TIMEOUT = 45_000;
 
 /**
- * Le dump : on écrit tout ce qu'on a en tête, Armoni range, on valide.
+ * Le dump : on dit ou on écrit tout ce qu'on a en tête, Armoni range, on valide.
+ * `voice` (bouton central) : elle écoute dès l'ouverture.
  * Le texte n'est jamais perdu : il reste dans le champ en cas d'erreur.
  */
 export default function DumpSheet() {
   const t = useDumpT();
   const queryClient = useQueryClient();
   // Depuis le check-in du soir : texte déjà écrit, rangé tout de suite, puis relié au check-in.
-  const params = useLocalSearchParams<{ text?: string; checkin?: string }>();
+  const params = useLocalSearchParams<{
+    text?: string;
+    checkin?: string;
+    voice?: string;
+  }>();
+  const spoken = voiceAvailable && params.voice === "1";
   const [text, setText] = useState(params.text ?? "");
   const [phase, setPhase] = useState<Phase>({ kind: "compose" });
   const [editing, setEditing] = useState<DumpAction | null>(null);
+  const voice = useDictation((value) =>
+    setText(value.slice(0, MAX_INPUT_LENGTH)),
+  );
 
   // Dump en attente de validation : annulé si la feuille se ferme sans valider.
   const pendingId = useRef<string | null>(null);
@@ -116,6 +127,7 @@ export default function DumpSheet() {
 
   useEffect(() => {
     if (params.text?.trim()) analyze.mutate(params.text.trim());
+    else if (spoken) void voice.start("");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l’ouverture
   }, []);
 
@@ -132,6 +144,7 @@ export default function DumpSheet() {
 
   function run() {
     if (!trimmed || busy) return;
+    voice.cancel();
     confirm.reset();
     analyze.mutate(trimmed);
   }
@@ -163,7 +176,21 @@ export default function DumpSheet() {
   const waiting = analyze.isPending || phase.kind === "done";
   const actions =
     phase.kind === "compose" ? (
-      <LiquidButton label={t.submit} disabled={!trimmed} onPress={run} />
+      <>
+        {voiceAvailable ? (
+          <VoiceDrop
+            listening={voice.listening}
+            error={voice.error}
+            volume={voice.volume}
+            onPress={() => {
+              if (voice.listening) return voice.stop();
+              Keyboard.dismiss();
+              void voice.start(text);
+            }}
+          />
+        ) : null}
+        <LiquidButton label={t.submit} disabled={!trimmed} onPress={run} />
+      </>
     ) : phase.kind === "review" ? (
       <>
         <LiquidButton
@@ -236,11 +263,17 @@ export default function DumpSheet() {
               <BareInput
                 accessibilityLabel={t.inputLabel}
                 value={text}
-                onChangeText={setText}
+                onChangeText={(value) => {
+                  // Le champ répète aussi ce que la voix vient d'y écrire.
+                  if (value === text) return;
+                  voice.cancel();
+                  setText(value);
+                }}
+                onFocus={voice.stop}
                 maxLength={MAX_INPUT_LENGTH}
                 placeholder={t.placeholder}
                 multiline
-                autoFocus
+                autoFocus={!spoken}
               />
               {text.length > MAX_INPUT_LENGTH * 0.9 ? (
                 <Text className="self-end text-xs text-danger">
