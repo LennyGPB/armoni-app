@@ -12,7 +12,7 @@ const alpha = (hex: string, a: number) =>
     .padStart(2, "0")}`;
 
 /**
- * Fond : dégradé vert qui monte du bas de l'écran (55 %, 65 % si `tall`),
+ * Fond : dégradé vert qui monte du bas de l'écran (42 %, 52 % si `tall`),
  * et deux halos doux de la matière de l'entité, centrés sous le bas (comme PageBackdrop, web).
  * Tailles prises sur le calque lui-même (sur Android, la fenêtre est plus courte que l'écran).
  */
@@ -51,7 +51,7 @@ export function Backdrop({ tall = false }: { tall?: boolean }) {
             left: 0,
             right: 0,
             bottom: 0,
-            height: height * (tall ? 0.65 : 0.55),
+            height: height * (tall ? 0.52 : 0.42),
           }}
         />
       ) : null}
