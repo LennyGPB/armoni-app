@@ -1,5 +1,5 @@
 import * as Haptics from "expo-haptics";
-import { Children, Fragment, useEffect, useState, type ReactNode } from "react";
+import { Children, useEffect, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -9,7 +9,7 @@ import Animated, {
 
 import { useTheme } from "@/theme/theme";
 import { CheckIcon, PlusIcon } from "@/ui/icons";
-import { OutlineNeck } from "@/ui/neck";
+import { GAP } from "@/ui/gap";
 
 /**
  * Briques de la D.A. des modules (reprises de fluid-web : LiquidTube, BlobCheck, LinkedBlocks,
@@ -166,16 +166,13 @@ export function BlobPlus({ done, color }: { done: boolean; color: string }) {
 export const tick = () =>
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-/** Blocs reliés par un col au trait (les absents valent `null`). */
+/** Blocs espacés (les absents valent `null`). */
 export function LinkedBlocks({ children }: { children: ReactNode }) {
   const blocks = Children.toArray(children);
   return (
-    <View>
+    <View style={{ gap: GAP }}>
       {blocks.map((block, index) => (
-        <Fragment key={index}>
-          {index > 0 ? <OutlineNeck /> : null}
-          {block}
-        </Fragment>
+        <View key={index}>{block}</View>
       ))}
     </View>
   );

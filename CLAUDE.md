@@ -16,6 +16,8 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 ## Architecture
 - `src/theme` : palette (hex, src/theme/palette.ts) + mêmes couleurs en variables CSS (src/global.css) ; `useTheme()` pour le JS.
 - `src/ui` : composants D.A. (Entity, Button, TextField, Skeleton, Backdrop, Screen/Block, TabBar, icônes SVG).
+- `src/ui/splash.tsx` : ouverture de l'app, au-dessus de la navigation (`src/app/_layout.tsx`), au lancement et après une connexion. Suite exacte du splash natif (`splash-light.png` / `splash-dark.png` = la bulle à l'instant 0, 160 points ; les refaire si `Entity` change) ; les six modules tournent tant que `/me` charge, puis la bulle les avale et s'ouvre sur l'app.
+- Entre deux blocs : du vide (`GAP`, `ui/gap.ts`), jamais d'attache dessinée. Les fils liquides sont réservés aux choix et aux listes.
 - `src/lib/api.ts` : client HTTP (jeton d'accès en mémoire, refresh dans SecureStore, rafraîchissement unique sur 401, timeout).
 - `src/lib/auth.tsx` : session, `useAuth()` ; React Query pour toutes les données serveur.
 - `src/i18n` : textes FR/EN (`useT()`).

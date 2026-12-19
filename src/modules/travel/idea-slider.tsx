@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type ComponentRef } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   useAnimatedScrollHandler,
@@ -15,7 +15,7 @@ import { money } from "@/modules/cards";
 import { useTheme } from "@/theme/theme";
 import { mix } from "@/ui/bubble-icon";
 import { PlaneIcon } from "@/ui/icons";
-import { NECK, OutlineNeck } from "@/ui/neck";
+import { GAP } from "@/ui/gap";
 import { ThreadList } from "@/ui/thread-list";
 import { ToneBlock } from "@/ui/tone-block";
 
@@ -49,11 +49,11 @@ export function IdeaSlider({
   const scroll = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const [index, setIndex] = useState(0);
   const single = ideas.length === 1;
-  const width = screen - MARGIN * 2 - (single ? 0 : NECK + PEEK - MARGIN);
-  const step = width + NECK;
+  const width = screen - MARGIN * 2 - (single ? 0 : GAP + PEEK - MARGIN);
+  const step = width + GAP;
   const last = ideas.length - 1;
   // La dernière carte s'arrête au bord droit : son saut est plus court d'un bout de carte.
-  const lastHop = step - (NECK + PEEK - MARGIN);
+  const lastHop = step - (GAP + PEEK - MARGIN);
 
   /** Position entre les villes (0 = la première). */
   const progress = useSharedValue(0);
@@ -100,15 +100,12 @@ export function IdeaSlider({
         scrollEventThrottle={16}
         onScroll={onScroll}
         style={{ marginHorizontal: -MARGIN }}
-        contentContainerStyle={{ paddingHorizontal: MARGIN }}
+        contentContainerStyle={{ paddingHorizontal: MARGIN, gap: GAP }}
       >
         {ideas.map((idea, i) => (
-          <Fragment key={`${i}-${idea.destination}`}>
-            {i > 0 ? <OutlineNeck side /> : null}
-            <View style={{ width }}>
-              <IdeaCard idea={idea} currency={currency} />
-            </View>
-          </Fragment>
+          <View key={`${i}-${idea.destination}`} style={{ width }}>
+            <IdeaCard idea={idea} currency={currency} />
+          </View>
         ))}
       </Animated.ScrollView>
     </View>

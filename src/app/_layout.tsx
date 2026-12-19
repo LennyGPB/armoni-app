@@ -16,7 +16,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -25,6 +25,7 @@ import { ApiError } from "@/lib/api";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeRoot, useTheme } from "@/theme/theme";
 import { StageClock } from "@/ui/motion";
+import { Splash } from "@/ui/splash";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -72,15 +73,17 @@ export default function RootLayout() {
 }
 
 function RootStack({ ready }: { ready: boolean }) {
-  const { status } = useAuth();
+  const { status, me } = useAuth();
   const { scheme, colors } = useTheme();
   // Changer de langue remonte la navigation : tous les textes suivent sans recharger l'app.
   const locale = useLocale();
   const loaded = ready && status !== "loading";
 
-  useEffect(() => {
-    if (loaded) void SplashScreen.hideAsync();
-  }, [loaded]);
+  // L'ouverture couvre l'app jusqu'au profil : au lancement, puis après une connexion.
+  const waiting = status === "signedIn" && !me;
+  const [splash, setSplash] = useState<"cold" | "arrival" | null>("cold");
+  if (waiting && !splash) setSplash("arrival");
+  const closeSplash = useCallback(() => setSplash(null), []);
 
   if (!loaded) return null;
   return (
@@ -102,6 +105,14 @@ function RootStack({ ready }: { ready: boolean }) {
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
+      {splash ? (
+        <Splash
+          key={splash}
+          cold={splash === "cold"}
+          ready={!waiting}
+          onDone={closeSplash}
+        />
+      ) : null}
     </>
   );
 }

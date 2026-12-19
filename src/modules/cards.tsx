@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
-import { Fragment } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
@@ -13,7 +12,7 @@ import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { ArrowRightIcon } from "@/ui/icons";
 import { Liquid } from "@/ui/liquid";
-import { NECK, OutlineNeck } from "@/ui/neck";
+import { GAP } from "@/ui/gap";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 
 /** Données renvoyées par GET /views/cards (une entrée par module actif). */
@@ -392,12 +391,12 @@ function useCardViews() {
   return { cards, isPending };
 }
 
-/** Accueil : les modules en petites tuiles reliées, à faire glisser. */
+/** Accueil : les modules en petites tuiles à faire glisser. */
 export function ModuleSlider() {
   const { cards, isPending } = useCardViews();
   if (isPending)
     return (
-      <View className="flex-row overflow-hidden" style={{ gap: NECK }}>
+      <View className="flex-row overflow-hidden" style={{ gap: GAP }}>
         {[0, 1, 2].map((i) => (
           <Skeleton
             key={i}
@@ -414,21 +413,13 @@ export function ModuleSlider() {
       horizontal
       showsHorizontalScrollIndicator={false}
       decelerationRate="fast"
-      snapToInterval={TILE_WIDTH + NECK}
+      snapToInterval={TILE_WIDTH + GAP}
       // Jusqu'aux bords de l'écran (marge de `Screen` : 20).
       style={{ marginHorizontal: -20 }}
-      contentContainerStyle={{ paddingHorizontal: 20 }}
+      contentContainerStyle={{ paddingHorizontal: 20, gap: GAP }}
     >
-      {cards.map((card, i) => (
-        <Fragment key={card.key}>
-          {i > 0 ? (
-            // L'attache, recentrée sur la hauteur d'une tuile.
-            <View style={{ marginTop: (TILE_HEIGHT - 112) / 2 - 44 }}>
-              <OutlineNeck side />
-            </View>
-          ) : null}
-          <ModuleTile moduleKey={card.key} view={card.view} />
-        </Fragment>
+      {cards.map((card) => (
+        <ModuleTile key={card.key} moduleKey={card.key} view={card.view} />
       ))}
     </ScrollView>
   );
@@ -446,13 +437,12 @@ export function ModuleCards() {
     );
   if (cards.length === 0) return null;
   return (
-    <View>
+    <View style={{ gap: GAP }}>
       {cards.map((card, i) => (
         <Animated.View
           key={card.key}
           entering={FadeInDown.delay(i * 60).duration(300)}
         >
-          {i > 0 ? <OutlineNeck /> : null}
           <ModuleCard moduleKey={card.key} view={card.view} />
         </Animated.View>
       ))}

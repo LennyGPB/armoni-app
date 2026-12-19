@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useImperativeHandle,
   useRef,
   useState,
@@ -9,7 +8,7 @@ import {
 } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 
-import { NECK, OutlineNeck } from "./neck";
+import { GAP } from "./gap";
 
 /** Marge de l'écran (`Page`), et bout de la carte suivante qui dépasse. */
 const MARGIN = 20;
@@ -18,7 +17,7 @@ const PEEK = 18;
 export type CardSliderHandle = { goTo: (index: number) => void };
 
 /**
- * Cartes côte à côte, reliées par une attache, une à la fois ; toutes à la hauteur de la plus
+ * Cartes côte à côte, une à la fois ; toutes à la hauteur de la plus
  * longue (`ToneBlock grow`).
  */
 export function CardSlider<T>({
@@ -41,8 +40,8 @@ export function CardSlider<T>({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [first] = useState(start);
   const single = items.length === 1;
-  const width = screen - MARGIN * 2 - (NECK + PEEK - MARGIN);
-  const step = width + NECK;
+  const width = screen - MARGIN * 2 - (GAP + PEEK - MARGIN);
+  const step = width + GAP;
 
   useImperativeHandle(ref, () => ({
     goTo: (index) =>
@@ -71,13 +70,12 @@ export function CardSlider<T>({
         )
       }
       style={{ marginHorizontal: -MARGIN }}
-      contentContainerStyle={{ paddingHorizontal: MARGIN }}
+      contentContainerStyle={{ paddingHorizontal: MARGIN, gap: GAP }}
     >
-      {items.map((item, i) => (
-        <Fragment key={keyOf(item)}>
-          {i > 0 ? <OutlineNeck side /> : null}
-          <View style={{ width }}>{render(item)}</View>
-        </Fragment>
+      {items.map((item) => (
+        <View key={keyOf(item)} style={{ width }}>
+          {render(item)}
+        </View>
       ))}
     </ScrollView>
   );

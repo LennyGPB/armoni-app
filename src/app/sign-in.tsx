@@ -41,7 +41,7 @@ import {
   MailIcon,
 } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
-import { OutlineNeck } from "@/ui/neck";
+import { GAP } from "@/ui/gap";
 import { Thread } from "@/ui/threads";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -358,7 +358,7 @@ function EmailStep({
             onSubmitEditing={() => passwordRef.current?.focus()}
             maxLength={254}
           />
-          <OutlineNeck />
+          <View style={{ height: GAP }} />
           <AuthField
             ref={passwordRef}
             label={creating ? t.auth.newPassword : t.auth.password}

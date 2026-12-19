@@ -35,11 +35,21 @@ const StageContext = createContext<Stage | null>(null);
  * Posée autour de chaque écran par les `_layout.tsx` (`screenLayout`).
  */
 export function StageClock({ children }: { children: ReactNode }) {
-  const focused = useIsFocused();
+  return <Clock active={useIsFocused()}>{children}</Clock>;
+}
+
+/** La même horloge, hors de la navigation (ouverture de l'app). */
+export function Clock({
+  active,
+  children,
+}: {
+  active: boolean;
+  children: ReactNode;
+}) {
   const clock = useSharedValue(0);
   const [users, setUsers] = useState(0);
   const pending = useSharedValue(0);
-  const running = focused && users > 0;
+  const running = active && users > 0;
 
   const frames = useFrameCallback((info) => {
     // Écrans 120 Hz : 60 images par seconde suffisent à ces mouvements lents.

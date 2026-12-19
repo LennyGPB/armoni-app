@@ -75,7 +75,7 @@ function TimePill({
 
 /**
  * Programme du jour (comme le web) : « Aujourd'hui » et « + », puis un bloc par catégorie
- * (tâches avec le retard en tête, séance, habitudes), reliés par un col liquide.
+ * (tâches avec le retard en tête, séance, habitudes).
  */
 export function DayProgram({ data }: { data: HomeData }) {
   const t = useHomeT();

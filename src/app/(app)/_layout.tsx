@@ -7,8 +7,6 @@ import { XpFeedback } from "@/progress/xp-feedback";
 import { MODULES, type ModuleKey } from "@/onboarding/model";
 import type { ModuleTone } from "@/theme/palette";
 import { ModuleTheme, useTheme } from "@/theme/theme";
-import { Backdrop } from "@/ui/backdrop";
-import { Entity } from "@/ui/entity";
 import { StageClock } from "@/ui/motion";
 
 /** Écrans réservés aux comptes onboardés (à compléter à chaque nouvel écran de `(app)`). */
@@ -61,15 +59,8 @@ export default function AppLayout() {
   const { colors } = useTheme();
   const { me } = useAuth();
 
-  // Profil pas encore chargé : l'entité respire le temps de savoir où aller.
-  if (!me) {
-    return (
-      <View className="flex-1 items-center justify-center bg-bg">
-        <Backdrop />
-        <Entity size="lg" lively />
-      </View>
-    );
-  }
+  // Profil pas encore chargé : l'ouverture (`ui/splash.tsx`) couvre l'écran.
+  if (!me) return <View className="flex-1 bg-bg" />;
 
   return (
     <View className="flex-1">

@@ -1,5 +1,5 @@
 import { router, type Href } from "expo-router";
-import { Fragment, useRef, useState, type ComponentRef } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import {
   Pressable,
   ScrollView,
@@ -16,7 +16,7 @@ import { TonePill } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { ChevronDownIcon, DumbbellIcon, PencilIcon } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
-import { NECK, OutlineNeck } from "@/ui/neck";
+import { GAP } from "@/ui/gap";
 import { ThreadList } from "@/ui/thread-list";
 import { ToneBlock } from "@/ui/tone-block";
 import { WeekThread } from "@/ui/week-thread";
@@ -50,8 +50,8 @@ export function SessionSlider({ sessions }: { sessions: PlanSession[] }) {
   const [start] = useState(() => firstIndex(sessions));
   const [index, setIndex] = useState(start);
   const single = sessions.length === 1;
-  const width = screen - MARGIN * 2 - (single ? 0 : NECK + PEEK - MARGIN);
-  const step = width + NECK;
+  const width = screen - MARGIN * 2 - (single ? 0 : GAP + PEEK - MARGIN);
+  const step = width + GAP;
   const current = sessions[Math.min(index, sessions.length - 1)];
   const goTo = (next: number) =>
     scroll.current?.scrollTo({ x: next * step, animated: true });
@@ -112,16 +112,13 @@ export function SessionSlider({ sessions }: { sessions: PlanSession[] }) {
           if (added >= 0) goTo(added);
         }}
         style={{ marginHorizontal: -MARGIN }}
-        contentContainerStyle={{ paddingHorizontal: MARGIN }}
+        contentContainerStyle={{ paddingHorizontal: MARGIN, gap: GAP }}
       >
-        {sessions.map((s, i) => (
-          <Fragment key={s.id}>
-            {i > 0 ? <OutlineNeck side /> : null}
-            {/* Toutes à la hauteur de la plus longue. */}
-            <View style={{ width }}>
-              <SessionCard session={s} />
-            </View>
-          </Fragment>
+        {sessions.map((s) => (
+          // Toutes à la hauteur de la plus longue.
+          <View key={s.id} style={{ width }}>
+            <SessionCard session={s} />
+          </View>
         ))}
       </ScrollView>
       <LiquidButton

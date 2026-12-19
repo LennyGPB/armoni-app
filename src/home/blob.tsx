@@ -18,7 +18,7 @@ import {
   PlusIcon,
   type IconComponent,
 } from "@/ui/icons";
-import { OutlineNeck } from "@/ui/neck";
+import { GAP } from "@/ui/gap";
 
 export type BlobTone = ModuleTone | "entity";
 
@@ -169,16 +169,13 @@ export function HomeBlock({
   );
 }
 
-/** Intercale un col entre les blocs présents (les absents valent null / false). */
+/** Espace les blocs présents (les absents valent null / false). */
 export function LinkedBlocks({ children }: { children: ReactNode[] }) {
   const blocks = children.filter(Boolean);
   return (
-    <View>
+    <View style={{ gap: GAP }}>
       {blocks.map((block, i) => (
-        <View key={i}>
-          {i > 0 ? <OutlineNeck /> : null}
-          {block}
-        </View>
+        <View key={i}>{block}</View>
       ))}
     </View>
   );
