@@ -10,6 +10,7 @@ export const PREF_KEYS = {
   themeMode: "armoni.themeMode",
   accent: "armoni.accent",
   locale: "armoni.locale",
+  reminders: "armoni.reminders",
 } as const;
 
 type PrefKey = (typeof PREF_KEYS)[keyof typeof PREF_KEYS];

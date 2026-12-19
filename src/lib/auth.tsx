@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { deviceLocale, deviceTimeZone } from "@/i18n";
+import { cancelReminders } from "@/notifications/schedule";
 import {
   api,
   ApiError,
@@ -42,6 +43,8 @@ type AuthValue = {
   signUp: (email: string, password: string) => Promise<void>;
   signInWithApple: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Efface le compte et toutes ses données, puis revient à la connexion. */
+  deleteAccount: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -54,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setSessionLostHandler(() => {
+      void cancelReminders();
       queryClient.clear();
       setStatus("signedOut");
     });
@@ -77,6 +81,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [queryClient],
   );
+
+  const end = useCallback(async () => {
+    await cancelReminders();
+    await clearTokens();
+    queryClient.clear();
+    setStatus("signedOut");
+  }, [queryClient]);
 
   const value = useMemo<AuthValue>(
     () => ({
@@ -139,12 +150,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             body: { refreshToken },
           }).catch(() => undefined);
         }
-        await clearTokens();
-        queryClient.clear();
-        setStatus("signedOut");
+        await end();
+      },
+      deleteAccount: async () => {
+        await api("/me", { method: "DELETE" });
+        await end();
       },
     }),
-    [status, me, start, queryClient],
+    [status, me, start, end],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

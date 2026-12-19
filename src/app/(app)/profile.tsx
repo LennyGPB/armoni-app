@@ -4,8 +4,10 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useT } from "@/i18n";
 import { useProfileT } from "@/i18n/profile-messages";
 import { useAuth } from "@/lib/auth";
+import { NotificationsBlock } from "@/notifications/block";
 import { useOnboardingT } from "@/onboarding/model";
 import { ProfileBlock } from "@/profile/block";
+import { DeleteAccount } from "@/profile/delete-account";
 import { fmt, useProfile } from "@/profile/model";
 import { ModulesBlock } from "@/profile/modules";
 import {
@@ -83,6 +85,9 @@ export default function ProfileScreen() {
               checkinTime: data.checkinTime,
             }}
           />
+          <NotificationsBlock
+            modules={data.modules.filter((m) => m.enabled).map((m) => m.key)}
+          />
           <AppearanceBlock accents={data.accents} serverAccent={data.accent} />
           <RegionBlock timeZone={data.timeZone} />
           <ProfileBlock title={t.account}>
@@ -97,6 +102,7 @@ export default function ProfileScreen() {
               onPress={() => void signOut()}
               className="self-start"
             />
+            <DeleteAccount />
           </ProfileBlock>
         </Animated.View>
       )}

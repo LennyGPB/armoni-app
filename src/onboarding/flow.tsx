@@ -29,8 +29,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useNotificationsT } from "@/i18n/notifications-messages";
 import { ApiError, api } from "@/lib/api";
 import { ME_KEY, type Me } from "@/lib/auth";
+import { rpcOk } from "@/lib/rpc";
+import { AskReminders, defaultTimes } from "@/notifications/ask";
+import { requestPermission, supported } from "@/notifications/schedule";
 import { useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
 import { BubbleIcon } from "@/ui/bubble-icon";
@@ -113,6 +117,9 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   // Portrait prêt : l'entité avale les dernières réponses avant de le montrer.
   const [finishing, setFinishing] = useState(false);
   const [confirmSkip, setConfirmSkip] = useState(false);
+  // Dernier écran, propre à l'app : l'heure de la notification du matin.
+  const [asking, setAsking] = useState(false);
+  const [morning, setMorning] = useState<string | null>(null);
   // Un appel IA coûte : jamais deux lancements pour le même passage sur l'écran.
   const generationStarted = useRef(false);
 
@@ -122,7 +129,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [step]);
+  }, [step, asking]);
 
   const runGeneration = useCallback(async () => {
     generationStarted.current = true;
@@ -197,8 +204,13 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
     }
   }
 
-  async function next(force = false) {
+  async function next(force = false, remind = false) {
     if (!canContinue() || pending) return;
+    if (step === "reveal" && !asking && supported) {
+      setDirection("next");
+      setAsking(true);
+      return;
+    }
     // « Qui es-tu ? » sans réponse : on explique pourquoi c'est utile avant de passer.
     if (step === "identity" && identity.identityTags.length === 0 && !force) {
       setConfirmSkip(true);
@@ -209,10 +221,17 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
     setPending(true);
     try {
       if (step === "reveal") {
+        if (remind) await requestPermission().catch(() => undefined);
         await api("/onboarding/finish", {
           method: "POST",
           body: { keptHabits },
         });
+        // Après la fin, qui pose les heures par défaut. Sans gravité si ça échoue (Profil).
+        if (remind && morning)
+          await rpcOk("profile", "updateDailyTimes", {
+            ...defaultTimes(rhythm.chronotype),
+            briefTime: morning,
+          }).catch(() => undefined);
         void Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Success,
         );
@@ -242,6 +261,12 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   }
 
   function back() {
+    if (asking) {
+      if (pending) return;
+      setDirection("back");
+      setAsking(false);
+      return;
+    }
     const previous = steps[index - 1];
     if (!previous || pending) return;
     setError(null);
@@ -259,6 +284,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
 
   const moduleName = (key: string) => lookup(t.registry, `${key}.name`) ?? key;
   const o = t.onboarding;
+  const ask = useNotificationsT().ask;
   const { colors } = useTheme();
   const label = (
     group: "identity" | "aspirations" | "interests",
@@ -340,11 +366,15 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
   const skippable = isSkippable();
   const cta = welcome
     ? o.welcome.cta
-    : step === "reveal"
-      ? o.finish
-      : skippable
-        ? o.skip
-        : o.continue;
+    : asking
+      ? ask.enable
+      : step === "reveal"
+        ? supported
+          ? o.continue
+          : o.finish
+        : skippable
+          ? o.skip
+          : o.continue;
   const entering = (direction === "next" ? FadeInRight : FadeInLeft).duration(
     320,
   );
@@ -400,7 +430,7 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
           }}
         >
           <Animated.View
-            key={step}
+            key={asking ? "reminders" : step}
             entering={entering}
             className={`gap-8 ${centered ? "items-center" : ""}`}
           >
@@ -499,7 +529,13 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
                   }
                 />
               ) : null}
-              {step === "reveal" && generated ? (
+              {asking ? (
+                <AskReminders
+                  habits={keptHabits.length}
+                  time={morning ?? defaultTimes(rhythm.chronotype).briefTime}
+                  onTimeChange={setMorning}
+                />
+              ) : step === "reveal" && generated ? (
                 <Reveal
                   generated={generated}
                   keptHabits={keptHabits}
@@ -512,10 +548,19 @@ export function OnboardingFlow({ initial }: { initial: OnboardingState }) {
 
         {step !== "generate" ? (
           <BottomBar>
+            {asking ? (
+              <Button
+                label={ask.later}
+                variant="secondary"
+                disabled={pending}
+                onPress={() => void next()}
+                className="mb-3"
+              />
+            ) : null}
             <LiquidButton
               label={cta}
               quiet={skippable}
-              onPress={() => void next()}
+              onPress={() => void next(false, asking)}
               disabled={!canContinue()}
               loading={pending}
             />

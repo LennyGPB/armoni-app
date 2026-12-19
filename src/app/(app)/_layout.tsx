@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { View } from "react-native";
 
 import { useAuth } from "@/lib/auth";
+import { Reminders } from "@/notifications/reminders";
 import { XpFeedback } from "@/progress/xp-feedback";
 import { MODULES, type ModuleKey } from "@/onboarding/model";
 import type { ModuleTone } from "@/theme/palette";
@@ -119,6 +120,7 @@ export default function AppLayout() {
       </Stack>
       {/* Retours d'XP (+10 XP, passage de niveau), au-dessus de tous les écrans. */}
       {me.onboarded ? <XpFeedback /> : null}
+      {me.onboarded ? <Reminders /> : null}
     </View>
   );
 }
