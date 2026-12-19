@@ -182,9 +182,6 @@ export default function TravelScreen() {
               ) : null,
             )}
           </LinkedBlocks>
-
-          {/* Place du deuxième bouton du pied (la page ne compte que le principal). */}
-          <View className="h-9" />
         </Animated.View>
       )}
     </Page>

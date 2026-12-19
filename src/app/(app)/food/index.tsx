@@ -45,6 +45,8 @@ export default function FoodScreen() {
     (instruction: string | null) => [instruction],
   );
   const [prefsOpen, setPrefsOpen] = useState(false);
+  /** Consigne facultative du premier planning. */
+  const [instruction, setInstruction] = useState("");
 
   return (
     <Page
@@ -52,6 +54,21 @@ export default function FoodScreen() {
       backLabel={t.title}
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
+      footer={
+        data && !data.plan && !generate.isPending ? (
+          <View className="gap-3">
+            <Button
+              label={t.prefs.title}
+              variant="secondary"
+              onPress={() => setPrefsOpen(true)}
+            />
+            <LiquidButton
+              label={t.empty.cta}
+              onPress={() => generate.mutate(instruction.trim() || null)}
+            />
+          </View>
+        ) : null
+      }
     >
       {isPending ? (
         <>
@@ -71,8 +88,8 @@ export default function FoodScreen() {
         <Starter
           pending={generate.isPending}
           failed={generate.isError}
-          onGenerate={(instruction) => generate.mutate(instruction)}
-          onPrefs={() => setPrefsOpen(true)}
+          instruction={instruction}
+          onInstruction={setInstruction}
         />
       ) : (
         <Planned
@@ -100,16 +117,15 @@ export default function FoodScreen() {
 function Starter({
   pending,
   failed,
-  onGenerate,
-  onPrefs,
+  instruction,
+  onInstruction,
 }: {
   pending: boolean;
   failed: boolean;
-  onGenerate: (instruction: string | null) => void;
-  onPrefs: () => void;
+  instruction: string;
+  onInstruction: (text: string) => void;
 }) {
   const t = useFoodT();
-  const [instruction, setInstruction] = useState("");
   return (
     <Hero
       tone="food"
@@ -123,15 +139,10 @@ function Starter({
             accessibilityLabel={t.change.title}
             placeholder={t.change.hint}
             value={instruction}
-            onChangeText={setInstruction}
+            onChangeText={onInstruction}
             maxLength={300}
           />
           {failed ? <ErrorNote text={t.empty.failed} /> : null}
-          <LiquidButton
-            label={t.empty.cta}
-            onPress={() => onGenerate(instruction.trim() || null)}
-          />
-          <Button label={t.prefs.title} variant="ghost" onPress={onPrefs} />
         </View>
       ) : null}
     </Hero>

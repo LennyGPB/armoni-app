@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Pressable,
   RefreshControl,
@@ -18,7 +18,7 @@ import { bottomSpace } from "@/ui/bottom-space";
 
 /**
  * Écran empilé (hors onglets) : fond, goutte de retour + titre sur une ligne, contenu défilant.
- * `footer` : bouton flottant en bas (ex. « Nouvelle habitude »).
+ * `footer` : bouton flottant en bas (ex. « Nouvelle habitude »), avec un second au-dessus au besoin.
  */
 export function Page({
   title,
@@ -39,13 +39,15 @@ export function Page({
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  /** Hauteur du pied, marge du bas comprise : le contenu défile jusqu'au-dessus. */
+  const [footerHeight, setFooterHeight] = useState(insets.bottom + 112);
   return (
     <View className="flex-1 bg-bg">
       <Backdrop />
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingBottom: insets.bottom + (footer ? 136 : 40),
+          paddingBottom: footer ? footerHeight + 24 : insets.bottom + 40,
         }}
         contentContainerClassName="gap-6 px-5"
         keyboardShouldPersistTaps="handled"
@@ -99,6 +101,7 @@ export function Page({
       {footer ? (
         <View
           pointerEvents="box-none"
+          onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
           className="absolute inset-x-0 bottom-0 px-5"
           style={{ paddingBottom: bottomSpace(insets.bottom) }}
         >

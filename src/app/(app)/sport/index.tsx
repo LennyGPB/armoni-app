@@ -17,7 +17,7 @@ import {
   type SportPage,
   type WeekDayStatus,
 } from "@/modules/sport/model";
-import { PlanStarter } from "@/modules/sport/plan-starter";
+import { usePlanStarter } from "@/modules/sport/plan-starter";
 import { ProgressChart } from "@/modules/sport/progress-chart";
 import {
   Drop as DropMark,
@@ -43,6 +43,7 @@ import { ToneBlock } from "@/ui/tone-block";
 export default function SportScreen() {
   const t = useSportT();
   const { data, isPending, isError, refetch, isRefetching } = useSport();
+  const starter = usePlanStarter();
 
   return (
     <Page
@@ -50,6 +51,7 @@ export default function SportScreen() {
       backLabel={t.history.back}
       refreshing={isRefetching}
       onRefresh={() => void refetch()}
+      footer={data && !data.hasPlan ? starter.footer : null}
     >
       {isPending ? (
         <>
@@ -60,7 +62,7 @@ export default function SportScreen() {
       ) : isError || !data ? (
         <Text className="text-base text-muted">{t.session.error}</Text>
       ) : !data.hasPlan ? (
-        <PlanStarter />
+        starter.body
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-8">
           <LinkedBlocks>

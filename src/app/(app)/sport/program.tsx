@@ -11,7 +11,7 @@ import {
   weekdayName,
   type ProgramPage,
 } from "@/modules/sport/model";
-import { PlanStarter } from "@/modules/sport/plan-starter";
+import { usePlanStarter } from "@/modules/sport/plan-starter";
 import { ChangeSheet, PreferencesSheet } from "@/modules/sport/program-editor";
 import { SessionSlider } from "@/modules/sport/session-slider";
 import { useTheme } from "@/theme/theme";
@@ -27,6 +27,7 @@ export default function ProgramScreen() {
   const own = useSportSessionT();
   const { colors } = useTheme();
   const { data, isPending, isError, refetch, isRefetching } = useProgram();
+  const starter = usePlanStarter();
   const [sheet, setSheet] = useState<"change" | "prefs" | null>(null);
   // Ici et pas dans la feuille : elle se ferme, l'attente (~40 s) se voit sur la page.
   const generate = useSportMutation((instruction: string | null) =>
@@ -41,6 +42,7 @@ export default function ProgramScreen() {
       backLabel={t.program.back}
       refreshing={isRefetching && !generate.isPending}
       onRefresh={() => void refetch()}
+      footer={data && !plan && !generate.isPending ? starter.footer : null}
     >
       {isPending ? (
         <>
@@ -61,7 +63,7 @@ export default function ProgramScreen() {
               {t.program.failed}
             </Text>
           ) : null}
-          {plan ? <SessionSlider sessions={plan.sessions} /> : <PlanStarter />}
+          {plan ? <SessionSlider sessions={plan.sessions} /> : starter.body}
           {plan?.note ? (
             <Text className="px-1 text-sm leading-6 text-soft">
               {plan.note}
