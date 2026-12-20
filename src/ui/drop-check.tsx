@@ -71,9 +71,10 @@ export function DropCheck({
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
-      borderWidth: 2,
+      // Plein : plus de bord, sinon un fin liseré sombre apparaît entre lui et le remplissage.
+      borderWidth: on.get() > 0.98 ? 0 : 2,
       borderColor: ring,
-      // Vide : le dégradé du fond reste visible. Plein : pas de liseré entre bord et remplissage.
+      // Vide : le dégradé du fond reste visible.
       backgroundColor: on.get() > 0.98 ? tone : "transparent",
       borderTopLeftRadius: r(0.54, 0),
       borderTopRightRadius: r(0.43, 0.5),

@@ -31,6 +31,8 @@ export type HabitView = {
   targetMinutes: number | null;
   aspiration: string | null;
   status: HabitStatus;
+  /** Premier jour suivi : avant, une coche ne compterait pas. */
+  startDay: string;
   dueToday: boolean;
   doneToday: boolean;
   streak: {
@@ -129,6 +131,50 @@ export function useToggleHabit() {
         client.setQueryData(ROUTINES_KEY, context.previous);
     },
     onSettled: () => {
+      void client.invalidateQueries({ queryKey: ROUTINES_KEY });
+      void client.invalidateQueries({ queryKey: HOME_KEY });
+      void client.invalidateQueries({ queryKey: ["cards"] });
+    },
+  });
+}
+
+/** Coche d'un des derniers jours sur la fiche : affichée tout de suite, la série suit. */
+export function useCheckDay(habitId: string) {
+  const client = useQueryClient();
+  const key = [...ROUTINES_KEY, habitId];
+  return useMutation({
+    mutationKey: key,
+    mutationFn: ({ day, done }: { day: string; done: boolean }) =>
+      rpcOk("routines", "toggleHabitCheck", { habitId, day, done }),
+    onMutate: async ({ day, done }) => {
+      await client.cancelQueries({ queryKey: key });
+      client.setQueryData<HabitPage>(
+        key,
+        (page) =>
+          page && {
+            ...page,
+            habit: {
+              ...page.habit,
+              doneToday: day === page.today ? done : page.habit.doneToday,
+              calendar: page.habit.calendar.map((d) =>
+                d.day === day
+                  ? {
+                      day,
+                      status: done
+                        ? "done"
+                        : day === page.today
+                          ? "pending"
+                          : "off",
+                    }
+                  : d,
+              ),
+            },
+          },
+      );
+    },
+    onSettled: () => {
+      // Plusieurs jours touchés à la suite : on recharge après le dernier.
+      if (client.isMutating({ mutationKey: key }) > 1) return;
       void client.invalidateQueries({ queryKey: ROUTINES_KEY });
       void client.invalidateQueries({ queryKey: HOME_KEY });
       void client.invalidateQueries({ queryKey: ["cards"] });

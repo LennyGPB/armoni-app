@@ -165,6 +165,10 @@ export function DayProgram({ data }: { data: HomeData }) {
               tone="entity"
               icon={ListIcon}
               title={t.brief.todo}
+              complete={
+                data.overdue.length === 0 &&
+                visible.every((task) => task.status === "DONE")
+              }
             >
               <CheckChain
                 rows={[
@@ -181,6 +185,7 @@ export function DayProgram({ data }: { data: HomeData }) {
               tone="sport"
               icon={DumbbellIcon}
               title={t.sport.label}
+              complete={workout.done}
               aside={
                 <Pressable
                   accessibilityRole="link"
@@ -242,6 +247,7 @@ export function DayProgram({ data }: { data: HomeData }) {
               tone="routine"
               icon={RepeatIcon}
               title={t.brief.habits}
+              complete={habitsDone === data.habits.length}
               aside={
                 <Text className="text-sm text-muted">
                   {fmt(t.brief.todayCount, {

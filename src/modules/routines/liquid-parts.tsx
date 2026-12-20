@@ -178,32 +178,6 @@ export function LinkedBlocks({ children }: { children: ReactNode }) {
   );
 }
 
-/** Chiffre clé : bordure fine, chiffre à la couleur du module. */
-export function Stat({
-  value,
-  label,
-  color,
-}: {
-  value: string;
-  label: string;
-  color: string;
-}) {
-  return (
-    <View className="flex-1 gap-0.5 rounded-3xl border border-fg/12 px-4 py-3">
-      <Text
-        className="font-display text-2xl tracking-tight"
-        style={{ color }}
-        numberOfLines={1}
-      >
-        {value}
-      </Text>
-      <Text className="text-xs text-muted" numberOfLines={2}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 /**
  * Cadre d'un champ court (page, montant, date) : `BareInput` n'a plus de trait, un petit champ
  * prérempli doit quand même se lire comme un champ.
