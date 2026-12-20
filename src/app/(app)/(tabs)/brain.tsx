@@ -16,7 +16,6 @@ import { useTheme } from "@/theme/theme";
 import { ArrowRightIcon } from "@/ui/icons";
 import { Screen } from "@/ui/screen";
 import { SkeletonCard } from "@/ui/skeleton";
-import { ThreadList } from "@/ui/thread-list";
 
 const VISIBLE = 3;
 
@@ -109,34 +108,40 @@ export default function BrainTab() {
                 <Text className="font-display text-xl tracking-tight text-fg">
                   {t.conversations}
                 </Text>
-                <ThreadList
-                  color={colors.accent}
-                  items={(all
-                    ? conversations
-                    : conversations.slice(0, VISIBLE)
-                  ).map((c) => ({
-                    key: c.id,
-                    accessibilityLabel: c.title,
-                    onPress: () =>
-                      router.push({
-                        pathname: "/brain/[conversationId]",
-                        params: { conversationId: c.id },
-                      }),
-                    content: (
-                      <Text
-                        numberOfLines={1}
-                        className="text-base leading-6 text-fg"
+                {/* Chacune : la bulle de ce qu'on a demandé. */}
+                <View className="gap-4 pt-1">
+                  {(all ? conversations : conversations.slice(0, VISIBLE)).map(
+                    (c) => (
+                      <Pressable
+                        key={c.id}
+                        accessibilityRole="link"
+                        accessibilityLabel={c.title}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/brain/[conversationId]",
+                            params: { conversationId: c.id },
+                          })
+                        }
+                        className="gap-1.5 active:opacity-70"
                       >
-                        {c.title}
-                      </Text>
+                        <View
+                          className="max-w-full self-start bg-accent/12 px-5 py-3.5"
+                          style={BUBBLE}
+                        >
+                          <Text
+                            numberOfLines={2}
+                            className="font-medium text-base leading-6 text-fg"
+                          >
+                            {c.title}
+                          </Text>
+                        </View>
+                        <Text className="pl-1 text-sm text-muted">
+                          {when(c.updatedAt, t)}
+                        </Text>
+                      </Pressable>
                     ),
-                    aside: (
-                      <Text className="text-sm leading-6 text-muted">
-                        {relative(c.updatedAt)}
-                      </Text>
-                    ),
-                  }))}
-                />
+                  )}
+                </View>
                 {conversations.length > VISIBLE ? (
                   <Pressable
                     onPress={() => setAll((v) => !v)}
@@ -173,16 +178,23 @@ export default function BrainTab() {
   );
 }
 
-const relative = (iso: string) => {
-  const days = Math.round((Date.parse(iso) - Date.now()) / 86_400_000);
-  // `Intl.RelativeTimeFormat` manque dans Hermes (Android) : simple date à la place.
-  if (typeof Intl.RelativeTimeFormat !== "function")
-    return new Intl.DateTimeFormat(deviceLocale, {
-      day: "numeric",
-      month: "short",
-    }).format(new Date(iso));
-  const rtf = new Intl.RelativeTimeFormat(deviceLocale, { numeric: "auto" });
-  if (days !== 0) return rtf.format(days, "day");
-  const hours = Math.round((Date.parse(iso) - Date.now()) / 3_600_000);
-  return hours !== 0 ? rtf.format(hours, "hour") : rtf.format(0, "minute");
+/** Bulle de discussion : ronde, sauf le coin d'où elle parle. */
+const BUBBLE = {
+  borderTopLeftRadius: 26,
+  borderTopRightRadius: 24,
+  borderBottomRightRadius: 26,
+  borderBottomLeftRadius: 7,
 };
+
+/** « Aujourd'hui », « Hier », puis la date. */
+function when(iso: string, t: { today: string; yesterday: string }) {
+  const date = new Date(iso);
+  const day = new Date();
+  if (date.toDateString() === day.toDateString()) return t.today;
+  day.setDate(day.getDate() - 1);
+  if (date.toDateString() === day.toDateString()) return t.yesterday;
+  return new Intl.DateTimeFormat(deviceLocale, {
+    day: "numeric",
+    month: "long",
+  }).format(date);
+}
