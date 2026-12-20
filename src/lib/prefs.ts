@@ -11,6 +11,8 @@ export const PREF_KEYS = {
   accent: "armoni.accent",
   locale: "armoni.locale",
   reminders: "armoni.reminders",
+  /** Dernier email connecté : déjà rempli à la prochaine connexion. */
+  lastEmail: "armoni.lastEmail",
 } as const;
 
 type PrefKey = (typeof PREF_KEYS)[keyof typeof PREF_KEYS];

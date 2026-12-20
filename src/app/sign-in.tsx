@@ -23,8 +23,11 @@ import Svg from "react-native-svg";
 
 import { AuthField } from "@/auth/auth-field";
 import { BrainScene } from "@/auth/brain-scene";
+import { AuthHost } from "@/auth/host";
+import { PasswordBeads } from "@/auth/password-beads";
 import { useT } from "@/i18n";
 import { authErrorCode, useAuth } from "@/lib/auth";
+import { PREF_KEYS, readPref, writePref } from "@/lib/prefs";
 import { useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
 import { bottomSpace } from "@/ui/bottom-space";
@@ -279,11 +282,21 @@ function EmailStep({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { signIn, signUp } = useAuth();
-  const [email, setEmail] = useState("");
+  const creating = mode === "signUp";
+  const [email, setEmail] = useState(() =>
+    creating ? "" : (readPref(PREF_KEYS.lastEmail) ?? ""),
+  );
+  const [known] = useState(email !== "");
+  const [field, setField] = useState<"email" | "password" | null>(null);
+  const typing = useKeyboardOpen();
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const creating = mode === "signUp";
+  const emailOk = EMAIL.test(email.trim());
+  const passwordOk = creating
+    ? password.length >= MIN_PASSWORD
+    : password.length > 0;
+  const ready = emailOk && passwordOk;
   const Eye = shown ? EyeOffIcon : EyeIcon;
 
   function submit() {
@@ -293,16 +306,17 @@ function EmailStep({
     if (!password) return passwordRef.current?.focus();
     if (creating && password.length < MIN_PASSWORD)
       return setError(t.auth.errors.weak_password);
-    void run(() =>
-      creating ? signUp(value, password) : signIn(value, password),
-    );
+    void run(async () => {
+      await (creating ? signUp(value, password) : signIn(value, password));
+      writePref(PREF_KEYS.lastEmail, value);
+    });
   }
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-8 px-5 pb-6"
+        contentContainerClassName="grow px-5 pb-4"
         contentContainerStyle={{ paddingTop: insets.top + 12 }}
         keyboardShouldPersistTaps="handled"
       >
@@ -328,90 +342,123 @@ function EmailStep({
           </Entity>
         </Pressable>
 
-        <Animated.View key={mode} entering={FadeIn.duration(300)}>
-          <Text
-            accessibilityRole="header"
-            className="font-display text-[40px] leading-[51px] tracking-tight text-fg"
-          >
-            {creating ? t.auth.welcome : t.auth.welcomeBack}
-          </Text>
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.delay(80).duration(380)}>
-          <AuthField
-            label={t.auth.email}
-            icon={MailIcon}
-            valid={EMAIL.test(email.trim())}
-            value={email}
-            onChangeText={(value) => {
-              setEmail(value);
-              setError(null);
-            }}
-            autoFocus
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => passwordRef.current?.focus()}
-            maxLength={254}
-          />
-          <View style={{ height: GAP }} />
-          <AuthField
-            ref={passwordRef}
-            label={creating ? t.auth.newPassword : t.auth.password}
-            icon={LockIcon}
-            valid={creating && password.length >= MIN_PASSWORD}
-            value={password}
-            onChangeText={(value) => {
-              setPassword(value);
-              setError(null);
-            }}
-            secureTextEntry={!shown}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete={creating ? "new-password" : "current-password"}
-            textContentType={creating ? "newPassword" : "password"}
-            returnKeyType="go"
-            onSubmitEditing={submit}
-            maxLength={128}
-            trailing={
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  shown ? t.auth.hidePassword : t.auth.showPassword
-                }
-                hitSlop={12}
-                onPress={() => setShown(!shown)}
+        <View className="grow justify-center gap-7">
+          <View className="items-center gap-4">
+            <AuthHost
+              state={ready ? "ready" : (field ?? "idle")}
+              filled={Number(emailOk) + Number(passwordOk)}
+              error={error}
+              compact={typing}
+            />
+            <Animated.View
+              key={mode}
+              entering={FadeIn.duration(300)}
+              className="items-center gap-1"
+            >
+              <Text
+                accessibilityRole="header"
+                className="text-center font-display text-[34px] leading-[43px] tracking-tight text-fg"
               >
-                <Eye size={22} color={colors.muted} />
-              </Pressable>
-            }
-          />
-        </Animated.View>
+                {creating ? t.auth.welcome : t.auth.welcomeBack}
+              </Text>
+              {typing ? null : (
+                <Text className="text-center text-base text-soft">
+                  {creating ? t.auth.subtitleUp : t.auth.subtitleIn}
+                </Text>
+              )}
+            </Animated.View>
+          </View>
 
-        {error ? <ErrorText text={error} /> : null}
+          <Animated.View entering={FadeInDown.delay(80).duration(380)}>
+            <AuthField
+              label={t.auth.email}
+              icon={MailIcon}
+              valid={emailOk}
+              onFocus={() => setField("email")}
+              onBlur={() => setField(null)}
+              value={email}
+              onChangeText={(value) => {
+                setEmail(value);
+                setError(null);
+              }}
+              autoFocus={!known}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              maxLength={254}
+            />
+            <View style={{ height: GAP }} />
+            <AuthField
+              ref={passwordRef}
+              label={creating ? t.auth.newPassword : t.auth.password}
+              icon={LockIcon}
+              valid={creating && passwordOk}
+              autoFocus={known}
+              onFocus={() => setField("password")}
+              onBlur={() => setField(null)}
+              value={password}
+              onChangeText={(value) => {
+                setPassword(value);
+                setError(null);
+              }}
+              secureTextEntry={!shown}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete={creating ? "new-password" : "current-password"}
+              textContentType={creating ? "newPassword" : "password"}
+              returnKeyType="go"
+              onSubmitEditing={submit}
+              maxLength={128}
+              trailing={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    shown ? t.auth.hidePassword : t.auth.showPassword
+                  }
+                  hitSlop={12}
+                  onPress={() => setShown(!shown)}
+                >
+                  <Eye size={22} color={colors.muted} />
+                </Pressable>
+              }
+            />
+            {creating ? (
+              <View className="pt-4">
+                <PasswordBeads
+                  length={password.length}
+                  min={MIN_PASSWORD}
+                  label={passwordOk ? t.auth.goodPassword : t.auth.minPassword}
+                />
+              </View>
+            ) : null}
+          </Animated.View>
 
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={10}
-          disabled={pending}
-          onPress={() => onMode(creating ? "signIn" : "signUp")}
-          className="self-center"
-        >
-          <Text className="font-medium text-sm text-accent">
-            {creating ? t.auth.toSignIn : t.auth.toSignUp}
-          </Text>
-        </Pressable>
+          {error ? <ErrorText text={error} /> : null}
+
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={10}
+            disabled={pending}
+            onPress={() => onMode(creating ? "signIn" : "signUp")}
+            className="self-center"
+          >
+            <Text className="font-medium text-sm text-accent">
+              {creating ? t.auth.toSignIn : t.auth.toSignUp}
+            </Text>
+          </Pressable>
+        </View>
       </ScrollView>
       <Footer>
         <LiquidButton
           label={creating ? t.auth.signUp : t.auth.signIn}
           onPress={submit}
           loading={pending}
-          disabled={!email || !password}
+          disabled={!ready}
         />
       </Footer>
     </KeyboardAvoidingView>
