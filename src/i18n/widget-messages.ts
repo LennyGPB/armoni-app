@@ -5,6 +5,7 @@ const WIDGET_MESSAGES = {
   fr: {
     today: "Aujourd'hui",
     allDone: "Tout est fait",
+    seeList: "Voir la liste",
     free: "Rien de prévu. Profite.",
     signedOut: "Connecte-toi pour voir ta journée.",
     offline: "Pas de réseau. Touche pour réessayer.",
@@ -20,6 +21,7 @@ const WIDGET_MESSAGES = {
   en: {
     today: "Today",
     allDone: "All done",
+    seeList: "See the list",
     free: "Nothing planned. Enjoy.",
     signedOut: "Sign in to see your day.",
     offline: "No connection. Tap to retry.",

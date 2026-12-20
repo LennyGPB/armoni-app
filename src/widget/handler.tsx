@@ -3,12 +3,19 @@ import {
   registerWidgetTaskHandler,
   requestPinWidget,
   requestWidgetUpdate,
+  type WidgetInfo,
   type WidgetTaskHandlerProps,
 } from "react-native-android-widget";
 
 import { PREF_KEYS, readPref } from "@/lib/prefs";
 
-import { loadDay, saveRow, sortRows, type WidgetState } from "./day";
+import {
+  loadDay,
+  saveRow,
+  sortRows,
+  type WidgetRow,
+  type WidgetState,
+} from "./day";
 import { DayWidget } from "./day-widget";
 import { notifyWrite } from "./events";
 
@@ -16,10 +23,11 @@ import { notifyWrite } from "./events";
 const WIDGET = "Today";
 
 /** Clair et sombre : le téléphone choisit, sauf si un mode est fixé dans l'app. */
-function view(state: WidgetState) {
+function view(state: WidgetState, { width, height }: WidgetInfo, list = false) {
   const mode = readPref(PREF_KEYS.themeMode);
-  const light = <DayWidget state={state} scheme="light" />;
-  const dark = <DayWidget state={state} scheme="dark" />;
+  const props = { state, width, height, list };
+  const light = <DayWidget {...props} scheme="light" />;
+  const dark = <DayWidget {...props} scheme="dark" />;
   return mode === "light"
     ? { light, dark: light }
     : mode === "dark"
@@ -34,19 +42,20 @@ let running = 0;
 async function toggle({
   clickActionData,
   renderWidget,
+  widgetInfo,
 }: WidgetTaskHandlerProps) {
   const { id, kind, rows: sent } = clickActionData ?? {};
   const rows =
     running > 0 && shown?.status === "ready"
       ? shown.rows
-      : ((sent ?? []) as Extract<WidgetState, { status: "ready" }>["rows"]);
+      : ((sent ?? []) as WidgetRow[]);
   const row = rows.find((r) => r.id === id && r.kind === kind);
   if (!row) return;
   shown = {
     status: "ready",
     rows: sortRows(rows.map((r) => (r === row ? { ...r, done: !r.done } : r))),
   };
-  renderWidget(view(shown));
+  renderWidget(view(shown, widgetInfo));
   running++;
   try {
     await saveRow(row, !row.done).catch(() => undefined);
@@ -60,7 +69,8 @@ async function toggle({
   if (running > 0) return;
   // Hors ligne : rien n'a été enregistré, on revient à ce qui était affiché avant.
   shown = fresh.status === "offline" ? { status: "ready", rows } : fresh;
-  renderWidget(view(shown));
+  // Une coche refusée revient dans la liste, là où on vient de toucher.
+  renderWidget(view(shown, widgetInfo, fresh.status === "offline"));
 }
 
 export function register() {
@@ -68,12 +78,19 @@ export function register() {
     if (props.widgetAction === "WIDGET_DELETED") return;
     if (props.widgetAction === "WIDGET_CLICK" && props.clickAction === "toggle")
       return toggle(props);
+    // Journée finie : toucher la grande goutte rouvre la liste, pour décocher.
+    if (props.widgetAction === "WIDGET_CLICK" && props.clickAction === "list") {
+      const rows = (props.clickActionData?.rows ?? []) as WidgetRow[];
+      return props.renderWidget(
+        view({ status: "ready", rows }, props.widgetInfo, true),
+      );
+    }
     const fresh = await loadDay();
     // Mise à jour périodique sans réseau : l'ancien affichage vaut mieux qu'une erreur.
     if (fresh.status === "offline" && props.widgetAction === "WIDGET_UPDATE")
       return;
     shown = fresh;
-    props.renderWidget(view(fresh));
+    props.renderWidget(view(fresh, props.widgetInfo));
   });
 }
 
@@ -82,7 +99,7 @@ export async function draw(state: WidgetState) {
   shown = state;
   await requestWidgetUpdate({
     widgetName: WIDGET,
-    renderWidget: () => view(state),
+    renderWidget: (info) => view(state, info),
   });
 }
 
