@@ -24,13 +24,17 @@ import { calm, useClock } from "@/ui/motion";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const SIZE = 196;
-const R = SIZE * LOGO_RADIUS;
 const TOP = -Math.PI / 2;
 const TURN = Math.PI * 2;
 
 /** Hauteur de la surface à l'abscisse `x`. */
-function surfaceAt(x: number, s: number, level: number, phase: number) {
+function surfaceAt(
+  x: number,
+  s: number,
+  level: number,
+  phase: number,
+  R: number,
+) {
   "worklet";
   if (level >= 1) return -R * 2;
   // Presque plein, la vague se calme.
@@ -39,7 +43,13 @@ function surfaceAt(x: number, s: number, level: number, phase: number) {
 }
 
 /** Où le bord de la goutte entre dans le liquide, en tournant depuis le haut (`way` : sens). */
-function shore(s: number, level: number, phase: number, way: 1 | -1) {
+function shore(
+  s: number,
+  level: number,
+  phase: number,
+  way: 1 | -1,
+  R: number,
+) {
   "worklet";
   const step = TURN / 40;
   let dry = 0;
@@ -52,7 +62,7 @@ function shore(s: number, level: number, phase: number, way: 1 | -1) {
       const a = TOP + way * m;
       const r = contour(a, s, 1) * R;
       const wet =
-        Math.sin(a) * r >= surfaceAt(Math.cos(a) * r, s, level, phase);
+        Math.sin(a) * r >= surfaceAt(Math.cos(a) * r, s, level, phase, R);
       if (k === 0 && !wet) break;
       if (wet) high = m;
       else low = m;
@@ -64,13 +74,13 @@ function shore(s: number, level: number, phase: number, way: 1 | -1) {
 }
 
 /** Le liquide : le bord de la goutte d'une rive à l'autre, puis la vague. Un seul tracé, sans masque. */
-function liquidPath(time: number, level: number, phase: number) {
+function liquidPath(time: number, level: number, phase: number, R: number) {
   "worklet";
   const s = time / 1000;
-  const right = shore(s, level, phase, 1);
+  const right = shore(s, level, phase, 1, R);
   if (right < 0) return "M0 0";
   const from = TOP + right;
-  const to = TOP + TURN - shore(s, level, phase, -1);
+  const to = TOP + TURN - shore(s, level, phase, -1, R);
   let d = "";
   let first = 0;
   let x = 0;
@@ -84,13 +94,23 @@ function liquidPath(time: number, level: number, phase: number) {
   if (level < 1)
     for (let i = 1; i < 20; i++) {
       const at = x + ((first - x) * i) / 20;
-      d += `L${Math.round(at * 10) / 10} ${Math.round(surfaceAt(at, s, level, phase) * 10) / 10}`;
+      d += `L${Math.round(at * 10) / 10} ${Math.round(surfaceAt(at, s, level, phase, R) * 10) / 10}`;
     }
   return `${d}Z`;
 }
 
 /** Le niveau : le logo se remplit d'XP jusqu'au suivant. Vide, il n'est que du verre sombre. */
-export function LevelLogo({ ratio, label }: { ratio: number; label: string }) {
+export function LevelLogo({
+  ratio,
+  label,
+  size = 196,
+}: {
+  ratio: number;
+  label: string;
+  size?: number;
+}) {
+  const R = size * LOGO_RADIUS;
+  const small = size < 90;
   const { colors } = useTheme();
   const fill = Math.min(1, Math.max(0, ratio));
   const clock = useClock();
@@ -112,13 +132,13 @@ export function LevelLogo({ ratio, label }: { ratio: number; label: string }) {
   const glass = useAnimatedProps(() => ({ d: body.get() }));
   const edge = useAnimatedProps(() => ({ d: body.get() }));
   const back = useAnimatedProps(() => ({
-    d: liquidPath(calm(clock.get()), rise.get() + 0.025, 2.4),
+    d: liquidPath(calm(clock.get()), rise.get() + 0.025, 2.4, R),
   }));
   const front = useAnimatedProps(() => ({
-    d: liquidPath(calm(clock.get()), rise.get(), 0),
+    d: liquidPath(calm(clock.get()), rise.get(), 0, R),
   }));
   const sign = useAnimatedProps(() => ({
-    d: markPath(calm(clock.get()), 1, R, false),
+    d: markPath(calm(clock.get()), 1, R, small),
   }));
 
   return (
@@ -129,13 +149,13 @@ export function LevelLogo({ ratio, label }: { ratio: number; label: string }) {
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fill * 100) }}
     >
       <Svg
-        width={SIZE}
-        height={SIZE}
-        viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`}
+        width={size}
+        height={size}
+        viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}
       >
         <Defs>
           <RadialGradient
-            id="level"
+            id={`level-${size}`}
             gradientUnits="userSpaceOnUse"
             cx={GLOW.cx * R}
             cy={GLOW.cy * R}
@@ -154,12 +174,12 @@ export function LevelLogo({ ratio, label }: { ratio: number; label: string }) {
           animatedProps={glass}
         />
         <AnimatedPath fill="#2cbd83" fillOpacity={0.5} animatedProps={back} />
-        <AnimatedPath fill="url(#level)" animatedProps={front} />
+        <AnimatedPath fill={`url(#level-${size})`} animatedProps={front} />
         <AnimatedPath
           fill="none"
           stroke="#62e8aa"
           strokeOpacity={0.7}
-          strokeWidth={1.5}
+          strokeWidth={small ? 1 : 1.5}
           animatedProps={edge}
         />
         <AnimatedPath fill={MARK} animatedProps={sign} />
