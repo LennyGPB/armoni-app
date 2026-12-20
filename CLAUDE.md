@@ -8,7 +8,7 @@
 - Demande avant d'ajouter une dépendance (toujours via npx expo install). Jamais de travail direct sur main.
 
 ## Produit
-Voir FLUID.md (vision, écrans, modules, D.A.). Version web de référence : ../fluid-web.
+Voir FLUID.md (vision, écrans, modules, D.A.). Site vitrine (hero et pages légales) : ../fluid-web ; l'ancienne version web de l'app n'existe plus que dans son historique git (`357b371`).
 
 ## Stack
 Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (className, styles dans src/global.css), backend séparé : ../armoni-api (NestJS). URL API : EXPO_PUBLIC_API_URL.
@@ -68,7 +68,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - `Page` et `Screen` : voile sous l'heure au défilement, et `ui/bottom-cover.tsx` cache le contenu sous le bouton du bas ou la barre d'onglets. La roue de rafraîchissement ne tourne que si on a tiré (`ui/pull.tsx`).
 - Récompenses : `ui/droplets.tsx` (éclaboussure, une fois) à la coche, au dump rangé, à la journée bouclée, au niveau gagné ; vibration qui monte quand on coche en série (`check-chain.tsx`) ; pastille d'XP dans `progress/xp-feedback.tsx`. Rester bref, ne jamais bloquer un geste.
 - Vocabulaire affiché : jamais « dump », mais « note » ou « ce que tu m'as dit ».
-- Textes repris de fluid-web : `src/i18n/<nom>-messages.ts`, générés par un script à partir de ../fluid-web/messages (ne pas modifier à la main).
+- Textes repris de fluid-web : `src/i18n/<nom>-messages.ts`, ils se modifient maintenant ici (l'ancienne source n'existe plus).
 - Navigation : `(app)/_layout.tsx` garde l'onboarding tant que `me.onboarded` est faux. Tout nouvel écran de `(app)` doit être ajouté à `GUARDED` (sinon accessible, voire ouvert, pendant l'onboarding).
 - `BlurView`, `LinearGradient`, `Svg` n'acceptent pas `className` : style direct. Un `<Svg>` en calque doit avoir width/height explicites.
 - Animations : Reanimated uniquement (`.get()` / `.set()`, règle du React Compiler).
