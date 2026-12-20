@@ -31,7 +31,7 @@ export function Suggestions({
   const t = useBrainT().brain;
   const { colors } = useTheme();
   return (
-    <View className="flex-row flex-wrap justify-center gap-2.5">
+    <View className="flex-row flex-wrap gap-2.5">
       {items.map((item) => {
         const text = suggestionText(t.suggestions, item);
         const key = MODULE_OF[item.key];

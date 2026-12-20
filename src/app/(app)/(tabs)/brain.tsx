@@ -6,13 +6,13 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 
+import { HangingLogo } from "@/brain/hanging-logo";
 import { AskField, HitRow } from "@/brain/parts";
 import { Suggestions } from "@/brain/suggestions";
 import { BRAIN_KEY, fmt, useBrainPage, useInstantSearch } from "@/brain/model";
 import { deviceLocale, useT } from "@/i18n";
 import { useBrainT } from "@/i18n/brain-messages";
 import { useTheme } from "@/theme/theme";
-import { Entity } from "@/ui/entity";
 import { ArrowRightIcon } from "@/ui/icons";
 import { Screen } from "@/ui/screen";
 import { SkeletonCard } from "@/ui/skeleton";
@@ -55,11 +55,8 @@ export default function BrainTab() {
     >
       {/* Il laisse la place aux résultats dès qu'on écrit. */}
       {results ? null : (
-        <Animated.View
-          entering={FadeIn.duration(250)}
-          className="items-center pt-4"
-        >
-          <Entity size={128} lively />
+        <Animated.View entering={FadeIn.duration(250)} className="items-center">
+          <HangingLogo />
         </Animated.View>
       )}
 

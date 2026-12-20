@@ -242,7 +242,7 @@ export function AskField({
   onSubmit: () => void;
   disabled: boolean;
   autoFocus?: boolean;
-  /** En conversation, en bas : plus petit. */
+  /** En conversation : pilule de verre en bas, texte courant (sinon grand champ nu). */
   docked?: boolean;
 }) {
   const t = useBrainT().brain;
@@ -253,11 +253,7 @@ export function AskField({
       className={
         docked
           ? "flex-row items-end gap-2 rounded-4xl border border-fg/10 bg-surface/80 p-2 pl-5"
-          : "flex-row items-end gap-2 border border-fg/10 bg-surface"
-      }
-      // Rayon et marges en style : ces valeurs manquent à l'échelle des classes.
-      style={
-        docked ? undefined : { borderRadius: 34, padding: 6, paddingLeft: 24 }
+          : "flex-row items-end gap-3"
       }
     >
       <TextInput
@@ -276,7 +272,7 @@ export function AskField({
         className={
           docked
             ? "max-h-40 min-h-11 flex-1 py-2.5 text-[15px] leading-6 text-fg"
-            : "max-h-60 min-h-14 flex-1 py-3.5 font-display text-xl leading-7 text-fg"
+            : "max-h-60 min-h-16 flex-1 py-3 font-display text-3xl leading-[38px] text-fg"
         }
         style={{ outlineStyle: "none" } as object}
       />
@@ -285,7 +281,7 @@ export function AskField({
         accessibilityLabel={t.send}
         disabled={!canSend}
         onPress={onSubmit}
-        className={`${docked ? "size-11" : "size-14"} items-center justify-center bg-accent active:opacity-80 ${canSend ? "" : "opacity-50"}`}
+        className={`${docked ? "size-11" : "mb-1 size-14"} items-center justify-center bg-accent active:opacity-80 ${canSend ? "" : "opacity-35"}`}
         style={BLOB}
       >
         <View style={{ transform: [{ rotate: "-90deg" }] }}>
