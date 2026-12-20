@@ -1,4 +1,5 @@
 import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { router, type Tabs } from "expo-router";
 import { useEffect, useState, type ComponentProps } from "react";
@@ -33,12 +34,14 @@ type TabName = keyof typeof ICONS;
 /** Colonne (sur 5, la 3e est le bouton central) de chaque onglet. */
 const SLOTS = [0, 1, 3, 4] as const;
 const BAR_HEIGHT = 64;
-const BLOB = 60;
+const BLOB = 38;
+/** Centre de l'icône dans la barre (icône 24, espace 4, libellé 14). */
+const ICON_Y = (BAR_HEIGHT - 42) / 2 + 12;
 const CAPTURE = 72;
 
 /**
- * Barre du bas (reprise de fluid-web) : pilule en verre, un blob vert translucide glisse
- * derrière l'onglet actif, et au centre le logo vivant, un peu surélevé : il ouvre
+ * Barre du bas : pilule en verre ; une goutte pleine, de la matière du logo, glisse sous
+ * l'icône de l'onglet actif, et au centre le logo vivant, un peu surélevé : il ouvre
  * le dump et écoute.
  */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
@@ -94,7 +97,11 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         className="flex-1 items-center justify-center gap-1"
         style={{ height: BAR_HEIGHT }}
       >
-        <Icon size={24} color={focused ? colors.accent : colors.muted} />
+        <Icon
+          size={22}
+          color={focused ? "#ffffff" : colors.muted}
+          strokeWidth={focused ? 2.2 : 2}
+        />
         <Text
           numberOfLines={1}
           className={`text-[10px] font-medium ${focused ? "text-fg" : "text-muted"}`}
@@ -140,7 +147,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           <MotionView
             pointerEvents="none"
             style={[
-              { position: "absolute", left: 0, top: (BAR_HEIGHT - BLOB) / 2 },
+              { position: "absolute", left: 0, top: ICON_Y - BLOB / 2 },
               activeStyle,
             ]}
           >
@@ -182,13 +189,10 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 }
 
 /**
- * Blob de verre vert : fond accent translucide, liseré accent, forme qui ondule lentement.
+ * Goutte de l'onglet actif : le vert du logo, forme qui ondule lentement.
  * `hop` : petit étirement à l'arrivée (changement d'onglet).
  */
 function GlassBlob({ size, hop = false }: { size: number; hop?: boolean }) {
-  const { colors } = useTheme();
-  const fill = `${colors.accent}26`;
-  const border = `${colors.accent}40`;
   const clock = useClock();
   const squash = useSharedValue(hop ? 1 : 0);
   useEffect(() => {
@@ -212,8 +216,8 @@ function GlassBlob({ size, hop = false }: { size: number; hop?: boolean }) {
       borderBottomLeftRadius: r(0.46, 1.5),
       transform: [
         { rotate: `${(m - 0.5) * 10}deg` },
-        { scaleX: 1 + s * 0.35 },
-        { scaleY: 1 - s * 0.2 },
+        { scaleX: 1 + s * 0.2 },
+        { scaleY: 1 - s * 0.12 },
       ],
     };
   });
@@ -223,12 +227,17 @@ function GlassBlob({ size, hop = false }: { size: number; hop?: boolean }) {
         {
           width: size,
           height: size,
-          backgroundColor: fill,
-          borderWidth: 1,
-          borderColor: border,
+          overflow: "hidden",
         },
         style,
       ]}
-    />
+    >
+      <LinearGradient
+        colors={["#2cbd83", "#028a52", "#01763f"]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={{ flex: 1 }}
+      />
+    </MotionView>
   );
 }
