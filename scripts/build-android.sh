@@ -3,6 +3,7 @@
 # Compilée depuis une copie à chemin court : sous Windows, les outils C++ refusent les chemins de
 # plus de 260 caractères. À refaire seulement après un module natif ou un changement d'app.json.
 # `release` en argument : version optimisée, sans Metro, pour juger la vraie fluidité.
+# Version autonome, sur l'API en ligne : EXPO_PUBLIC_API_URL=https://… bash scripts/build-android.sh release
 set -eo pipefail
 cd "$(dirname "$0")/.."
 export ANDROID_HOME="${ANDROID_HOME:-$(cygpath -m "$LOCALAPPDATA")/Android/Sdk}"
@@ -19,7 +20,8 @@ cd "$BUILD"
 CI=1 npx expo prebuild --platform android --no-install
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 # Version release d'essai : l'API locale est en http, refusé par défaut hors développement.
-if [ "$VARIANT" = release ] && grep -q '^EXPO_PUBLIC_API_URL="\?http://' .env; then
+API_URL="${EXPO_PUBLIC_API_URL:-$(sed -nE 's/^EXPO_PUBLIC_API_URL="?([^"]*)"?.*/\1/p' .env)}"
+if [ "$VARIANT" = release ] && [[ "$API_URL" == http://* ]]; then
   sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
 fi
 cd android
