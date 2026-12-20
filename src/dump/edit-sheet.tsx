@@ -9,6 +9,8 @@ import {
 } from "react-native";
 
 import { api } from "@/lib/api";
+import type { Recipe } from "@/modules/food/model";
+import { RecipeBlocks } from "@/modules/food/recipe-parts";
 import { useOnboardingT } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
@@ -65,6 +67,7 @@ function EditForm({
   const { height } = useWindowDimensions();
   const [args, setArgs] = useState(action.args);
   const [invalid, setInvalid] = useState<string[]>([]);
+  const [people, setPeople] = useState(Number(args.servings) || 1);
 
   const check = useMutation({
     mutationFn: (draft: DumpAction) =>
@@ -113,6 +116,13 @@ function EditForm({
             />
           ))
         )}
+        {action.tool === "saveRecipe" ? (
+          <RecipeBlocks
+            recipe={args as unknown as Recipe}
+            people={people}
+            onPeople={setPeople}
+          />
+        ) : null}
       </ScrollView>
       {invalid.includes("_") ? (
         <Text className="text-sm text-danger">{t.errors.invalid_actions}</Text>

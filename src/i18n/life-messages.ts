@@ -148,6 +148,7 @@ const fr = {
       addPetCare: "Soin",
       logPetWeight: "Poids",
       saveCoupleWish: "Envie",
+      saveRecipe: "Recette",
       addImportantDate: "Date importante",
     },
     moduleNames: {
@@ -399,6 +400,7 @@ const en: typeof fr = {
       addPetCare: "Care",
       logPetWeight: "Weight",
       saveCoupleWish: "Wish",
+      saveRecipe: "Recipe",
       addImportantDate: "Important date",
     },
     moduleNames: {

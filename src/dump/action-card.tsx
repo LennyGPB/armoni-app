@@ -52,6 +52,13 @@ export function ActionCard({
     suggestion && typeof action.args.reason === "string"
       ? action.args.reason
       : null;
+  // Une recette : de quoi juger d'un coup d'œil (le reste en touchant la carte).
+  const ingredients =
+    action.tool === "saveRecipe" && Array.isArray(action.args.ingredients)
+      ? (action.args.ingredients as { name: string }[])
+          .map((i) => i.name)
+          .join(", ")
+      : null;
   const caption = suggestion
     ? t.suggestionTitle
     : action.module && t.moduleNames[action.module] !== t.tools[action.tool]
@@ -99,6 +106,11 @@ export function ActionCard({
             <Text className="font-medium text-base text-fg">
               {action.summary}
             </Text>
+            {ingredients ? (
+              <Text numberOfLines={2} className="text-sm text-soft">
+                {ingredients}
+              </Text>
+            ) : null}
             {reason ? (
               <Text className="text-sm italic text-soft">{reason}</Text>
             ) : null}

@@ -308,7 +308,11 @@ function Wishes({
                 {wish.text}
               </Text>
               {wish.detail ? (
-                <Text numberOfLines={1} className="text-sm text-muted">
+                <Text
+                  numberOfLines={1}
+                  dataDetectorType="link"
+                  className="text-sm text-muted"
+                >
                   {wish.detail}
                 </Text>
               ) : null}

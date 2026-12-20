@@ -96,6 +96,26 @@
             }
           ]
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Armoni regarde ce que tu photographies pour le ranger à ta place.",
+          "photosPermission": "Armoni ouvre la photo que tu choisis pour la ranger à ta place.",
+          "microphonePermission": "Armoni écoute ce que tu lui dictes pour l'écrire à ta place."
+        }
+      ],
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": false
+          },
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": ["text/plain", "image/*"]
+          }
+        }
       ]
     ],
     "experiments": {

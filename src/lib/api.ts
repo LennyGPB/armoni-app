@@ -144,8 +144,10 @@ function toError(response: RawResponse): ApiError {
   } catch {
     // Réponse sans JSON (proxy, panne) : code générique.
   }
-  if (response.status === 429) return new ApiError(429, "rate_limited");
   const code = typeof body?.message === "string" ? body.message : "unknown";
+  // Le limiteur de l'API répond une phrase ; nos propres plafonds, un code (`quota`…).
+  if (response.status === 429 && !/^[a-z_]+$/.test(code))
+    return new ApiError(429, "rate_limited");
   return new ApiError(response.status, code);
 }
 

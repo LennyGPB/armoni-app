@@ -10,6 +10,9 @@ import { ModuleTheme, useTheme } from "@/theme/theme";
 import { WidgetSync } from "@/widget/sync";
 import { StageClock } from "@/ui/motion";
 
+/** App ouverte par un lien (partage, widget, notification) : l'accueil est toujours derrière. */
+export const unstable_settings = { anchor: "(tabs)" };
+
 /** Écrans réservés aux comptes onboardés (à compléter à chaque nouvel écran de `(app)`). */
 const GUARDED = [
   "review",

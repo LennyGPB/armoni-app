@@ -127,6 +127,8 @@ export const FIELDS: Record<
     { key: "avoid", kind: "text", nullable: true },
     { key: "dislike", kind: "text", nullable: true },
   ],
+  // Ingrédients et étapes se lisent dans la feuille (`edit-sheet.tsx`).
+  saveRecipe: [{ key: "title", kind: "text" }],
   addShoppingItem: [
     { key: "name", kind: "text" },
     { key: "quantity", kind: "text", nullable: true },
