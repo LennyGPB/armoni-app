@@ -34,14 +34,12 @@ type TabName = keyof typeof ICONS;
 /** Colonne (sur 5, la 3e est le bouton central) de chaque onglet. */
 const SLOTS = [0, 1, 3, 4] as const;
 const BAR_HEIGHT = 64;
-const BLOB = 38;
-/** Centre de l'icône dans la barre (icône 24, espace 4, libellé 14). */
-const ICON_Y = (BAR_HEIGHT - 42) / 2 + 12;
+const BLOB = 50;
 const CAPTURE = 72;
 
 /**
- * Barre du bas : pilule en verre ; une goutte pleine, de la matière du logo, glisse sous
- * l'icône de l'onglet actif, et au centre le logo vivant, un peu surélevé : il ouvre
+ * Barre du bas : pilule en verre ; une goutte pleine, de la matière du logo, glisse derrière
+ * l'onglet actif (icône et nom), et au centre le logo vivant, un peu surélevé : il ouvre
  * le dump et écoute.
  */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
@@ -69,7 +67,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   }, [slot, x]);
   const column = width / 5;
   const activeStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.get() * column + column / 2 - BLOB / 2 }],
+    transform: [
+      { translateX: x.get() * column + column / 2 - (column - 6) / 2 },
+    ],
   }));
 
   const tab = (index: number) => {
@@ -104,7 +104,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         />
         <Text
           numberOfLines={1}
-          className={`text-[10px] font-medium ${focused ? "text-fg" : "text-muted"}`}
+          className={`text-[10px] font-medium ${focused ? "text-white" : "text-muted"}`}
         >
           {labels[name]}
         </Text>
@@ -147,11 +147,11 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           <MotionView
             pointerEvents="none"
             style={[
-              { position: "absolute", left: 0, top: ICON_Y - BLOB / 2 },
+              { position: "absolute", left: 0, top: (BAR_HEIGHT - BLOB) / 2 },
               activeStyle,
             ]}
           >
-            <GlassBlob size={BLOB} key={slot} hop />
+            <GlassBlob size={BLOB} width={column - 6} key={slot} hop />
           </MotionView>
         ) : null}
 
@@ -192,7 +192,15 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
  * Goutte de l'onglet actif : le vert du logo, forme qui ondule lentement.
  * `hop` : petit étirement à l'arrivée (changement d'onglet).
  */
-function GlassBlob({ size, hop = false }: { size: number; hop?: boolean }) {
+function GlassBlob({
+  size,
+  width,
+  hop = false,
+}: {
+  size: number;
+  width: number;
+  hop?: boolean;
+}) {
   const clock = useClock();
   const squash = useSharedValue(hop ? 1 : 0);
   useEffect(() => {
@@ -215,7 +223,7 @@ function GlassBlob({ size, hop = false }: { size: number; hop?: boolean }) {
       borderBottomRightRadius: r(0.52, 1),
       borderBottomLeftRadius: r(0.46, 1.5),
       transform: [
-        { rotate: `${(m - 0.5) * 10}deg` },
+        { rotate: `${(m - 0.5) * 3}deg` },
         { scaleX: 1 + s * 0.2 },
         { scaleY: 1 - s * 0.12 },
       ],
@@ -225,7 +233,7 @@ function GlassBlob({ size, hop = false }: { size: number; hop?: boolean }) {
     <MotionView
       style={[
         {
-          width: size,
+          width,
           height: size,
           overflow: "hidden",
         },
