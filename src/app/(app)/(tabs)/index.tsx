@@ -191,20 +191,9 @@ export default function HomeScreen() {
           entering={FadeInDown.delay(220).duration(350)}
           className="gap-4"
         >
-          <View className="flex-row items-baseline justify-between">
-            <Text className="font-display text-lg tracking-tight text-fg">
-              {tc.home.title}
-            </Text>
-            <Pressable
-              accessibilityRole="link"
-              hitSlop={8}
-              onPress={() => router.push("/modules")}
-            >
-              <Text className="font-medium text-sm text-muted">
-                {tc.home.manage}
-              </Text>
-            </Pressable>
-          </View>
+          <Text className="font-display text-lg tracking-tight text-fg">
+            {tc.home.title}
+          </Text>
           <ModuleSlider />
         </Animated.View>
 
