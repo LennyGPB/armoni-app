@@ -7,17 +7,16 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 
 import { HangingLogo } from "@/brain/hanging-logo";
+import { ConversationTiles } from "@/brain/conversation-tiles";
 import { AskField, HitRow } from "@/brain/parts";
 import { Suggestions } from "@/brain/suggestions";
 import { BRAIN_KEY, fmt, useBrainPage, useInstantSearch } from "@/brain/model";
-import { deviceLocale, useT } from "@/i18n";
+import { useT } from "@/i18n";
 import { useBrainT } from "@/i18n/brain-messages";
 import { useTheme } from "@/theme/theme";
 import { ArrowRightIcon } from "@/ui/icons";
 import { Screen } from "@/ui/screen";
 import { SkeletonCard } from "@/ui/skeleton";
-
-const VISIBLE = 3;
 
 /** « Mon cerveau » : demander à ses données, et retrouver ses conversations. */
 export default function BrainTab() {
@@ -27,7 +26,6 @@ export default function BrainTab() {
   const client = useQueryClient();
   const page = useBrainPage();
   const [draft, setDraft] = useState("");
-  const [all, setAll] = useState(false);
   const results = useInstantSearch(draft);
   const remaining = page.data?.remaining ?? 1;
 
@@ -108,51 +106,7 @@ export default function BrainTab() {
                 <Text className="font-display text-xl tracking-tight text-fg">
                   {t.conversations}
                 </Text>
-                {/* Chacune : la bulle de ce qu'on a demandé. */}
-                <View className="gap-4 pt-1">
-                  {(all ? conversations : conversations.slice(0, VISIBLE)).map(
-                    (c) => (
-                      <Pressable
-                        key={c.id}
-                        accessibilityRole="link"
-                        accessibilityLabel={c.title}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/brain/[conversationId]",
-                            params: { conversationId: c.id },
-                          })
-                        }
-                        className="gap-1.5 active:opacity-70"
-                      >
-                        <View
-                          className="max-w-full self-start bg-accent/12 px-5 py-3.5"
-                          style={BUBBLE}
-                        >
-                          <Text
-                            numberOfLines={2}
-                            className="font-medium text-base leading-6 text-fg"
-                          >
-                            {c.title}
-                          </Text>
-                        </View>
-                        <Text className="pl-1 text-sm text-muted">
-                          {when(c.updatedAt, t)}
-                        </Text>
-                      </Pressable>
-                    ),
-                  )}
-                </View>
-                {conversations.length > VISIBLE ? (
-                  <Pressable
-                    onPress={() => setAll((v) => !v)}
-                    hitSlop={8}
-                    className="self-start py-2"
-                  >
-                    <Text className="font-medium text-sm text-muted">
-                      {all ? t.conversationsLess : t.conversationsAll}
-                    </Text>
-                  </Pressable>
-                ) : null}
+                <ConversationTiles items={conversations} />
               </View>
             ) : null}
 
@@ -176,25 +130,4 @@ export default function BrainTab() {
       ) : null}
     </Screen>
   );
-}
-
-/** Bulle de discussion : ronde, sauf le coin d'où elle parle. */
-const BUBBLE = {
-  borderTopLeftRadius: 26,
-  borderTopRightRadius: 24,
-  borderBottomRightRadius: 26,
-  borderBottomLeftRadius: 7,
-};
-
-/** « Aujourd'hui », « Hier », puis la date. */
-function when(iso: string, t: { today: string; yesterday: string }) {
-  const date = new Date(iso);
-  const day = new Date();
-  if (date.toDateString() === day.toDateString()) return t.today;
-  day.setDate(day.getDate() - 1);
-  if (date.toDateString() === day.toDateString()) return t.yesterday;
-  return new Intl.DateTimeFormat(deviceLocale, {
-    day: "numeric",
-    month: "long",
-  }).format(date);
 }
