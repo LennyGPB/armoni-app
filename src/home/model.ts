@@ -65,14 +65,25 @@ export type HomeLink = { id: string } & (
 
 /** Ce qui est fait / à faire aujourd'hui, toutes catégories (hors retards). */
 export function dayCount(data: HomeData) {
-  const items = [
+  const items: { module: ModuleKey | null; done: boolean }[] = [
     ...data.tasks
       .filter((task) => task.status !== "SKIPPED")
-      .map((task) => task.status === "DONE"),
-    ...(data.workout ? [data.workout.done] : []),
-    ...data.habits.map((habit) => habit.done),
+      .map((task) => ({ module: task.module, done: task.status === "DONE" })),
+    ...(data.workout
+      ? [{ module: "SPORT" as const, done: data.workout.done }]
+      : []),
+    ...data.habits.map((habit) => ({
+      module: "ROUTINES" as const,
+      done: habit.done,
+    })),
   ];
-  return { done: items.filter(Boolean).length, total: items.length };
+  const done = items.filter((item) => item.done);
+  return {
+    done: done.length,
+    total: items.length,
+    /** Module de chaque chose faite (null : une tâche sans module). */
+    modules: done.map((item) => item.module),
+  };
 }
 
 export type BriefSegment = { text: string; strong: boolean };

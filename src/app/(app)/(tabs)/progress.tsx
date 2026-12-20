@@ -14,7 +14,8 @@ import { deviceLocale, useT } from "@/i18n";
 import { useProgressT } from "@/i18n/progress-messages";
 import { SparkIcon, StarIcon } from "@/progress/icons";
 import { LiquidTube, TonePill } from "@/modules/routines/liquid-parts";
-import { BadgeDrop, Beads, LevelDrop } from "@/progress/liquid";
+import { LevelLogo } from "@/progress/level-logo";
+import { BadgeDrop, Beads } from "@/progress/liquid";
 import {
   badgeTone,
   fmt,
@@ -55,7 +56,7 @@ export default function ProgressTab() {
       {isPending ? (
         <View className="gap-10">
           <View className="items-center gap-4 pt-2">
-            <Skeleton width={176} height={176} />
+            <Skeleton width={196} height={196} />
             <Skeleton width={192} height={32} />
           </View>
           <View className="h-40 rounded-4xl border border-fg/12" />
@@ -96,13 +97,14 @@ function Header({ data }: { data: Data }) {
       entering={FadeInDown.duration(350)}
       className="items-center gap-5"
     >
-      <LevelDrop
-        level={level.level}
+      <LevelLogo
         ratio={level.max ? 1 : level.ratio}
-        caption={fmt(t.level, { level: "" }).trim()}
         label={fmt(t.level, { level: level.level })}
       />
       <View className="items-center gap-1.5">
+        <Text className="text-center font-semibold text-sm text-muted">
+          {fmt(t.level, { level: level.level })}
+        </Text>
         <Text className="text-center font-display text-[32px] leading-10 tracking-tight text-fg">
           {data.title ?? t.titles.fallback[data.tier]}
         </Text>

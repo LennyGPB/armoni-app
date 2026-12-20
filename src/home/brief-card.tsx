@@ -15,6 +15,7 @@ import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { Droplets } from "@/ui/droplets";
 import { SunIcon } from "@/ui/icons";
+import { Logo } from "@/ui/logo";
 import { Skeleton } from "@/ui/skeleton";
 
 import { usePop } from "./blob";
@@ -26,7 +27,6 @@ import {
   type BriefSegment,
   type HomeData,
 } from "./model";
-import { Sky, SKY_SIZE, SKY_TOP } from "./sky";
 
 function Segments({
   segments,
@@ -100,7 +100,7 @@ function FreeDayBubble({ label }: { label: string }) {
 }
 
 /**
- * Tête de l'accueil : le logo et son astre (`sky.tsx` ; un tap ouvre « Mon cerveau ») d'où part le fil de la journée, puis le brief : un titre et une phrase, le
+ * Tête de l'accueil : le logo (un tap ouvre « Mon cerveau ») d'où part le fil de la journée, puis le brief : un titre et une phrase, le
  * reste au tap. Marqué comme lu dès qu'il s'affiche.
  */
 export function BriefCard({ home }: { home: HomeData | undefined }) {
@@ -115,7 +115,9 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
       );
   }, [brief]);
 
-  const { done, total } = home ? dayCount(home) : { done: 0, total: 0 };
+  const { done, total, modules } = home
+    ? dayCount(home)
+    : { done: 0, total: 0, modules: [] };
   const { style: popStyle, pop } = usePop();
   const seen = useRef(done);
   const [open, setOpen] = useState(false);
@@ -144,10 +146,7 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
   const [headline, ...rest] = brief?.sentences ?? [];
   return (
     <View className="gap-5" accessibilityLabel={t.brief.label}>
-      <View
-        style={{ height: 88, marginTop: SKY_TOP }}
-        className="flex-row items-center"
-      >
+      <View style={{ height: 88 }} className="flex-row items-center">
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={tb.brain.askTitle}
@@ -157,7 +156,7 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
           {cheer > 0 ? (
             <Droplets
               key={cheer}
-              size={SKY_SIZE}
+              size={84}
               color={colors.accent}
               count={14}
               reach={0.8}
@@ -165,11 +164,11 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
             />
           ) : null}
           <Animated.View style={popStyle}>
-            <Sky all={all} />
+            <Logo size={84} lively />
           </Animated.View>
         </Pressable>
         {total > 0 ? (
-          <DayThread done={done} total={total} cheer={cheer} />
+          <DayThread done={modules} total={total} cheer={cheer} />
         ) : brief?.freeDay ? (
           <>
             <ThoughtDrops />

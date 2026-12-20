@@ -17,6 +17,20 @@ const WAVES = [
 
 const POINTS = 26;
 
+/** Rayon du contour à l'angle `a` (rayon moyen 1), `s` en secondes. */
+export function contour(a: number, s: number, energy: number) {
+  "worklet";
+  let r = 1;
+  for (const [n, size, phase] of WAVES) {
+    const drift =
+      Math.sin(s * (0.5 + n * 0.11)) * (0.5 + 0.3 * Math.min(energy, 1.6));
+    const swell =
+      1 + Math.sin(s * (0.9 - n * 0.06)) * 0.3 * Math.min(energy, 1.6);
+    r += size * swell * Math.cos(n * a - phase + drift);
+  }
+  return r;
+}
+
 /** Contour de la goutte. `energy` : 1 = calme ; plus haut, elle ondule davantage. */
 export function bodyPath(time: number, energy: number, scale: number) {
   "worklet";
@@ -25,14 +39,7 @@ export function bodyPath(time: number, energy: number, scale: number) {
   const ys: number[] = [];
   for (let i = 0; i < POINTS; i++) {
     const a = (i / POINTS) * Math.PI * 2;
-    let r = 1;
-    for (const [n, size, phase] of WAVES) {
-      const drift =
-        Math.sin(s * (0.5 + n * 0.11)) * (0.5 + 0.3 * Math.min(energy, 1.6));
-      const swell =
-        1 + Math.sin(s * (0.9 - n * 0.06)) * 0.3 * Math.min(energy, 1.6);
-      r += size * swell * Math.cos(n * a - phase + drift);
-    }
+    const r = contour(a, s, energy);
     xs.push(Math.cos(a) * r * scale);
     ys.push(Math.sin(a) * r * scale);
   }

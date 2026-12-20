@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import Animated, {
   Easing,
+  FadeOut,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
@@ -9,28 +10,38 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
+  ZoomIn,
 } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
+import { MODULES, type ModuleKey } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
-import { mix } from "@/ui/bubble-icon";
+import { BubbleIcon, mix } from "@/ui/bubble-icon";
+import { ListIcon, MoonIcon, SparkIcon, SunIcon } from "@/ui/icons";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const HEIGHT = 84;
-const BEAD = 24;
+const BEAD = 28;
+const EMPTY = 18;
+/** L'astre, au bout du fil. */
+const STAR = 44;
 const MAX_BEADS = 6;
-/** Le fil naît sous l'entité, posée juste à gauche. */
+/** Le fil naît sous le logo, posé juste à gauche. */
 const START = -30;
 const STEP = 4;
+const LIQUID = 9;
+/** Vert du bord du logo : le liquide en sort. */
+const SOURCE = "#62e8aa";
 
-/** Le fil ondulé, échantillonné : son tracé et la longueur parcourue jusqu'à chaque perle. */
+/** Le fil ondulé, échantillonné : son tracé et la longueur parcourue jusqu'à chaque étape. */
 function wave(width: number, beads: number) {
-  const end = width - BEAD / 2 - 2;
+  const end = width - STAR / 2;
   const y = (x: number) =>
     HEIGHT / 2 + 13 * Math.sin((x / Math.max(1, end)) * Math.PI * 2);
-  const stops = Array.from({ length: beads }, (_, i) => {
-    const x = (end * (i + 1)) / beads;
+  // Les perles, puis l'astre.
+  const stops = Array.from({ length: beads + 1 }, (_, i) => {
+    const x = (end * (i + 1)) / (beads + 1);
     return { x, y: y(x), at: 0 };
   });
   let d = `M${START} ${y(START)}`;
@@ -41,22 +52,34 @@ function wave(width: number, beads: number) {
     const x = Math.min(end, px + STEP);
     length += Math.hypot(x - px, y(x) - y(px));
     d += `L${x.toFixed(1)} ${y(x).toFixed(1)}`;
-    while (next < beads && stops[next].x <= x + 0.01) stops[next++].at = length;
+    while (next < stops.length && stops[next].x <= x + 0.01)
+      stops[next++].at = length;
     px = x;
   }
-  return { d, length, stops };
+  // Le col : évasé contre le logo, il s'affine jusqu'à l'épaisseur du fil.
+  const top: string[] = [];
+  const bottom: string[] = [];
+  for (let x = -14; x <= 22; x += 3) {
+    const k = 1 - (x + 14) / 36;
+    const half = 1.5 + 17 * k * k * k;
+    top.push(`${x} ${(y(x) - half).toFixed(1)}`);
+    bottom.unshift(`${x} ${(y(x) + half).toFixed(1)}`);
+  }
+  return { d, length, stops, end, neck: `M${[...top, ...bottom].join("L")}Z` };
 }
 
 /**
- * La journée en un fil : une perle par chose à faire. À chaque case cochée, le liquide sort
- * de l'entité et gagne la perle suivante. Tout est fait : les perles sautent l'une après l'autre.
+ * La journée en un fil, du logo à l'astre du moment (soleil, lune). Chaque chose cochée fait
+ * avancer le liquide jusqu'à la perle suivante, qui prend la couleur et l'icône de son module.
+ * Tout est fait : il atteint l'astre, qui devient une étincelle, et les perles sautent.
  */
 export function DayThread({
   done,
   total,
   cheer,
 }: {
-  done: number;
+  /** Module de chaque chose faite. */
+  done: (ModuleKey | null)[];
   total: number;
   /** Change à chaque journée bouclée : relance la ola. */
   cheer: number;
@@ -64,10 +87,31 @@ export function DayThread({
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const beads = Math.min(total, MAX_BEADS);
+  const all = done.length === total;
   const filled =
-    total <= MAX_BEADS ? done : Math.floor((done / total) * MAX_BEADS);
-  const { d, length, stops } = wave(width, beads);
-  const target = filled > 0 ? stops[filled - 1].at : 0;
+    total <= MAX_BEADS
+      ? done.length
+      : Math.floor((done.length / total) * MAX_BEADS);
+  // Plus de choses que de perles : elles se partagent ce qui est fait.
+  const looks = Array.from({ length: filled }, (_, i) => {
+    const key = done[Math.floor((i * done.length) / filled)];
+    const def = key ? MODULES[key] : null;
+    return {
+      tone: def?.tone ?? ("entity" as const),
+      icon: def?.icon ?? ListIcon,
+      color: def ? colors[def.tone] : colors.accent,
+    };
+  });
+  const hour = new Date().getHours();
+  const sun = hour >= 6 && hour < 18;
+  const star = all
+    ? ({ key: "spark", tone: "entity", icon: SparkIcon } as const)
+    : sun
+      ? ({ key: "sun", tone: "budget", icon: SunIcon } as const)
+      : ({ key: "moon", tone: "sleep", icon: MoonIcon } as const);
+
+  const { d, length, stops, end, neck } = wave(width, beads);
+  const target = all ? length : filled > 0 ? stops[filled - 1].at : 0;
 
   const reach = useSharedValue(0);
   useEffect(() => {
@@ -94,6 +138,34 @@ export function DayThread({
             viewBox={`${START} 0 ${width - START} ${HEIGHT}`}
             style={{ position: "absolute", left: START, top: 0 }}
           >
+            <Defs>
+              <LinearGradient
+                id="day"
+                gradientUnits="userSpaceOnUse"
+                x1={0}
+                y1={0}
+                x2={end}
+                y2={0}
+              >
+                {[
+                  <Stop key="source" offset={0} stopColor={SOURCE} />,
+                  ...looks.map((look, i) => (
+                    <Stop
+                      key={i}
+                      offset={stops[i].x / end}
+                      stopColor={look.color}
+                    />
+                  )),
+                  <Stop
+                    key="end"
+                    offset={1}
+                    stopColor={
+                      all ? colors.accent : (looks.at(-1)?.color ?? SOURCE)
+                    }
+                  />,
+                ]}
+              </LinearGradient>
+            </Defs>
             <Path
               d={d}
               fill="none"
@@ -104,51 +176,77 @@ export function DayThread({
             <AnimatedPath
               d={d}
               fill="none"
-              stroke={colors.accent}
-              strokeWidth={9}
+              stroke="url(#day)"
+              strokeWidth={LIQUID}
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeDasharray={[length, length]}
               animatedProps={liquid}
             />
+            <Path d={neck} fill="url(#day)" />
           </Svg>
-          {stops.map((stop, i) => (
-            <View
-              key={i}
-              style={{
-                position: "absolute",
-                left: stop.x - BEAD / 2,
-                top: stop.y - BEAD / 2,
-              }}
-            >
-              <Bead on={i < filled} cheer={cheer} index={i} />
-            </View>
+          {stops.slice(0, beads).map((stop, i) => (
+            <Spot key={i} x={stop.x} y={stop.y} size={BEAD}>
+              <Hop cheer={cheer} index={i}>
+                <Bead look={looks[i]} />
+              </Hop>
+            </Spot>
           ))}
+          <Spot x={stops[beads].x} y={stops[beads].y} size={STAR}>
+            <Hop cheer={cheer} index={beads}>
+              {/* L'ancien astre reste jusqu'à l'arrivée du liquide. */}
+              <Animated.View
+                key={star.key}
+                entering={ZoomIn.delay(all ? 520 : 0).springify()}
+                exiting={FadeOut.delay(480).duration(160)}
+                style={{ position: "absolute" }}
+              >
+                <BubbleIcon tone={star.tone} icon={star.icon} size={STAR} />
+              </Animated.View>
+            </Hop>
+          </Spot>
         </>
       ) : null}
     </View>
   );
 }
 
-function Bead({
-  on,
+function Spot({
+  x,
+  y,
+  size,
+  children,
+}: {
+  x: number;
+  y: number;
+  size: number;
+  children: ReactNode;
+}) {
+  return (
+    <View
+      style={{
+        position: "absolute",
+        left: x - size / 2,
+        top: y - size / 2,
+        width: size,
+        height: size,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** La ola : un petit saut, l'un après l'autre. */
+function Hop({
   cheer,
   index,
+  children,
 }: {
-  on: boolean;
   cheer: number;
   index: number;
+  children: ReactNode;
 }) {
-  const { colors } = useTheme();
-  const full = useSharedValue(0);
-  useEffect(() => {
-    // La perle se gonfle quand le liquide l'atteint.
-    full.set(
-      on
-        ? withDelay(420, withSpring(1, { damping: 8, stiffness: 190 }))
-        : withTiming(0, { duration: 180 }),
-    );
-  }, [full, on]);
   const hop = useSharedValue(0);
   useEffect(() => {
     if (cheer === 0) return;
@@ -162,17 +260,31 @@ function Bead({
       ),
     );
   }, [hop, cheer, index]);
-  const accent = colors.accent;
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: -16 * hop.get() }],
+  }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+type Look = {
+  tone: React.ComponentProps<typeof BubbleIcon>["tone"];
+  icon: React.ComponentProps<typeof BubbleIcon>["icon"];
+};
+
+/** Vide : un petit anneau. Atteinte par le liquide, elle se gonfle à la couleur du module. */
+function Bead({ look }: { look: Look | undefined }) {
+  const { colors } = useTheme();
+  const on = !!look;
+  const full = useSharedValue(0);
+  useEffect(() => {
+    full.set(
+      on
+        ? withDelay(420, withSpring(1, { damping: 8, stiffness: 190 }))
+        : withTiming(0, { duration: 180 }),
+    );
+  }, [full, on]);
   const fill = useAnimatedStyle(() => ({
-    width: BEAD,
-    height: BEAD,
-    borderRadius: BEAD / 2,
-    backgroundColor: accent,
-    opacity: full.get() > 0.02 ? 1 : 0,
-    transform: [
-      { translateY: -16 * hop.get() },
-      { scale: Math.max(0, full.get()) },
-    ],
+    transform: [{ scale: Math.max(0, full.get()) }],
   }));
   return (
     <View
@@ -186,15 +298,19 @@ function Bead({
       <View
         style={{
           position: "absolute",
-          width: BEAD - 4,
-          height: BEAD - 4,
-          borderRadius: BEAD / 2,
+          width: EMPTY,
+          height: EMPTY,
+          borderRadius: EMPTY / 2,
           borderWidth: 2,
           borderColor: mix(colors.bg, colors.fg, 0.3),
           backgroundColor: colors.bg,
         }}
       />
-      <Animated.View style={fill} />
+      {look ? (
+        <Animated.View style={fill}>
+          <BubbleIcon tone={look.tone} icon={look.icon} size={BEAD} />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }

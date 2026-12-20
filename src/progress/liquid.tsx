@@ -1,19 +1,11 @@
-import { useEffect } from "react";
 import { Text, View } from "react-native";
-import Animated, {
-  LinearTransition,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSpring,
-} from "react-native-reanimated";
-import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import Animated, { LinearTransition } from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
 
 import { useToneColor } from "@/home/blob";
 import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { mix } from "@/ui/bubble-icon";
-import { lap, MotionView, swing, useClock } from "@/ui/motion";
 
 import { BADGE_ICONS, badgeTone, type BadgeView } from "./model";
 
@@ -116,162 +108,6 @@ export function LiquidCircle({
         {value}
       </Text>
     </View>
-  );
-}
-
-const DROP = 176;
-const CREST = 14;
-/** Hauteur d'une nappe. */
-const TIDE = DROP + CREST * 2;
-
-/**
- * Le niveau : une grande goutte qui se remplit d'XP jusqu'au suivant. Le liquide monte à
- * l'arrivée et sa surface ondule ; il reste pâle, le chiffre se lit à toutes les hauteurs.
- */
-export function LevelDrop({
-  level,
-  ratio,
-  caption,
-  label,
-}: {
-  level: number;
-  /** 0 à 1 : avancée vers le niveau suivant. */
-  ratio: number;
-  /** « Niveau ». */
-  caption: string;
-  label: string;
-}) {
-  const { colors } = useTheme();
-  const fill = Math.min(1, Math.max(0, ratio));
-  const clock = useClock();
-  const back = mix(colors.bg, colors.accent, 0.12);
-  const shape = useAnimatedStyle(() => {
-    const m = swing(clock.get(), 3200);
-    const r = (base: number, phase: number) =>
-      DROP * (base + 0.04 * Math.sin((m + phase) * Math.PI));
-    return {
-      borderTopLeftRadius: r(0.54, 0),
-      borderTopRightRadius: r(0.44, 0.5),
-      borderBottomRightRadius: r(0.52, 1),
-      borderBottomLeftRadius: r(0.46, 1.5),
-    };
-  });
-  return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(fill * 100) }}
-      style={{ width: DROP + 36, height: DROP + 8, alignItems: "center" }}
-    >
-      <MotionView
-        style={[
-          {
-            width: DROP,
-            height: DROP,
-            overflow: "hidden",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: back,
-          },
-          shape,
-        ]}
-      >
-        <Tide ratio={fill} duration={5200} opacity={0.45} />
-        <Tide ratio={fill} duration={3800} opacity={0.7} reverse />
-        <Text className="font-semibold text-sm text-fg">{caption}</Text>
-        <Text
-          className="font-display text-fg"
-          style={{ fontSize: 76, lineHeight: 96, letterSpacing: -2 }}
-        >
-          {level}
-        </Text>
-      </MotionView>
-      {/* Deux gouttes qui s'en échappent. */}
-      {[
-        { right: 4, top: 22, size: 16 },
-        { left: 6, top: 138, size: 12 },
-      ].map(({ size, ...place }) => (
-        <View
-          key={size}
-          style={{
-            position: "absolute",
-            ...place,
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            backgroundColor: mix(colors.bg, colors.accent, 0.6),
-          }}
-        />
-      ))}
-    </View>
-  );
-}
-
-/** Nappe de liquide : elle défile sans fin et monte jusqu'à `ratio`. */
-function Tide({
-  ratio,
-  duration,
-  opacity,
-  reverse = false,
-}: {
-  ratio: number;
-  duration: number;
-  opacity: number;
-  reverse?: boolean;
-}) {
-  const { colors } = useTheme();
-  const id = reverse ? "tide-front" : "tide-back";
-  const clock = useClock();
-  const rise = useSharedValue(0);
-  useEffect(() => {
-    rise.set(withDelay(200, withSpring(ratio, { damping: 16, stiffness: 40 })));
-  }, [rise, ratio]);
-  // Pâle et opaque : le chiffre passe devant, en clair comme en sombre.
-  const top = mix(colors.bg, colors.accent, 0.5);
-  const style = useAnimatedStyle(() => {
-    const shift = lap(clock.get(), duration);
-    return {
-      transform: [
-        { translateX: -DROP * (reverse ? 1 - shift : shift) },
-        { translateY: DROP - rise.get() * (DROP + CREST) },
-      ],
-    };
-  });
-  return (
-    <MotionView
-      pointerEvents="none"
-      style={[
-        {
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: DROP * 2,
-          height: TIDE,
-          opacity,
-        },
-        style,
-      ]}
-    >
-      {/* Deux périodes : le raccord ne se voit pas quand la nappe reboucle. */}
-      <Svg
-        width={DROP * 2}
-        height={TIDE}
-        viewBox={`0 0 400 ${TIDE}`}
-        preserveAspectRatio="none"
-      >
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={top} />
-            <Stop offset="1" stopColor={mix(colors.bg, colors.accent, 0.75)} />
-          </LinearGradient>
-        </Defs>
-        <Path
-          d={`M0 7Q50 -6 100 7T200 7T300 7T400 7V${TIDE}H0Z`}
-          fill={`url(#${id})`}
-        />
-      </Svg>
-    </MotionView>
   );
 }
 
