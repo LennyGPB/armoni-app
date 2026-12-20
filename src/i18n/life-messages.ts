@@ -123,6 +123,9 @@ const fr = {
     care: "{title} {when}",
     noDate: "Une date à ne pas oublier ?",
     noDateDetail: "Anniversaire, rencontre…",
+    hold: "Maintiens une carte pour la déplacer.",
+    moveUp: "Monter",
+    moveDown: "Descendre",
     wishes:
       "{count, plural, =0 {Note vos envies} one {# envie notée} other {# envies notées}}",
     today: "aujourd'hui",
@@ -371,6 +374,9 @@ const en: typeof fr = {
     care: "{title} {when}",
     noDate: "A date to remember?",
     noDateDetail: "Birthday, first date…",
+    hold: "Hold a card to move it.",
+    moveUp: "Move up",
+    moveDown: "Move down",
     wishes:
       "{count, plural, =0 {Note your wishes} one {# wish noted} other {# wishes noted}}",
     today: "today",

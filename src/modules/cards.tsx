@@ -1,13 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { deviceLocale } from "@/i18n";
 import { LIFE_MESSAGES } from "@/i18n/life-messages";
 import { useModuleCardsT } from "@/i18n/module-cards-messages";
 import { api } from "@/lib/api";
 import { formatIcu } from "@/lib/icu";
+import { rpcOk } from "@/lib/rpc";
 import { MODULES, type ModuleKey } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
@@ -16,6 +16,7 @@ import { Liquid } from "@/ui/liquid";
 import { LoadError } from "@/ui/load-error";
 import { GAP } from "@/ui/gap";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
+import { SortableList } from "@/ui/sortable";
 
 import { formatMinutes } from "./life";
 
@@ -392,10 +393,14 @@ function describe(
 function ModuleCard({
   moduleKey,
   view,
+  onMove,
 }: {
   moduleKey: ModuleKey;
   view: CardView;
+  /** Lecteur d'écran : monter (-1) ou descendre (1) sans glisser. */
+  onMove: (by: -1 | 1) => void;
 }) {
+  const t = LIFE_MESSAGES[deviceLocale].cards;
   const { colors } = useTheme();
   const def = MODULES[moduleKey];
   const tone = colors[def.tone];
@@ -403,6 +408,13 @@ function ModuleCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${view.label} : ${view.title}`}
+      accessibilityActions={[
+        { name: "up", label: t.moveUp },
+        { name: "down", label: t.moveDown },
+      ]}
+      onAccessibilityAction={(e) =>
+        onMove(e.nativeEvent.actionName === "up" ? -1 : 1)
+      }
       onPress={() => router.push(view.href)}
       className="overflow-hidden rounded-4xl active:opacity-80"
       style={{ minHeight: 112, borderWidth: 1, borderColor: `${tone}55` }}
@@ -513,9 +525,7 @@ function useCardViews() {
   const { data, isPending, refetch } = useCards();
   const cards = (data?.cards ?? [])
     .map((card) => ({ key: card.key, view: describe(card, t) }))
-    .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null)
-    // Ce qui a quelque chose à dire passe devant ce qui attend d'être rempli.
-    .sort((x, y) => Number(x.view.muted ?? 0) - Number(y.view.muted ?? 0));
+    .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null);
   return { cards, isPending, failed: !isPending && !data, refetch };
 }
 
@@ -553,8 +563,34 @@ export function ModuleSlider() {
   );
 }
 
-/** Onglet Modules : les cartes en grand. */
+/** Enregistre l'ordre choisi ; l'écran (et l'accueil) le prennent tout de suite. */
+function useReorder() {
+  const client = useQueryClient();
+  return useMutation({
+    scope: { id: "modules-order" },
+    mutationFn: (keys: ModuleKey[]) =>
+      rpcOk("modules", "reorderModulesAction", keys),
+    onMutate: async (keys) => {
+      await client.cancelQueries({ queryKey: CARDS_KEY });
+      client.setQueryData<{ cards: Card[] }>(
+        CARDS_KEY,
+        (data) =>
+          data && {
+            cards: [...data.cards].sort(
+              (a, b) => keys.indexOf(a.key) - keys.indexOf(b.key),
+            ),
+          },
+      );
+    },
+    // Échec : retour à l'ordre enregistré.
+    onError: () => void client.invalidateQueries({ queryKey: CARDS_KEY }),
+  });
+}
+
+/** Onglet Modules : les cartes en grand, à réordonner en les maintenant. */
 export function ModuleCards() {
+  const { data } = useCards();
+  const reorder = useReorder();
   const { cards, isPending, failed, refetch } = useCardViews();
   if (isPending)
     return (
@@ -565,16 +601,37 @@ export function ModuleCards() {
     );
   if (failed) return <LoadError onRetry={() => void refetch()} />;
   if (cards.length === 0) return null;
+  const keys = cards.map((card) => card.key);
+  const save = (next: string[]) => {
+    // Une carte non affichée (chargement raté) garde une place, en fin de liste.
+    const hidden = (data?.cards ?? [])
+      .map((card) => card.key)
+      .filter((key) => !next.includes(key));
+    reorder.mutate([...(next as ModuleKey[]), ...hidden]);
+  };
+  const move = (key: ModuleKey, by: -1 | 1) => {
+    const from = keys.indexOf(key);
+    const to = from + by;
+    if (to < 0 || to >= keys.length) return;
+    const next = keys.filter((k) => k !== key);
+    next.splice(to, 0, key);
+    save(next);
+  };
   return (
-    <View style={{ gap: GAP }}>
-      {cards.map((card, i) => (
-        <Animated.View
-          key={card.key}
-          entering={FadeInDown.delay(i * 60).duration(300)}
-        >
-          <ModuleCard moduleKey={card.key} view={card.view} />
-        </Animated.View>
-      ))}
-    </View>
+    <SortableList
+      ids={keys}
+      gap={GAP}
+      onReorder={save}
+      render={(id) => {
+        const card = cards.find((c) => c.key === id);
+        return card ? (
+          <ModuleCard
+            moduleKey={card.key}
+            view={card.view}
+            onMove={(by) => move(card.key, by)}
+          />
+        ) : null;
+      }}
+    />
   );
 }

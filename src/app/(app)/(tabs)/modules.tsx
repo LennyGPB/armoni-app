@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { HOME_KEY, useHome } from "@/home/model";
 import { deviceLocale, useT } from "@/i18n";
+import { LIFE_MESSAGES } from "@/i18n/life-messages";
 import { useModuleCardsT } from "@/i18n/module-cards-messages";
 import { useOnboardingT } from "@/onboarding/model";
 import { api } from "@/lib/api";
@@ -49,25 +50,32 @@ export default function ModulesTab() {
       }}
     >
       <View className="gap-4">
-        <View className="flex-row items-baseline justify-between gap-3">
-          <Text className="font-display text-xl tracking-tight text-fg">
-            {home.data
-              ? formatIcu(
-                  tc.modules.count,
-                  { active: enabled.size, total: MODULE_KEYS.length },
-                  deviceLocale,
-                )
-              : tc.modules.title}
-          </Text>
-          <Pressable
-            accessibilityRole="link"
-            hitSlop={8}
-            onPress={() => router.push("/profile")}
-          >
-            <Text className="font-medium text-sm text-muted">
-              {tc.modules.settings}
+        <View className="gap-1">
+          <View className="flex-row items-baseline justify-between gap-3">
+            <Text className="font-display text-xl tracking-tight text-fg">
+              {home.data
+                ? formatIcu(
+                    tc.modules.count,
+                    { active: enabled.size, total: MODULE_KEYS.length },
+                    deviceLocale,
+                  )
+                : tc.modules.title}
             </Text>
-          </Pressable>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => router.push("/profile")}
+            >
+              <Text className="font-medium text-sm text-muted">
+                {tc.modules.settings}
+              </Text>
+            </Pressable>
+          </View>
+          {enabled.size > 1 ? (
+            <Text className="text-sm text-soft">
+              {LIFE_MESSAGES[deviceLocale].cards.hold}
+            </Text>
+          ) : null}
         </View>
         <ModuleCards />
       </View>

@@ -58,6 +58,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - Choix : `ChipGroup` (fils liquides au choix ; `linked` pour des onglets). Pas de couleurs calculées (`mix`) dans un style animé : les calculer avant.
 - Briques communes : `ui/page.tsx` (écran empilé avec retour et pied flottant), `ui/tone-block.tsx`.
 - Aussi : `ui/face.tsx` + `face-row.tsx` (visages d'humeur), `ui/date-input.tsx` (date tapée), `ui/time-stepper.tsx`, `ui/range-calendar.tsx` (`single` : un seul jour), `ui/load-error.tsx` (chargement raté : toujours lui, avec « Réessayer »).
+- Réordonner une liste : `ui/sortable.tsx` (`SortableList` : maintenir puis glisser, l'écran défile près des bords grâce au `ScrollContext` de `Screen`). Utilisée par l'onglet Modules ; l'ordre choisi vaut aussi pour l'accueil, ne pas le retrier.
 - `Page` et `Screen` : voile sous l'heure au défilement, et `ui/bottom-cover.tsx` cache le contenu sous le bouton du bas ou la barre d'onglets. La roue de rafraîchissement ne tourne que si on a tiré (`ui/pull.tsx`).
 - Récompenses : `ui/droplets.tsx` (éclaboussure, une fois) à la coche, au dump rangé, à la journée bouclée, au niveau gagné ; vibration qui monte quand on coche en série (`check-chain.tsx`) ; pastille d'XP dans `progress/xp-feedback.tsx`. Rester bref, ne jamais bloquer un geste.
 - Vocabulaire affiché : jamais « dump », mais « note » ou « ce que tu m'as dit ».

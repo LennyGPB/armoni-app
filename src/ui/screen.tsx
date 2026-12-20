@@ -1,6 +1,10 @@
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import Animated, {
+  useAnimatedRef,
+  useScrollOffset,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useT } from "@/i18n";
@@ -10,6 +14,7 @@ import { BottomCover } from "./bottom-cover";
 import { Entity } from "./entity";
 import { UserIcon } from "./icons";
 import { usePullToRefresh } from "./pull";
+import { ScrollContext } from "./sortable";
 
 /**
  * Écran d'onglet : fond dégradé, en-tête fixe (petite entité + titre + profil), contenu défilant
@@ -31,6 +36,8 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const [screen, setScreen] = useState(0);
   const pull = usePullToRefresh(refreshing, onRefresh);
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const offset = useScrollOffset(ref);
   return (
     <View
       className="flex-1 bg-bg"
@@ -64,16 +71,18 @@ export function Screen({
           </Pressable>
         </View>
       </View>
-      <ScrollView
+      <Animated.ScrollView
+        ref={ref}
         contentContainerStyle={{
+          gap: 24,
+          paddingHorizontal: 20,
           paddingTop: 24,
           paddingBottom: insets.bottom + 120,
         }}
-        contentContainerClassName="gap-6 px-5"
         refreshControl={pull}
       >
-        {children}
-      </ScrollView>
+        <ScrollContext value={{ ref, offset }}>{children}</ScrollContext>
+      </Animated.ScrollView>
       {/* Jusqu'au milieu de la barre d'onglets. */}
       <BottomCover height={Math.max(insets.bottom, 12) + 32} screen={screen} />
     </View>
