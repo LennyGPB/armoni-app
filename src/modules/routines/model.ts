@@ -33,6 +33,8 @@ export type HabitView = {
   status: HabitStatus;
   /** Premier jour suivi : avant, une coche ne compterait pas. */
   startDay: string;
+  /** En pause pour un voyage, jusqu'à ce jour compris (absent d'une API plus ancienne). */
+  pausedUntil?: string | null;
   dueToday: boolean;
   doneToday: boolean;
   streak: {

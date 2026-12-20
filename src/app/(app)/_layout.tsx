@@ -7,6 +7,7 @@ import { XpFeedback } from "@/progress/xp-feedback";
 import { MODULES, type ModuleKey } from "@/onboarding/model";
 import type { ModuleTone } from "@/theme/palette";
 import { ModuleTheme, useTheme } from "@/theme/theme";
+import { WidgetSync } from "@/widget/sync";
 import { StageClock } from "@/ui/motion";
 
 /** Écrans réservés aux comptes onboardés (à compléter à chaque nouvel écran de `(app)`). */
@@ -124,6 +125,7 @@ export default function AppLayout() {
       {/* Retours d'XP (+10 XP, passage de niveau), au-dessus de tous les écrans. */}
       {me.onboarded ? <XpFeedback /> : null}
       {me.onboarded ? <Reminders /> : null}
+      {me.onboarded ? <WidgetSync /> : null}
     </View>
   );
 }

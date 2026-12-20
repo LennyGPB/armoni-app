@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { BriefCard } from "@/home/brief-card";
 import { DayProgram } from "@/home/day-program";
+import { LinkCard } from "@/home/link-card";
 import { HomeProgress } from "@/home/home-progress";
 import { BRIEF_KEY, HOME_KEY, useHome, useHomeT } from "@/home/model";
 import { useT } from "@/i18n";
@@ -170,6 +171,10 @@ export default function HomeScreen() {
         <Animated.View entering={FadeInDown.delay(80).duration(350)}>
           <BriefCard home={home.data} />
         </Animated.View>
+
+        {home.data?.link ? (
+          <LinkCard key={home.data.link.id} link={home.data.link} />
+        ) : null}
 
         {/* Le programme reste visible le soir : le check-in passe juste devant. */}
         {home.data ? (

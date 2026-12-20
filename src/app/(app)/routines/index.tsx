@@ -9,7 +9,9 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useRoutinesT } from "@/i18n/routines-messages";
+import { useRoutinesOwnT } from "@/i18n/routines-own-messages";
 import { rpcOk } from "@/lib/rpc";
+import { formatDay } from "@/modules/life";
 import {
   describeFrequency,
   fmt,
@@ -37,9 +39,14 @@ import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
 
+/** En pause à la main, ou le temps d'un voyage. */
+const paused = (habit: HabitView) =>
+  habit.status === "PAUSED" || Boolean(habit.pausedUntil);
+
 /** Routines : habitudes du jour (cochables), allègement proposé, toutes les habitudes. */
 export default function RoutinesScreen() {
   const t = useRoutinesT();
+  const own = useRoutinesOwnT();
   const { colors } = useTheme();
   const { data, isPending, refetch, isRefetching } = useRoutines();
   const toggle = useToggleHabit();
@@ -92,19 +99,23 @@ export default function RoutinesScreen() {
                 color={colors.routine}
                 items={habits.map((habit) => ({
                   key: habit.id,
-                  outline: habit.status === "PAUSED",
+                  outline: paused(habit),
                   accessibilityLabel: habit.name,
                   onPress: () => router.push(`/routines/${habit.id}`),
                   content: (
                     <View
-                      className={`gap-0.5 ${habit.status === "PAUSED" ? "opacity-60" : ""}`}
+                      className={`gap-0.5 ${paused(habit) ? "opacity-60" : ""}`}
                     >
                       <Text className="text-base text-fg" numberOfLines={2}>
                         {habit.name}
                       </Text>
                       <Text className="text-xs text-muted" numberOfLines={1}>
-                        {habit.status === "PAUSED"
-                          ? t.paused
+                        {paused(habit)
+                          ? habit.pausedUntil
+                            ? fmt(own.pausedUntil, {
+                                date: formatDay(habit.pausedUntil),
+                              })
+                            : t.paused
                           : [
                               describeFrequency(habit, t),
                               habit.streak.current > 0

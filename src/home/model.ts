@@ -51,7 +51,17 @@ export type HomeData = {
     durationMin: number | null;
     done: boolean;
   } | null;
+  /** Proposition du jour entre deux modules. Absente d'une API plus ancienne. */
+  link?: HomeLink | null;
 };
+
+/** Miroir de armoni-api/src/home/link.ts. */
+export type HomeLink = { id: string } & (
+  | { kind: "SLEEP"; from: number; to: number }
+  | { kind: "OUTING"; title: string; meal: string }
+  | { kind: "TRIP"; title: string; from: string; to: string }
+  | { kind: "GIFT"; title: string; inDays: number; gift: string | null }
+);
 
 /** Ce qui est fait / à faire aujourd'hui, toutes catégories (hors retards). */
 export function dayCount(data: HomeData) {
@@ -184,5 +194,15 @@ export function useWorkoutDone() {
     }),
     ["sport", "routines", "cards"],
     "sport-done",
+  );
+}
+
+/** Proposition du jour : acceptée (le serveur l'applique) ou écartée, elle disparaît aussitôt. */
+export function useAnswerLink() {
+  return useHomeMutation(
+    (body: { id: string; accepted: boolean }) =>
+      api("/home/link", { method: "POST", body }),
+    (data) => ({ ...data, link: null }),
+    ["sport", "routines", "food", "cards"],
   );
 }

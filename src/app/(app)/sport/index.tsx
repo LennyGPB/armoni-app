@@ -162,7 +162,9 @@ function Today({ data }: { data: SportPage }) {
         </View>
         {!done && data.session?.light ? (
           <Text className="rounded-2xl bg-accent/10 px-4 py-3 text-sm text-soft">
-            {t.today.light}
+            {data.session.lightFor === "sleep"
+              ? t.today.lightSleep
+              : t.today.light}
           </Text>
         ) : null}
         <ExerciseList exercises={session.exercises} />

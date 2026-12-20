@@ -7,6 +7,7 @@ import { useCoupleT } from "@/i18n/couple-messages";
 import { useAuth } from "@/lib/auth";
 import { whenIn } from "@/modules/cards";
 import { DateSheet, IdeasSheet, WishSheet } from "@/modules/couple/sheets";
+import { ShareBlock } from "@/modules/couple/share";
 import { TwoDrops } from "@/modules/couple/two-drops";
 import {
   useCouple,
@@ -50,7 +51,8 @@ type Sheet =
 export default function CoupleScreen() {
   const t = useCoupleT();
   const { colors } = useTheme();
-  const { data, isPending, refetch, isRefetching } = useCouple();
+  const { data, isPending, refetch } = useCouple();
+  const [pulled, setPulled] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [tab, setTab] = useState<WishKind>("outing");
   const close = () => setSheet(null);
@@ -58,8 +60,11 @@ export default function CoupleScreen() {
     <Page
       title={data?.partner ? fmt(t.titleWith, { name: data.partner }) : t.title}
       backLabel={t.back}
-      refreshing={isRefetching && !isPending}
-      onRefresh={() => void refetch()}
+      refreshing={pulled}
+      onRefresh={() => {
+        setPulled(true);
+        void refetch().finally(() => setPulled(false));
+      }}
       footer={
         data ? (
           <View className="gap-3">
@@ -244,6 +249,8 @@ function Content({
           onPress={() => onSheet({ kind: "date", date: null })}
         />
       </ToneBlock>
+
+      {data.shared !== undefined ? <ShareBlock data={data} /> : null}
 
       {data.done.length > 0 ? (
         <ToneBlock tone="couple" icon={ListIcon} title={t.memories}>

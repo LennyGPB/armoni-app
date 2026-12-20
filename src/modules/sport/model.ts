@@ -38,7 +38,11 @@ export type ExerciseInput = Omit<Exercise, "key" | "kind"> & {
   kind?: Exercise["kind"];
 };
 
-export type TodaySession = PlanSession & { moved: boolean; light: boolean };
+export type TodaySession = PlanSession & {
+  moved: boolean;
+  light: boolean;
+  lightFor?: "energy" | "sleep" | null;
+};
 
 export type WeekDayStatus =
   "done" | "free" | "today" | "upcoming" | "missed" | "rest";

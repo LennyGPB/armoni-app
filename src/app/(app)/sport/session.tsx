@@ -52,7 +52,9 @@ export default function SessionScreen() {
           </Text>
           {planned?.id === session.id && planned.light ? (
             <Text className="rounded-2xl bg-accent/10 px-4 py-3 text-sm text-soft">
-              {t.today.light}
+              {planned.lightFor === "sleep"
+                ? t.today.lightSleep
+                : t.today.light}
             </Text>
           ) : null}
           <ToneBlock

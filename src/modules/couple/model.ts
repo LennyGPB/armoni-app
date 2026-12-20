@@ -37,6 +37,9 @@ export type Wish = {
 export type CouplePage = {
   today: string;
   partner: string | null;
+  /** Courses et repas à deux. Absents d'une API plus ancienne. */
+  shared?: boolean;
+  invite?: { code: string; expiresAt: string } | null;
   dates: ImportantDate[];
   planned: Wish[];
   outings: Wish[];
@@ -48,7 +51,12 @@ export type OutingIdea = { title: string; detail: string };
 const KEY = ["couple"] as const;
 
 export const useCouple = () =>
-  useQuery({ queryKey: KEY, queryFn: () => api<CouplePage>("/views/couple") });
+  useQuery({
+    queryKey: KEY,
+    queryFn: () => api<CouplePage>("/views/couple"),
+    // Invitation envoyée : la page change toute seule quand l'autre accepte.
+    refetchInterval: (query) => (query.state.data?.invite ? 8000 : false),
+  });
 
 type DateInput = Pick<ImportantDate, "title" | "kind" | "date" | "yearly">;
 export const useSaveDate = () =>

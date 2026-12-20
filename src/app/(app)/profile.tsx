@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { deviceLocale } from "@/i18n";
 import { useProfileT } from "@/i18n/profile-messages";
 import { useProfileOwnT } from "@/i18n/profile-own-messages";
+import { widgetMessages } from "@/i18n/widget-messages";
 import { useAuth } from "@/lib/auth";
 import { NotificationsBlock } from "@/notifications/block";
 import { supported, usePermission } from "@/notifications/schedule";
@@ -23,6 +24,7 @@ import {
   ArrowRightIcon,
   BellIcon,
   GlobeIcon,
+  ListIcon,
   PaletteIcon,
   SunIcon,
   type IconComponent,
@@ -30,6 +32,7 @@ import {
 import { LoadError } from "@/ui/load-error";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
+import { pinWidget, widgetAvailable } from "@/widget";
 
 /**
  * Le profil en une page : toi (gouttes à toucher), tes modules, puis les réglages, une ligne
@@ -80,7 +83,13 @@ export default function ProfileScreen() {
   );
 }
 
-type Setting = "day" | "reminders" | "appearance" | "language";
+/** Le téléphone demande où le poser ; s'il ne sait pas faire, on dit comment. */
+async function addWidget() {
+  const t = widgetMessages();
+  if (!(await pinWidget())) Alert.alert(t.setting, t.manual);
+}
+
+type Setting = "day" | "reminders" | "appearance" | "language" | "widget";
 
 function Settings({ data }: { data: ProfilePage }) {
   const t = useProfileT();
@@ -124,6 +133,16 @@ function Settings({ data }: { data: ProfilePage }) {
       label: t.settings.language.label,
       value: t.settings.language[deviceLocale],
     },
+    ...(widgetAvailable
+      ? [
+          {
+            key: "widget" as const,
+            icon: ListIcon,
+            label: widgetMessages().setting,
+            value: widgetMessages().add,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -140,7 +159,8 @@ function Settings({ data }: { data: ProfilePage }) {
             key={key}
             accessibilityRole="button"
             accessibilityLabel={`${label}, ${value}`}
-            onPress={() => setOpen(key)}
+            // Le widget : c'est le téléphone qui demande où le poser.
+            onPress={() => (key === "widget" ? void addWidget() : setOpen(key))}
             className="h-16 flex-row items-center gap-3.5 active:opacity-60"
           >
             <BubbleIcon tone="entity" icon={icon} size={40} />

@@ -8,6 +8,7 @@ import { deviceLocale } from "@/i18n";
 import { useRoutinesT } from "@/i18n/routines-messages";
 import { useRoutinesOwnT } from "@/i18n/routines-own-messages";
 import { rpcOk } from "@/lib/rpc";
+import { formatDay } from "@/modules/life";
 import { HabitSheet } from "@/modules/routines/habit-sheet";
 import {
   describeFrequency,
@@ -58,7 +59,8 @@ export default function HabitScreen() {
     rpcOk("routines", "setHabitStatus", habitId, next),
   );
   const habit = data?.habit;
-  const active = habit?.status === "ACTIVE";
+  const away = habit?.pausedUntil ?? null;
+  const active = habit?.status === "ACTIVE" && !away;
 
   return (
     <Page
@@ -114,9 +116,11 @@ export default function HabitScreen() {
             body={[
               active
                 ? describeFrequency(habit, t)
-                : habit.status === "PAUSED"
-                  ? t.paused
-                  : t.detail.archived,
+                : away
+                  ? fmt(own.pausedUntil, { date: formatDay(away) })
+                  : habit.status === "PAUSED"
+                    ? t.paused
+                    : t.detail.archived,
               active && habit.moment ? t.moments[habit.moment] : null,
               active && habit.targetMinutes
                 ? fmt(t.minutes, { count: habit.targetMinutes })

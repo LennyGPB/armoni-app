@@ -72,6 +72,11 @@ export type ShoppingItem = {
   checked: boolean;
   have: boolean;
 };
+/** `shared` : liste tenue à deux, avec le prénom de l'autre. */
+export type ShoppingPage = {
+  items: ShoppingItem[];
+  shared?: { name: string | null } | null;
+};
 export type Favorite = { id: string; title: string; recipe: Recipe };
 export type RecipePage = { meal: Meal; favorite: boolean };
 
@@ -95,10 +100,9 @@ export function useRecipe(mealId: string) {
 export function useShopping() {
   return useQuery({
     queryKey: SHOPPING_KEY,
-    queryFn: () =>
-      api<{ items: ShoppingItem[] }>("/views/food/shopping").then(
-        (r) => r.items,
-      ),
+    queryFn: () => api<ShoppingPage>("/views/food/shopping"),
+    // À deux dans le magasin : les coches de l'autre arrivent toutes seules.
+    refetchInterval: (query) => (query.state.data?.shared ? 5000 : false),
   });
 }
 
@@ -152,26 +156,31 @@ export function useToggleShopping() {
     mutationFn: async ({
       id,
       field,
+      value,
     }: {
       id: string;
       field: "checked" | "have";
+      value: boolean;
     }) => {
       const result = await rpc<{ ok: boolean }>(
         "food",
         "toggleShoppingItem",
         id,
         field,
+        value,
       );
       if (!result.ok) throw new Error("invalid");
     },
-    onMutate: async ({ id, field }) => {
+    onMutate: async ({ id, field, value }) => {
       await client.cancelQueries({ queryKey: SHOPPING_KEY });
-      const previous = client.getQueryData<ShoppingItem[]>(SHOPPING_KEY);
+      const previous = client.getQueryData<ShoppingPage>(SHOPPING_KEY);
       if (previous)
-        client.setQueryData<ShoppingItem[]>(
-          SHOPPING_KEY,
-          previous.map((i) => (i.id === id ? { ...i, [field]: !i[field] } : i)),
-        );
+        client.setQueryData<ShoppingPage>(SHOPPING_KEY, {
+          ...previous,
+          items: previous.items.map((i) =>
+            i.id === id ? { ...i, [field]: value } : i,
+          ),
+        });
       return { previous };
     },
     onError: (_e, _v, context) => {

@@ -13,6 +13,7 @@ import {
 import { googleIdToken } from "@/auth/google";
 import { deviceLocale, deviceTimeZone } from "@/i18n";
 import { cancelReminders } from "@/notifications/schedule";
+import { drawWidget } from "@/widget";
 import {
   api,
   ApiError,
@@ -64,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setSessionLostHandler(() => {
       void cancelReminders();
+      drawWidget({ status: "signedOut" });
       queryClient.clear();
       setStatus("signedOut");
     });
@@ -107,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const end = useCallback(async () => {
     await cancelReminders();
     await clearTokens();
+    drawWidget({ status: "signedOut" });
     queryClient.clear();
     setStatus("signedOut");
   }, [queryClient]);

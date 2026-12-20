@@ -71,6 +71,31 @@
           "skipOnboarding": true,
           "showMenuAtLaunch": false
         }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/Outfit_600SemiBold.ttf",
+            "./assets/fonts/Inter_500Medium.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Today",
+              "label": "Aujourd'hui",
+              "description": "Ta journée à cocher, et un bouton pour parler à Armoni.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeHeight": "600dp",
+              "resizeMode": "horizontal|vertical",
+              "widgetCategory": "home_screen|not_keyguard",
+              "previewImage": "./assets/images/widget-preview.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
       ]
     ],
     "experiments": {

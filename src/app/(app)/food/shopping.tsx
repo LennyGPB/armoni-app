@@ -8,6 +8,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useT } from "@/i18n";
 import { useFoodT } from "@/i18n/food-messages";
 import { useFoodOwnT } from "@/i18n/food-own-messages";
+import { shareMessages } from "@/i18n/share-messages";
 import { AISLE_ICONS } from "@/modules/food/aisle-icons";
 import {
   AISLES,
@@ -25,7 +26,13 @@ import {
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
-import { CheckIcon, CloseIcon, HomeIcon, PlusIcon } from "@/ui/icons";
+import {
+  CheckIcon,
+  CloseIcon,
+  CoupleIcon,
+  HomeIcon,
+  PlusIcon,
+} from "@/ui/icons";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -36,7 +43,10 @@ export default function ShoppingScreen() {
   const own = useFoodOwnT();
   const common = useT().common;
   const { colors } = useTheme();
-  const { data, isPending, refetch, isRefetching } = useShopping();
+  const { data, isPending, refetch } = useShopping();
+  // Seul le geste montre la roue : à deux, la liste se relit toute seule.
+  const [pulled, setPulled] = useState(false);
+  const ts = shareMessages();
   const toggle = useToggleShopping();
   const add = useFoodAction("addShoppingItemAction", (name: string) => [
     { name },
@@ -44,7 +54,7 @@ export default function ShoppingScreen() {
   const clear = useFoodAction("clearBought", (_: void) => []);
   const [name, setName] = useState("");
 
-  const items = data ?? [];
+  const items = data?.items ?? [];
   const toBuy = items.filter((i) => !i.have);
   const owned = items.filter((i) => i.have);
   const bought = toBuy.filter((i) => i.checked).length;
@@ -59,8 +69,11 @@ export default function ShoppingScreen() {
     <Page
       title={t.title}
       backLabel={t.back}
-      refreshing={isRefetching}
-      onRefresh={() => void refetch()}
+      refreshing={pulled}
+      onRefresh={() => {
+        setPulled(true);
+        void refetch().finally(() => setPulled(false));
+      }}
       footer={
         bought > 0 ? (
           <LiquidButton
@@ -71,6 +84,16 @@ export default function ShoppingScreen() {
         ) : null
       }
     >
+      {data?.shared ? (
+        <View className="flex-row items-center gap-2">
+          <CoupleIcon size={16} color={colors.couple} />
+          <Text className="text-sm font-semibold text-couple">
+            {data.shared.name
+              ? fmt(ts.list, { name: data.shared.name })
+              : ts.listSomeone}
+          </Text>
+        </View>
+      ) : null}
       <View className="flex-row items-end gap-3">
         <View className="flex-1">
           <BareInput
@@ -159,7 +182,11 @@ export default function ShoppingScreen() {
                       done: item.checked,
                       label: fmt(t.check, { name: item.name }),
                       onToggle: () =>
-                        toggle.mutate({ id: item.id, field: "checked" }),
+                        toggle.mutate({
+                          id: item.id,
+                          field: "checked",
+                          value: !item.checked,
+                        }),
                       content: (
                         <Text
                           className={`flex-1 text-base ${item.checked ? "text-muted line-through" : "text-fg"}`}
@@ -181,7 +208,11 @@ export default function ShoppingScreen() {
                           })}
                           hitSlop={6}
                           onPress={() =>
-                            toggle.mutate({ id: item.id, field: "have" })
+                            toggle.mutate({
+                              id: item.id,
+                              field: "have",
+                              value: true,
+                            })
                           }
                           className="size-10 items-center justify-center rounded-full bg-fg/6 active:opacity-60"
                         >
@@ -204,7 +235,11 @@ export default function ShoppingScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${t.haveUndo} : ${item.name}`}
                     onPress={() =>
-                      toggle.mutate({ id: item.id, field: "have" })
+                      toggle.mutate({
+                        id: item.id,
+                        field: "have",
+                        value: false,
+                      })
                     }
                     className="flex-row items-center gap-2 rounded-full border border-fg/8 bg-surface py-2 pl-4 pr-3 active:opacity-60"
                   >
