@@ -197,6 +197,14 @@ export const MoonIcon = (p: IconProps) => (
     <Path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" />
   </Base>
 );
+/** Réglages : deux curseurs. */
+export const SlidersIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M4 8h7M17 8h3M4 16h3M13 16h7" />
+    <Circle cx="14" cy="8" r="3" />
+    <Circle cx="10" cy="16" r="3" />
+  </Base>
+);
 export const CheckIcon = (p: IconProps) => (
   <Base {...p}>
     <Path d="M5 12.5l4.5 4.5L19 7.5" />

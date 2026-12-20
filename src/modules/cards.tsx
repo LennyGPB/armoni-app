@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
+import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { deviceLocale } from "@/i18n";
@@ -454,8 +455,8 @@ function ModuleCard({
   );
 }
 
-const TILE_WIDTH = 152;
-const TILE_HEIGHT = 152;
+export const TILE_WIDTH = 152;
+export const TILE_HEIGHT = 152;
 
 /** Version compacte pour l'accueil : la bulle, le chiffre, et l'essentiel en deux lignes. */
 function ModuleTile({
@@ -529,6 +530,22 @@ function useCardViews() {
   return { cards, isPending, failed: !isPending && !data, refetch };
 }
 
+/** Rangée de tuiles à faire glisser, jusqu'aux bords de l'écran (marge de `Screen` : 20). */
+export function TileSlider({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      decelerationRate="fast"
+      snapToInterval={TILE_WIDTH + GAP}
+      style={{ marginHorizontal: -20 }}
+      contentContainerStyle={{ paddingHorizontal: 20, gap: GAP }}
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
 /** Accueil : les modules en petites tuiles à faire glisser. */
 export function ModuleSlider() {
   const { cards, isPending } = useCardViews();
@@ -547,19 +564,11 @@ export function ModuleSlider() {
     );
   if (cards.length === 0) return null;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      decelerationRate="fast"
-      snapToInterval={TILE_WIDTH + GAP}
-      // Jusqu'aux bords de l'écran (marge de `Screen` : 20).
-      style={{ marginHorizontal: -20 }}
-      contentContainerStyle={{ paddingHorizontal: 20, gap: GAP }}
-    >
+    <TileSlider>
       {cards.map((card) => (
         <ModuleTile key={card.key} moduleKey={card.key} view={card.view} />
       ))}
-    </ScrollView>
+    </TileSlider>
   );
 }
 

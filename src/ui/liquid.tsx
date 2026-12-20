@@ -12,7 +12,8 @@ import { lap, MotionView, useClock } from "./motion";
  */
 export function Liquid({ fill, color }: { fill: number; color: string }) {
   const [width, setWidth] = useState(0);
-  const level = Math.min(100, Math.max(0, fill));
+  // Presque plein : on garde la place des vagues, sinon le bord les coupe.
+  const level = fill >= 100 ? 100 : Math.min(82, Math.max(0, fill));
   return (
     <View
       pointerEvents="none"
@@ -29,7 +30,8 @@ export function Liquid({ fill, color }: { fill: number; color: string }) {
           backgroundColor: `${color}1f`,
         }}
       >
-        {width > 0 ? (
+        {/* Plein : une nappe unie. */}
+        {width > 0 && level < 100 ? (
           <>
             <Wave
               width={width}

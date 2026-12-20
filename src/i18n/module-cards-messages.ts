@@ -1,4 +1,4 @@
-/** Textes repris de fluid-web (messages/*.json : routines=routines.card, reading=reading.card, budget=budget.card, sport=sport.card, food=food.card, travel=travel.card, eveningsLeft=reading.eveningsLeft, percent=reading.progress, streakDays=routines.card.bestDays, modules=modules, home=homeModules). Format ICU. Généré : ne pas modifier à la main. */
+/** Textes repris de fluid-web (messages/*.json : routines=routines.card, reading=reading.card, budget=budget.card, sport=sport.card, food=food.card, travel=travel.card, eveningsLeft=reading.eveningsLeft, percent=reading.progress, streakDays=routines.card.bestDays, modules=modules, home=homeModules). Format ICU. */
 import { deviceLocale } from "./index";
 
 export const MODULE_CARDS_MESSAGES = {
@@ -67,9 +67,11 @@ export const MODULE_CARDS_MESSAGES = {
       count: "{active} sur {total} actifs",
       active: "Actifs",
       discover: "À découvrir",
-      discoverHint: "Active un module en un tap.",
+      addTitle: "Ajouter {name} ?",
+      add: "Ajouter",
+      later: "Pas maintenant",
       enable: "Activer {name}",
-      enabled: "{name} activé",
+      enabled: "C'est ajouté",
       settings: "Réglages",
       soonBadge: "Bientôt",
       error: "Impossible d'activer ce module. Réessaie.",
@@ -164,9 +166,11 @@ export const MODULE_CARDS_MESSAGES = {
       count: "{active} of {total} active",
       active: "Active",
       discover: "Discover",
-      discoverHint: "Turn on a module in one tap.",
+      addTitle: "Add {name}?",
+      add: "Add",
+      later: "Not now",
       enable: "Turn on {name}",
-      enabled: "{name} turned on",
+      enabled: "Added",
       settings: "Settings",
       soonBadge: "Soon",
       error: "Couldn't turn on this module. Try again.",
