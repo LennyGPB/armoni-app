@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { useBrainT } from "@/i18n/brain-messages";
+import { handOff } from "@/lib/handoff";
 import { useTheme } from "@/theme/theme";
 import { Entity } from "@/ui/entity";
 import { ArrowRightIcon } from "@/ui/icons";
@@ -143,7 +144,9 @@ export function AssistantMessage({ message }: { message: ChatMessage }) {
                 router.push({
                   pathname: "/dump",
                   params: {
-                    text: message.actions.map((a) => a.instruction).join("\n"),
+                    text: handOff(
+                      message.actions.map((a) => a.instruction).join("\n"),
+                    ),
                   },
                 })
               }

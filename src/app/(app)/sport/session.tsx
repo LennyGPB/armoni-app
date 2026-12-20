@@ -9,6 +9,7 @@ import { Backdrop } from "@/ui/backdrop";
 import { Button } from "@/ui/button";
 import { Hero } from "@/ui/hero";
 import { DumbbellIcon } from "@/ui/icons";
+import { LoadError } from "@/ui/load-error";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -45,6 +46,18 @@ export default function SessionScreen() {
       <Page backLabel={t.session.close}>
         <SkeletonCard lines={3} />
         <SkeletonCard lines={2} />
+      </Page>
+    );
+
+  if (!today.data || (id && !program.data))
+    return (
+      <Page backLabel={t.session.close}>
+        <LoadError
+          onRetry={() => {
+            void today.refetch();
+            void program.refetch();
+          }}
+        />
       </Page>
     );
 

@@ -47,7 +47,7 @@ export default function ReadingScreen() {
   const t = useReadingT();
   const own = useReadingOwnT();
   const { colors } = useTheme();
-  const { data, isPending, isError, refetch, isRefetching } = useReading();
+  const { data, isPending, refetch, isRefetching } = useReading();
   const [adding, setAdding] = useState(false);
 
   const start = useStartReading();
@@ -126,7 +126,7 @@ export default function ReadingScreen() {
             <Skeleton width={140} height={210} radius={16} />
           </View>
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.errors.generic}</Text>
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-9">

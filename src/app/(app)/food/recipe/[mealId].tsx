@@ -30,7 +30,7 @@ export default function RecipeScreen() {
   const common = useT().common;
   const { colors } = useTheme();
   const { mealId } = useLocalSearchParams<{ mealId: string }>();
-  const { data, isPending, isError, refetch, isRefetching } = useRecipe(mealId);
+  const { data, isPending, refetch, isRefetching } = useRecipe(mealId);
   const [sheet, setSheet] = useState<"wish" | "place" | null>(null);
   const close = () => setSheet(null);
   /** Nombre de personnes choisi ici ; null : celui de la recette. */
@@ -89,7 +89,7 @@ export default function RecipeScreen() {
           <SkeletonCard lines={4} />
           <SkeletonCard lines={4} />
         </>
-      ) : isError || !meal || !r ? (
+      ) : !meal || !r ? (
         <View className="gap-3">
           <Text className="text-base text-muted">{common.error}</Text>
           <Button

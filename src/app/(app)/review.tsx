@@ -42,7 +42,7 @@ type HabitChoice = "adjusted" | "kept";
 /** Bilan de la semaine : une étape par écran, puis 1 ou 2 intentions pour la suivante. */
 export default function ReviewScreen() {
   const t = useReviewT();
-  const { data, isPending, isError, refetch } = useReview();
+  const { data, isPending, refetch } = useReview();
   const review = data?.available ? data.review : null;
 
   if (isPending)
@@ -51,7 +51,7 @@ export default function ReviewScreen() {
         <Entity size="lg" lively />
       </Centered>
     );
-  if (isError)
+  if (!data)
     return (
       <Centered>
         <Text className="text-center text-base text-soft">

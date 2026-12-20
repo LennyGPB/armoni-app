@@ -18,6 +18,7 @@ import {
 import { ModuleOffers } from "@/dump/module-offer";
 import { deviceTimeZone } from "@/i18n";
 import { api, ApiError } from "@/lib/api";
+import { takeHandOff } from "@/lib/handoff";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
@@ -65,11 +66,13 @@ export default function DumpSheet() {
 
   // Dump en attente de validation : annulé si la feuille se ferme sans valider.
   const pendingId = useRef<string | null>(null);
+  const closed = useRef(false);
   useEffect(() => {
     pendingId.current = phase.kind === "review" ? phase.dumpId : null;
   }, [phase]);
   useEffect(
     () => () => {
+      closed.current = true;
       if (pendingId.current) void cancel(pendingId.current);
     },
     [],
@@ -83,7 +86,9 @@ export default function DumpSheet() {
         timeout: AI_TIMEOUT,
       }),
     onSuccess: (result) => {
-      if (params.checkin)
+      // Feuille fermée pendant l'analyse : rien ne reste en attente.
+      if (closed.current) return void cancel(result.dumpId);
+      if (params.checkin && /^[a-z0-9]+$/i.test(params.checkin))
         void api(`/checkin/${params.checkin}/dump`, {
           method: "POST",
           body: { dumpId: result.dumpId },
@@ -121,12 +126,20 @@ export default function DumpSheet() {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       void queryClient.invalidateQueries();
       setPhase({ kind: "done", count: result.count + result.profileUpdates });
-      setTimeout(() => router.back(), 1400);
     },
   });
 
+  // Réussite montrée, puis on ferme (annulé si la feuille l'est déjà).
+  const finished = phase.kind === "done";
   useEffect(() => {
-    if (params.text?.trim()) analyze.mutate(params.text.trim());
+    if (!finished) return;
+    const timer = setTimeout(() => router.back(), 1400);
+    return () => clearTimeout(timer);
+  }, [finished]);
+
+  useEffect(() => {
+    if (params.text?.trim() && takeHandOff(params.text))
+      analyze.mutate(params.text.trim());
     else if (spoken) void voice.start("");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l’ouverture
   }, []);

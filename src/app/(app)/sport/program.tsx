@@ -26,7 +26,7 @@ export default function ProgramScreen() {
   const t = useSportT();
   const own = useSportSessionT();
   const { colors } = useTheme();
-  const { data, isPending, isError, refetch, isRefetching } = useProgram();
+  const { data, isPending, refetch, isRefetching } = useProgram();
   const starter = usePlanStarter();
   const [sheet, setSheet] = useState<"change" | "prefs" | null>(null);
   // Ici et pas dans la feuille : elle se ferme, l'attente (~40 s) se voit sur la page.
@@ -49,7 +49,7 @@ export default function ProgramScreen() {
           <SkeletonCard lines={1} />
           <SkeletonCard lines={6} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.program.failed}</Text>
       ) : generate.isPending ? (
         <Hero tone="sport" icon={DumbbellIcon} title={t.program.working} />

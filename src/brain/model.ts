@@ -91,7 +91,8 @@ export function useBrainPage() {
 export function useConversation(id: string | null) {
   return useQuery({
     queryKey: [...BRAIN_KEY, id],
-    queryFn: () => api<Conversation>(`/views/brain/${id}`),
+    queryFn: () =>
+      api<Conversation>(`/views/brain/${encodeURIComponent(id ?? "")}`),
     enabled: id !== null,
     staleTime: Infinity,
   });

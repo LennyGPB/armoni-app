@@ -28,7 +28,7 @@ export default function TripScreen() {
   const own = useTravelOwnT();
   const { colors } = useTheme();
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
-  const { data, isPending, isError, refetch, isRefetching } = useTrip(tripId);
+  const { data, isPending, refetch, isRefetching } = useTrip(tripId);
   const [picked, setPicked] = useState<Tab | null>(null);
   const trip = data?.trip;
   const tab: Tab = picked ?? (trip?.phase === "DONE" ? "journal" : "itinerary");
@@ -59,7 +59,7 @@ export default function TripScreen() {
           <SkeletonCard lines={2} />
           <SkeletonCard lines={4} />
         </>
-      ) : isError || !trip || !data ? (
+      ) : !trip || !data ? (
         <Text className="text-base text-muted">{t.itinerary.failed}</Text>
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-6">

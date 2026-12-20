@@ -100,7 +100,8 @@ export function MealSlider({
   );
 }
 
-export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+export const capital = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
 
 function MealCard({ meal, data }: { meal: Meal; data: FoodPage }) {
   const t = useFoodT();

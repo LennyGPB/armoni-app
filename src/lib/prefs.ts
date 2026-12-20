@@ -27,6 +27,11 @@ export function readPref(key: PrefKey): string | null {
   }
 }
 
+export function removePref(key: PrefKey): void {
+  if (Platform.OS === "web") globalThis.localStorage?.removeItem(key);
+  else void SecureStore.deleteItemAsync(key).catch(() => undefined);
+}
+
 export function writePref(key: PrefKey, value: string): void {
   try {
     if (Platform.OS === "web") globalThis.localStorage?.setItem(key, value);

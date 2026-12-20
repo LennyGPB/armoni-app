@@ -14,7 +14,7 @@ import { SkeletonCard } from "@/ui/skeleton";
 /** Historique : tout ce qui a été confié, et ce qui a été rangé. */
 export default function DumpsScreen() {
   const t = useBrainT();
-  const { data, isPending, isError, refetch, isRefetching } = useDumps();
+  const { data, isPending, refetch, isRefetching } = useDumps();
   return (
     <Page
       title={t.dumps.title}
@@ -27,7 +27,7 @@ export default function DumpsScreen() {
           <SkeletonCard lines={2} />
           <SkeletonCard lines={2} />
         </>
-      ) : isError ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.brain.errors.generic}</Text>
       ) : data.dumps.length === 0 ? (
         <Hero tone="entity" icon={WaveIcon} title={t.dumps.empty} />

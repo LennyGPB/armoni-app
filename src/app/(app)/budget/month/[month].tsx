@@ -22,8 +22,7 @@ export default function MonthScreen() {
   const t = useBudgetT();
   const s = t.budget.summary;
   const { month } = useLocalSearchParams<{ month: string }>();
-  const { data, isPending, isError, refetch, isRefetching } =
-    useMonthSummary(month);
+  const { data, isPending, refetch, isRefetching } = useMonthSummary(month);
   const label = monthLabel(month);
   const title = fmt(s.title, { month: label });
 
@@ -45,7 +44,7 @@ export default function MonthScreen() {
           </View>
           <SkeletonCard lines={3} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Muted>{s.noText}</Muted>
       ) : data.expenseCount === 0 ? (
         <Muted>{s.noData}</Muted>

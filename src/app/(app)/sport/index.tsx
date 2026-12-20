@@ -42,7 +42,7 @@ import { ToneBlock } from "@/ui/tone-block";
 /** Sport : séance du jour, la semaine, les progrès ; sans programme, on le génère. */
 export default function SportScreen() {
   const t = useSportT();
-  const { data, isPending, isError, refetch, isRefetching } = useSport();
+  const { data, isPending, refetch, isRefetching } = useSport();
   const starter = usePlanStarter();
 
   return (
@@ -59,7 +59,7 @@ export default function SportScreen() {
           <SkeletonCard lines={1} />
           <SkeletonCard lines={2} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.session.error}</Text>
       ) : !data.hasPlan ? (
         starter.body

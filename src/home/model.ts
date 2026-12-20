@@ -90,7 +90,7 @@ export const fmt = (
 ) => formatIcu(template, values, deviceLocale);
 
 export const HOME_KEY = ["home"] as const;
-export const BRIEF_KEY = ["home", "brief"] as const;
+export const BRIEF_KEY = ["brief"] as const;
 
 export function useHome() {
   return useQuery({
@@ -113,6 +113,8 @@ export function useBrief() {
 function useHomeMutation<V>(
   request: (vars: V) => Promise<unknown>,
   patch: (data: HomeData, vars: V) => HomeData,
+  /** Autres données à recharger (clés des modules). */
+  touched: readonly string[] = [],
 ) {
   const client = useQueryClient();
   return useMutation({
@@ -126,8 +128,11 @@ function useHomeMutation<V>(
     onError: (_error, _vars, context) => {
       if (context?.previous) client.setQueryData(HOME_KEY, context.previous);
     },
-    onSettled: () =>
-      client.invalidateQueries({ queryKey: HOME_KEY, exact: true }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: HOME_KEY });
+      for (const key of touched)
+        void client.invalidateQueries({ queryKey: [key] });
+    },
   });
 }
 
@@ -158,5 +163,6 @@ export function useHabitToggle() {
         habit.id === id ? { ...habit, done } : habit,
       ),
     }),
+    ["routines", "cards"],
   );
 }

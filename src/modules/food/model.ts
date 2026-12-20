@@ -148,7 +148,6 @@ export function useTonightIdeas() {
 /** Coche optimiste d'un article (acheté / déjà à la maison). */
 export function useToggleShopping() {
   const client = useQueryClient();
-  const invalidate = useInvalidate();
   return useMutation({
     mutationFn: async ({
       id,
@@ -179,7 +178,11 @@ export function useToggleShopping() {
       if (context?.previous)
         client.setQueryData(SHOPPING_KEY, context.previous);
     },
-    onSettled: invalidate,
+    // Cocher ne change que la liste et la carte du module : pas de rechargement complet.
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: SHOPPING_KEY });
+      void client.invalidateQueries({ queryKey: ["cards"] });
+    },
   });
 }
 

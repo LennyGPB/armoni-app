@@ -24,6 +24,7 @@ import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { Pill } from "@/ui/pill";
 import { ListIcon, RepeatIcon } from "@/ui/icons";
+import { LoadError } from "@/ui/load-error";
 import { Page } from "@/ui/page";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -69,7 +70,9 @@ export default function HabitScreen() {
         ) : null
       }
     >
-      {isPending || !habit || !data ? (
+      {!isPending && (!habit || !data) ? (
+        <LoadError onRetry={() => void refetch()} />
+      ) : !habit || !data ? (
         <>
           <Skeleton width="70%" height={36} />
           <SkeletonCard lines={2} />

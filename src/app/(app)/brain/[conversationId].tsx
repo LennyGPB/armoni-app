@@ -22,6 +22,7 @@ import {
 import { AskField, AssistantMessage, UserBubble } from "@/brain/parts";
 import { useBrainT } from "@/i18n/brain-messages";
 import { ApiError } from "@/lib/api";
+import { takeHandOff } from "@/lib/handoff";
 import { rpcOk } from "@/lib/rpc";
 import { useTheme } from "@/theme/theme";
 import { Backdrop } from "@/ui/backdrop";
@@ -142,7 +143,8 @@ function Chat({
     question: string;
   } | null>(null);
   const [remaining, setRemaining] = useState(initialRemaining);
-  const [draft, setDraft] = useState("");
+  // Question venue d'un lien externe : préremplie ; posée dans l'app : envoyée tout de suite.
+  const [draft, setDraft] = useState(firstQuestion ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const started = useRef(false);
@@ -169,6 +171,8 @@ function Chat({
       setMessages((list) => [...list, result.message]);
       setRemaining((count) => Math.max(0, count - 1));
       void client.invalidateQueries({ queryKey: BRAIN_KEY, exact: true });
+      // La conversation gardée en mémoire est dépassée : rechargée à la prochaine ouverture.
+      client.removeQueries({ queryKey: [...BRAIN_KEY, result.conversationId] });
     } catch (cause) {
       const code = cause instanceof ApiError ? cause.code : "network";
       setError({ key: errorKey(code), question: clean });
@@ -182,7 +186,8 @@ function Chat({
   useEffect(() => {
     if (firstQuestion && !started.current) {
       started.current = true;
-      void ask(firstQuestion);
+      if (takeHandOff(firstQuestion))
+        queueMicrotask(() => void ask(firstQuestion));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstQuestion]);

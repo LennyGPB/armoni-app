@@ -48,7 +48,7 @@ type Sheet =
 export default function BudgetScreen() {
   const t = useBudgetPlanT();
   const tb = useBudgetT();
-  const { data, isPending, isError, refetch, isRefetching } = useBudgetPlan();
+  const { data, isPending, refetch, isRefetching } = useBudgetPlan();
   const [tab, setTab] = useState<Tab>("subscriptions");
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const close = () => setSheet(null);
@@ -75,7 +75,7 @@ export default function BudgetScreen() {
           <SkeletonCard lines={2} />
           <SkeletonCard lines={4} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Muted>{t.sheet.error}</Muted>
       ) : (
         <Animated.View

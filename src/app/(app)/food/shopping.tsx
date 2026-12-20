@@ -36,7 +36,7 @@ export default function ShoppingScreen() {
   const own = useFoodOwnT();
   const common = useT().common;
   const { colors } = useTheme();
-  const { data, isPending, isError, refetch, isRefetching } = useShopping();
+  const { data, isPending, refetch, isRefetching } = useShopping();
   const toggle = useToggleShopping();
   const add = useFoodAction("addShoppingItemAction", (name: string) => [
     { name },
@@ -99,7 +99,7 @@ export default function ShoppingScreen() {
           <SkeletonCard lines={4} />
           <SkeletonCard lines={3} />
         </>
-      ) : isError ? (
+      ) : !data ? (
         <View className="gap-3">
           <Text className="text-base text-muted">{common.error}</Text>
           <Button

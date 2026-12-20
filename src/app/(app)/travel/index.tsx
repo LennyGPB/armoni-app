@@ -36,7 +36,7 @@ export default function TravelScreen() {
   const t = useTravelT();
   const own = useTravelOwnT();
   const { colors } = useTheme();
-  const { data, isPending, isError, refetch, isRefetching } = useTravel();
+  const { data, isPending, refetch, isRefetching } = useTravel();
 
   const range = (trip: TripSummary) =>
     trip.startDate
@@ -78,7 +78,7 @@ export default function TravelScreen() {
           <SkeletonCard lines={3} />
           <SkeletonCard lines={2} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.assistant.failed}</Text>
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-8">

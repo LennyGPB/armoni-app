@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
-import { useT } from "@/i18n";
 import { useProfileT } from "@/i18n/profile-messages";
 import { useProfileOwnT } from "@/i18n/profile-own-messages";
 import { useAuth } from "@/lib/auth";
@@ -26,6 +25,7 @@ import { BubbleIcon } from "@/ui/bubble-icon";
 import { Button } from "@/ui/button";
 import { ChipGroup } from "@/ui/chips";
 import { UserIcon } from "@/ui/icons";
+import { LoadError } from "@/ui/load-error";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -38,7 +38,6 @@ type Tab = "you" | "settings";
 export default function ProfileScreen() {
   const t = useProfileT().page;
   const own = useProfileOwnT();
-  const app = useT();
   const back = useOnboardingT().onboarding.back;
   const { data, isPending, refetch, isRefetching } = useProfile();
   const [tab, setTab] = useState<Tab>("you");
@@ -75,14 +74,7 @@ export default function ProfileScreen() {
           <SkeletonCard lines={5} />
         </>
       ) : (
-        <View className="gap-3">
-          <Text className="text-base text-muted">{app.common.error}</Text>
-          <Button
-            label={app.common.retry}
-            variant="secondary"
-            onPress={() => void refetch()}
-          />
-        </View>
+        <LoadError onRetry={() => void refetch()} />
       )}
       {/* Toujours là, même si le profil ne charge pas. */}
       {tab === "settings" ? <Account /> : null}

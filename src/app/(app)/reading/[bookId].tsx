@@ -49,7 +49,7 @@ export default function BookScreen() {
   const own = useReadingOwnT();
   const { colors } = useTheme();
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
-  const { data, isPending, isError, refetch, isRefetching } = useBook(bookId);
+  const { data, isPending, refetch, isRefetching } = useBook(bookId);
   const [sheet, setSheet] = useState<"status" | "page" | "note" | null>(null);
   const close = () => setSheet(null);
   const status = useReadingMutation((next: ReadingStatus) =>
@@ -137,7 +137,7 @@ export default function BookScreen() {
           <SkeletonCard lines={2} />
           <SkeletonCard lines={3} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.errors.generic}</Text>
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-8">

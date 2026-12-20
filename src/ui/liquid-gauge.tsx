@@ -94,7 +94,7 @@ export function LiquidGauge({
                 withSpring(0, { damping: 8, stiffness: 160 }),
               ),
             ),
-            -1,
+            3,
           )
         : withTiming(0, { duration: 120 }),
     );

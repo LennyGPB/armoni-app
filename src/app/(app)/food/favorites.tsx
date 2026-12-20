@@ -25,7 +25,7 @@ export default function FavoritesScreen() {
   const own = useFoodOwnT();
   const common = useT().common;
   const { colors } = useTheme();
-  const { data, isPending, isError, refetch, isRefetching } = useFavorites();
+  const { data, isPending, refetch, isRefetching } = useFavorites();
   const [openId, setOpenId] = useState<string | null>(null);
   const apply = useFoodAction(
     "applyFavorite",
@@ -47,7 +47,7 @@ export default function FavoritesScreen() {
     >
       {isPending ? (
         <SkeletonCard lines={4} />
-      ) : isError || !data ? (
+      ) : !data ? (
         <View className="gap-3">
           <Text className="text-base text-muted">{common.error}</Text>
           <Button

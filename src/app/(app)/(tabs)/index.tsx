@@ -18,6 +18,7 @@ import { useTheme } from "@/theme/theme";
 import { ArrowRightIcon } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
 import { Screen } from "@/ui/screen";
+import { LoadError } from "@/ui/load-error";
 import { SkeletonCard } from "@/ui/skeleton";
 
 function greeting(t: ReturnType<typeof useT>) {
@@ -176,7 +177,7 @@ export default function HomeScreen() {
             <DayProgram data={home.data} />
           </Animated.View>
         ) : home.isError ? (
-          <Text className="text-base text-muted">{t.common.error}</Text>
+          <LoadError onRetry={() => void home.refetch()} />
         ) : (
           <SkeletonCard lines={3} />
         )}

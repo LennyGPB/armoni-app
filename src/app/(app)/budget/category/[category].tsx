@@ -27,7 +27,7 @@ export default function CategoryScreen() {
   const t = useBudgetT();
   const { category: raw } = useLocalSearchParams<{ category: string }>();
   const category = BUDGET_CATEGORIES.find((c) => c === raw);
-  const { data, isPending, isError, refetch, isRefetching } = useBudgetCategory(
+  const { data, isPending, refetch, isRefetching } = useBudgetCategory(
     category ?? "other",
   );
   const [editing, setEditing] = useState<ExpenseDraft | null>(null);
@@ -46,7 +46,7 @@ export default function CategoryScreen() {
           <SkeletonCard lines={1} />
           <SkeletonCard lines={4} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Muted>{t.budget.sheet.error}</Muted>
       ) : (
         <Animated.View entering={FadeInDown.duration(300)}>

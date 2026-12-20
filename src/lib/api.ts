@@ -28,6 +28,8 @@ export type TokenPair = {
 
 let accessToken: string | null = null;
 let refreshing: Promise<boolean> | null = null;
+/** Change à chaque connexion ou déconnexion : un rafraîchissement parti avant n'écrit plus rien. */
+let epoch = 0;
 /** Appelé quand la session est perdue (refresh refusé) : l'app revient à l'écran de connexion. */
 let onSessionLost: (() => void) | null = null;
 
@@ -53,12 +55,19 @@ const store = {
       : SecureStore.deleteItemAsync(key),
 };
 
-export async function saveTokens(tokens: TokenPair) {
+/** Nouvelle session (connexion). */
+export async function startSession(tokens: TokenPair) {
+  epoch++;
+  await saveTokens(tokens);
+}
+
+async function saveTokens(tokens: TokenPair) {
   accessToken = tokens.accessToken;
   await store.set(REFRESH_KEY, tokens.refreshToken);
 }
 
 export async function clearTokens() {
+  epoch++;
   accessToken = null;
   await store.remove(REFRESH_KEY);
 }
@@ -85,11 +94,14 @@ async function rawFetch(
   if (init.auth !== false && accessToken)
     headers.Authorization = `Bearer ${accessToken}`;
   try {
-    return await fetch(`${BASE_URL}${path}`, {
+    const response = await fetch(`${BASE_URL}${path}`, {
       ...init,
       headers,
       signal: controller.signal,
     });
+    // Le corps est lu sous le même délai : une réponse interrompue ne bloque pas l'app.
+    const text = await response.text();
+    return { ok: response.ok, status: response.status, text };
   } catch {
     throw new ApiError(0, "network");
   } finally {
@@ -99,20 +111,23 @@ async function rawFetch(
 
 async function refreshSession(): Promise<boolean> {
   refreshing ??= (async () => {
+    const started = epoch;
     const refreshToken = await store.get(REFRESH_KEY);
     if (!refreshToken) return false;
     const response = await rawFetch("/auth/refresh", {
       method: "POST",
       auth: false,
       body: JSON.stringify({ refreshToken }),
-    }).catch(() => null);
-    if (!response) return false; // réseau : on garde la session, on réessaiera
-    if (!response.ok) {
+    });
+    if (epoch !== started) return false; // déconnexion (ou autre compte) entre-temps
+    if (response.status === 401 || response.status === 400) {
       await clearTokens();
       onSessionLost?.();
       return false;
     }
-    await saveTokens((await response.json()) as TokenPair);
+    // Panne du serveur ou trop de demandes : la session reste valable, on réessaiera.
+    if (!response.ok) throw toError(response);
+    await saveTokens(JSON.parse(response.text) as TokenPair);
     return true;
   })().finally(() => {
     refreshing = null;
@@ -120,10 +135,15 @@ async function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-async function toError(response: Response): Promise<ApiError> {
-  const body = (await response.json().catch(() => null)) as {
-    message?: unknown;
-  } | null;
+type RawResponse = Awaited<ReturnType<typeof rawFetch>>;
+
+function toError(response: RawResponse): ApiError {
+  let body: { message?: unknown } | null = null;
+  try {
+    body = JSON.parse(response.text) as { message?: unknown } | null;
+  } catch {
+    // Réponse sans JSON (proxy, panne) : code générique.
+  }
   if (response.status === 429) return new ApiError(429, "rate_limited");
   const code = typeof body?.message === "string" ? body.message : "unknown";
   return new ApiError(response.status, code);
@@ -155,7 +175,7 @@ export async function api<T>(
   ) {
     response = await rawFetch(path, init);
   }
-  if (!response.ok) throw await toError(response);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  if (!response.ok) throw toError(response);
+  if (response.status === 204 || response.text === "") return undefined as T;
+  return JSON.parse(response.text) as T;
 }

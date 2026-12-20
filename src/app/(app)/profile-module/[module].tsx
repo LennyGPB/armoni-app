@@ -15,6 +15,7 @@ import {
 } from "@/onboarding/model";
 import { useProfile, useProfileMutation } from "@/profile/model";
 import { LiquidButton } from "@/ui/liquid-button";
+import { LoadError } from "@/ui/load-error";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 
@@ -24,7 +25,7 @@ export default function ModuleSettingsScreen() {
   const key = MODULE_KEYS.find((k) => k === params.module);
   const t = useProfileT().page;
   const o = useOnboardingT();
-  const { data } = useProfile();
+  const { data, isPending, refetch } = useProfile();
 
   if (!key) {
     return (
@@ -40,8 +41,14 @@ export default function ModuleSettingsScreen() {
     <Form moduleKey={key} title={name} initial={answers} />
   ) : (
     <Page title={name} backLabel={o.onboarding.back}>
-      <SkeletonCard lines={3} />
-      <SkeletonCard lines={2} />
+      {isPending ? (
+        <>
+          <SkeletonCard lines={3} />
+          <SkeletonCard lines={2} />
+        </>
+      ) : (
+        <LoadError onRetry={() => void refetch()} />
+      )}
     </Page>
   );
 }

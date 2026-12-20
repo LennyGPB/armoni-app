@@ -80,7 +80,7 @@ export default function BudgetMoreScreen() {
   const t = useBudgetT();
   const { colors } = useTheme();
   const [period, setPeriod] = useState<BudgetPeriod>("WEEK");
-  const { data, isPending, isError, refetch, isRefetching } = useBudget(period);
+  const { data, isPending, refetch, isRefetching } = useBudget(period);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const close = () => setSheet(null);
 
@@ -129,7 +129,7 @@ export default function BudgetMoreScreen() {
           <SkeletonCard lines={4} />
           <SkeletonCard lines={3} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <Muted>{t.budget.sheet.error}</Muted>
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-6">

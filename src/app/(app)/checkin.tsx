@@ -1,20 +1,15 @@
 import { SheetScreen } from "@/ui/sheet-screen";
+import { LoadError } from "@/ui/load-error";
 import { LiquidButton } from "@/ui/liquid-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInRight, ZoomIn } from "react-native-reanimated";
 
-import {
-  fmt,
-  HOME_KEY,
-  MOODS,
-  useHome,
-  useHomeT,
-  type CheckinStep,
-} from "@/home/model";
+import { fmt, MOODS, useHome, useHomeT, type CheckinStep } from "@/home/model";
+import { handOff } from "@/lib/handoff";
 import { api } from "@/lib/api";
 import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
@@ -48,6 +43,15 @@ const EMPTY: Answers = {
   more: "",
 };
 
+const CHECKIN_WRITES = [
+  "home",
+  "cards",
+  "routines",
+  "reading",
+  "sport",
+  "food",
+];
+
 /**
  * Check-in du soir : une question par écran, on avance tout seul après un choix simple.
  * Les dépenses et le texte libre partent ensuite dans le dump (on valide là-bas).
@@ -56,8 +60,11 @@ export default function CheckinScreen() {
   const t = useHomeT();
   const { colors } = useTheme();
   const queryClient = useQueryClient();
-  const { data } = useHome();
-  const steps = data?.checkin.steps ?? [];
+  const { data, isError, refetch } = useHome();
+  // Les questions sont figées à l'ouverture : un rechargement ne les change pas en route.
+  const [frozen, setFrozen] = useState<CheckinStep[] | null>(null);
+  if (!frozen && data) setFrozen(data.checkin.steps);
+  const steps = frozen ?? [];
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>(EMPTY);
   const [done, setDone] = useState(false);
@@ -112,7 +119,9 @@ export default function CheckinScreen() {
       });
     },
     onSuccess: ({ checkinId }) => {
-      void queryClient.invalidateQueries({ queryKey: HOME_KEY });
+      // Le check-in écrit aussi dans les modules.
+      for (const key of CHECKIN_WRITES)
+        void queryClient.invalidateQueries({ queryKey: [key] });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       const text = [answers.expenses, answers.more]
         .map((s) => s.trim())
@@ -121,14 +130,19 @@ export default function CheckinScreen() {
       if (text) {
         router.replace({
           pathname: "/dump",
-          params: { text, checkin: checkinId },
+          params: { text: handOff(text), checkin: checkinId },
         });
         return;
       }
       setDone(true);
-      setTimeout(() => router.back(), 1400);
     },
   });
+
+  useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(() => router.back(), 1400);
+    return () => clearTimeout(timer);
+  }, [done]);
 
   function next() {
     clearTimeout(advanceTimer.current);
@@ -169,6 +183,15 @@ export default function CheckinScreen() {
       </SheetScreen>
     );
   }
+
+  if (!frozen && isError)
+    return (
+      <SheetScreen tall>
+        <View className="flex-1 justify-center px-8">
+          <LoadError onRetry={() => void refetch()} />
+        </View>
+      </SheetScreen>
+    );
 
   // L'humeur est la seule réponse obligatoire.
   const canContinue = step?.kind !== "mood" || answers.mood.trim() !== "";

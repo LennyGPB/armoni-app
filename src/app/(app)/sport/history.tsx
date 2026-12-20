@@ -36,7 +36,7 @@ function byMonth(entries: HistoryEntry[]) {
 export default function HistoryScreen() {
   const t = useSportT();
   const { colors } = useTheme();
-  const { data, isPending, isError, refetch, isRefetching } = useHistory();
+  const { data, isPending, refetch, isRefetching } = useHistory();
   const remove = useSportMutation((id: string) =>
     rpcOk("sport", "deleteWorkoutAction", id),
   );
@@ -56,7 +56,7 @@ export default function HistoryScreen() {
           <SkeletonCard lines={4} />
           <SkeletonCard lines={3} />
         </>
-      ) : isError ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.session.error}</Text>
       ) : entries.length === 0 ? (
         <Hero tone="sport" icon={DumbbellIcon} title={t.history.empty} />

@@ -1,16 +1,18 @@
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { BackHandler, Pressable, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useSportSessionT } from "@/i18n/sport-session-messages";
 import { useSportT } from "@/i18n/sport-messages";
 import { rpc } from "@/lib/rpc";
 import { LiquidTube } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { BubbleIcon } from "@/ui/bubble-icon";
+import { GlassSheet } from "@/ui/glass-sheet";
 import { LiquidButton } from "@/ui/liquid-button";
 import {
   ArrowLeftIcon,
@@ -70,6 +72,8 @@ export function SessionRunner({ session }: { session: TodaySession }) {
   const [recap, setRecap] = useState<
     (WorkoutRecap & { durationMin: number }) | null
   >(null);
+  const own = useSportSessionT();
+  const [leaving, setLeaving] = useState(false);
   const save = useSportMutation((input: Parameters<typeof buildInput>[0]) =>
     rpc<SaveWorkoutResult>("sport", "saveWorkoutAction", buildInput(input)),
   );
@@ -103,6 +107,21 @@ export function SessionRunner({ session }: { session: TodaySession }) {
         ? ["reps", "weightKg"]
         : ["reps"]
       : ["durationSec"];
+
+  // Des séries faites et rien d'enregistré : on demande avant de quitter.
+  const unsaved = doneCount > 0 && !recap;
+  function leave() {
+    if (unsaved) setLeaving(true);
+    else router.back();
+  }
+  useEffect(() => {
+    if (!unsaved) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setLeaving(true);
+      return true;
+    });
+    return () => sub.remove();
+  }, [unsaved]);
 
   function toggleSet(setIndex: number) {
     const wasDone = current[setIndex].done;
@@ -228,13 +247,35 @@ export function SessionRunner({ session }: { session: TodaySession }) {
         paddingBottom: bottomSpace(insets.bottom),
       }}
     >
+      <GlassSheet open={leaving} onClose={() => setLeaving(false)}>
+        <View className="gap-1">
+          <Text className="font-display text-2xl text-fg">
+            {own.leaveTitle}
+          </Text>
+          <Text className="text-base text-soft">{own.leaveHint}</Text>
+        </View>
+        <View className="gap-3">
+          <Button
+            variant="secondary"
+            label={own.leave}
+            onPress={() => {
+              setLeaving(false);
+              router.back();
+            }}
+          />
+          <LiquidButton
+            label={own.keepGoing}
+            onPress={() => setLeaving(false)}
+          />
+        </View>
+      </GlassSheet>
       {/* En-tête : quitter, progression de la séance. */}
       <View className="flex-row items-center gap-4">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t.session.close}
           hitSlop={10}
-          onPress={() => router.back()}
+          onPress={leave}
           className="size-11 items-center justify-center rounded-full bg-fg/6"
         >
           <CloseIcon color={colors.fg} />

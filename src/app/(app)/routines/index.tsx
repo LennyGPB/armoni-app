@@ -40,7 +40,7 @@ import { ToneBlock } from "@/ui/tone-block";
 export default function RoutinesScreen() {
   const t = useRoutinesT();
   const { colors } = useTheme();
-  const { data, isPending, isError, refetch, isRefetching } = useRoutines();
+  const { data, isPending, refetch, isRefetching } = useRoutines();
   const toggle = useToggleHabit();
   const [creating, setCreating] = useState(false);
 
@@ -65,7 +65,7 @@ export default function RoutinesScreen() {
           <SkeletonCard lines={3} />
           <SkeletonCard lines={2} />
         </>
-      ) : isError ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{t.ideas.failed}</Text>
       ) : habits.length === 0 ? (
         <Ideas />

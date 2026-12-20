@@ -1,5 +1,5 @@
 import * as Haptics from "expo-haptics";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Pressable,
   Text,
@@ -8,22 +8,19 @@ import {
   type LayoutRectangle,
 } from "react-native";
 import Animated, {
-  Easing,
   FadeInDown,
   ZoomIn,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
-  withRepeat,
   withSequence,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
 import Svg from "react-native-svg";
 
 import { useTheme } from "@/theme/theme";
 
 import { CheckIcon, type IconComponent } from "./icons";
+import { lap, MotionView, useClock } from "./motion";
 import { Thread, type Box } from "./threads";
 
 export type ChipOption = { value: string; label: string; icon?: IconComponent };
@@ -375,29 +372,25 @@ export function BareInput({
 /** Curseur qui clignote net, comme dans un éditeur (1,05 s). */
 function Caret({ multiline }: { multiline?: boolean }) {
   const { colors } = useTheme();
-  const on = useSharedValue(1);
-  useEffect(() => {
-    const step = { duration: 0, easing: Easing.linear };
-    on.set(
-      withRepeat(
-        withSequence(
-          withDelay(525, withTiming(0, step)),
-          withDelay(525, withTiming(1, step)),
-        ),
-        -1,
-      ),
-    );
-  }, [on]);
-  // Tout le style dans le style animé (Android).
-  const style = useAnimatedStyle(() => ({
-    position: "absolute",
-    left: 0,
-    top: multiline ? 4 : 10,
-    width: 2,
-    height: 28,
-    borderRadius: 1,
-    backgroundColor: colors.accent,
-    opacity: on.get(),
+  const clock = useClock();
+  const blink = useAnimatedStyle(() => ({
+    opacity: lap(clock.get(), 1050) < 0.5 ? 1 : 0,
   }));
-  return <Animated.View pointerEvents="none" style={style} />;
+  return (
+    <MotionView
+      pointerEvents="none"
+      style={[
+        {
+          position: "absolute",
+          left: 0,
+          top: multiline ? 4 : 10,
+          width: 2,
+          height: 28,
+          borderRadius: 1,
+          backgroundColor: colors.accent,
+        },
+        blink,
+      ]}
+    />
+  );
 }

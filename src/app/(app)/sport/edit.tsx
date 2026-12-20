@@ -22,6 +22,7 @@ import { DumbbellIcon } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
+import { LoadError } from "@/ui/load-error";
 import { ThreadList } from "@/ui/thread-list";
 import { ToneBlock } from "@/ui/tone-block";
 
@@ -36,17 +37,17 @@ export default function EditSessionScreen() {
     id?: string;
     day?: string;
   }>();
-  const { data, isPending, isError } = useProgram();
+  const { data, isPending, refetch } = useProgram();
   const sessions = data?.plan?.sessions ?? [];
   const session = id ? sessions.find((s) => s.id === id) : undefined;
 
-  if (isPending || isError)
+  if (!data)
     return (
       <Page title={id ? t.edit : t.create} backLabel={sport.program.back}>
-        {isError ? (
-          <Text className="text-base text-muted">{t.error}</Text>
-        ) : (
+        {isPending ? (
           <SkeletonCard lines={4} />
+        ) : (
+          <LoadError onRetry={() => void refetch()} />
         )}
       </Page>
     );

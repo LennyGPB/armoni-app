@@ -38,7 +38,7 @@ import { ToneBlock } from "@/ui/tone-block";
 export default function FoodScreen() {
   const t = useFoodT();
   const common = useT().common;
-  const { data, isPending, isError, refetch, isRefetching } = useFood();
+  const { data, isPending, refetch, isRefetching } = useFood();
   // Ici et pas dans la feuille : elle se ferme, l'attente (~40 s) se voit sur la page.
   const generate = useFoodAction(
     "generatePlanAction",
@@ -95,7 +95,7 @@ export default function FoodScreen() {
           <SkeletonCard lines={1} />
           <SkeletonCard lines={5} />
         </>
-      ) : isError || !data ? (
+      ) : !data ? (
         <View className="gap-3">
           <Text className="text-base text-muted">{common.error}</Text>
           <Button

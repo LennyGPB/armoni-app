@@ -40,7 +40,7 @@ type Data = NonNullable<ReturnType<typeof useProgress>["data"]>;
 export default function ProgressTab() {
   const tabs = useT();
   const client = useQueryClient();
-  const { data, isPending, isError, isRefetching } = useProgress();
+  const { data, isPending, isRefetching } = useProgress();
   const [quest, setQuest] = useState<QuestView | null>(null);
   const [badge, setBadge] = useState<BadgeView | null>(null);
 
@@ -61,7 +61,7 @@ export default function ProgressTab() {
           <View className="h-40 rounded-4xl border border-fg/12" />
           <View className="h-56 rounded-4xl border border-fg/12" />
         </View>
-      ) : isError ? (
+      ) : !data ? (
         <Text className="text-base text-muted">{tabs.common.error}</Text>
       ) : (
         <View className="gap-10">

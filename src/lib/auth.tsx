@@ -19,10 +19,11 @@ import {
   clearTokens,
   getRefreshToken,
   hasStoredSession,
-  saveTokens,
+  startSession,
   setSessionLostHandler,
   type TokenPair,
 } from "./api";
+import { PREF_KEYS, removePref } from "./prefs";
 
 export type Me = {
   id: string;
@@ -40,6 +41,9 @@ type Status = "loading" | "signedOut" | "signedIn";
 type AuthValue = {
   status: Status;
   me: Me | undefined;
+  /** Le profil n'a pas pu être chargé au lancement (hors connexion, serveur en panne). */
+  meFailed: boolean;
+  retryMe: () => void;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signInWithApple: () => Promise<void>;
@@ -63,21 +67,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.clear();
       setStatus("signedOut");
     });
-    void hasStoredSession().then((stored) =>
-      setStatus(stored ? "signedIn" : "signedOut"),
-    );
+    void hasStoredSession()
+      .catch(() => false) // trousseau illisible : on repart de la connexion
+      .then((stored) => setStatus(stored ? "signedIn" : "signedOut"));
   }, [queryClient]);
 
-  const { data: me } = useQuery({
+  const {
+    data: me,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ME_KEY,
     queryFn: () => api<Me>("/me"),
     enabled: status === "signedIn",
     staleTime: 60_000,
   });
 
+  const meFailed = isError && !me && !isFetching;
+
+  // La langue de l'app fait foi : l'IA doit écrire dans la même (compte Google ou Apple : « fr »).
+  const serverLocale = me?.locale;
+  useEffect(() => {
+    if (!serverLocale || serverLocale === deviceLocale) return;
+    void api("/me", { method: "PATCH", body: { locale: deviceLocale } }).catch(
+      () => undefined,
+    );
+  }, [serverLocale]);
+
   const start = useCallback(
     async (tokens: TokenPair) => {
-      await saveTokens(tokens);
+      await startSession(tokens);
       queryClient.clear();
       setStatus("signedIn");
     },
@@ -95,6 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       me,
+      meFailed,
+      retryMe: () => void refetch(),
       signIn: async (email, password) =>
         start(
           await api<TokenPair>("/auth/sign-in", {
@@ -155,22 +177,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
       },
       signOut: async () => {
-        const refreshToken = await getRefreshToken();
-        if (refreshToken) {
-          await api("/auth/sign-out", {
+        // D'abord sur le téléphone : sortir marche aussi sans réseau.
+        const refreshToken = await getRefreshToken().catch(() => null);
+        await end();
+        if (refreshToken)
+          void api("/auth/sign-out", {
             method: "POST",
             auth: false,
             body: { refreshToken },
           }).catch(() => undefined);
-        }
-        await end();
       },
       deleteAccount: async () => {
         await api("/me", { method: "DELETE" });
+        removePref(PREF_KEYS.lastEmail);
         await end();
       },
     }),
-    [status, me, start, end],
+    [status, me, meFailed, refetch, start, end],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

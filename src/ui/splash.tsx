@@ -10,14 +10,20 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
+import { useT } from "@/i18n";
+import { useProfileT } from "@/i18n/profile-messages";
 import { MODULE_LIST } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 
 import { Backdrop } from "./backdrop";
+import { bottomSpace } from "./bottom-space";
 import { BubbleIcon } from "./bubble-icon";
+import { Button } from "./button";
 import { Entity } from "./entity";
+import { LiquidButton } from "./liquid-button";
 import { Clock, MotionView, swing, useClock } from "./motion";
 
 /** La bulle : même taille et même place que l'image du splash natif (app.json). */
@@ -121,10 +127,17 @@ export function Splash({
   ready,
   cold,
   onDone,
+  failed,
+  onRetry,
+  onLeave,
 }: {
   ready: boolean;
   cold: boolean;
   onDone: () => void;
+  /** Le profil ne charge pas : on propose de réessayer ou de sortir. */
+  failed: boolean;
+  onRetry: () => void;
+  onLeave: () => void;
 }) {
   // L'horloge ne part qu'une fois l'image native retirée.
   const [live, setLive] = useState(!cold);
@@ -134,7 +147,35 @@ export function Splash({
   return (
     <Clock active={live}>
       <Scene ready={ready && live} live={live} cold={cold} onDone={onDone} />
+      {failed ? <Offline onRetry={onRetry} onLeave={onLeave} /> : null}
     </Clock>
+  );
+}
+
+function Offline({
+  onRetry,
+  onLeave,
+}: {
+  onRetry: () => void;
+  onLeave: () => void;
+}) {
+  const t = useT().common;
+  const leave = useProfileT().page.signOut;
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      className="absolute inset-x-0 bottom-0 gap-3 px-5"
+      style={{ paddingBottom: bottomSpace(insets.bottom) }}
+    >
+      <Text
+        accessibilityRole="alert"
+        className="pb-2 text-center text-base text-soft"
+      >
+        {t.offline}
+      </Text>
+      <Button label={leave} variant="ghost" onPress={onLeave} />
+      <LiquidButton label={t.retry} onPress={onRetry} />
+    </View>
   );
 }
 

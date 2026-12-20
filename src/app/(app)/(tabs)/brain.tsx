@@ -1,6 +1,8 @@
 import { ChipGroup } from "@/ui/chips";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
+
+import { handOff } from "@/lib/handoff";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
@@ -43,7 +45,7 @@ export default function BrainTab() {
     setDraft("");
     router.push({
       pathname: "/brain/[conversationId]",
-      params: { conversationId: "new", q: clean },
+      params: { conversationId: "new", q: handOff(clean) },
     });
   };
 

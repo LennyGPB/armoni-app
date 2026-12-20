@@ -4,6 +4,10 @@ import { deviceLocale } from "./index";
 const SPORT_SESSION_MESSAGES = {
   fr: {
     create: "Créer ma séance",
+    leaveTitle: "Quitter la séance ?",
+    leaveHint: "Tes séries cochées ne seront pas gardées.",
+    leave: "Quitter",
+    keepGoing: "Continuer",
     edit: "Modifier ma séance",
     other: "Faire une autre séance",
     start: "Démarrer",
@@ -59,6 +63,10 @@ const SPORT_SESSION_MESSAGES = {
     },
   },
   en: {
+    leaveTitle: "Leave this session?",
+    leaveHint: "The sets you ticked won’t be kept.",
+    leave: "Leave",
+    keepGoing: "Keep going",
     create: "Create my session",
     edit: "Edit my session",
     other: "Do another session",

@@ -12,6 +12,7 @@ import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { ArrowRightIcon } from "@/ui/icons";
 import { Liquid } from "@/ui/liquid";
+import { LoadError } from "@/ui/load-error";
 import { GAP } from "@/ui/gap";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
 
@@ -384,11 +385,11 @@ function ModuleTile({
 /** Modules actifs, dans l'ordre de l'utilisateur. */
 function useCardViews() {
   const t = useModuleCardsT();
-  const { data, isPending } = useCards();
+  const { data, isPending, refetch } = useCards();
   const cards = (data?.cards ?? [])
     .map((card) => ({ key: card.key, view: describe(card, t) }))
     .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null);
-  return { cards, isPending };
+  return { cards, isPending, failed: !isPending && !data, refetch };
 }
 
 /** Accueil : les modules en petites tuiles à faire glisser. */
@@ -427,7 +428,7 @@ export function ModuleSlider() {
 
 /** Onglet Modules : les cartes en grand. */
 export function ModuleCards() {
-  const { cards, isPending } = useCardViews();
+  const { cards, isPending, failed, refetch } = useCardViews();
   if (isPending)
     return (
       <View className="gap-3">
@@ -435,6 +436,7 @@ export function ModuleCards() {
         <SkeletonCard lines={1} />
       </View>
     );
+  if (failed) return <LoadError onRetry={() => void refetch()} />;
   if (cards.length === 0) return null;
   return (
     <View style={{ gap: GAP }}>
