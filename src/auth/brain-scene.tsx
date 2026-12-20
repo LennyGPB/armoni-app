@@ -148,17 +148,25 @@ export function BrainScene({ scale = 1 }: { scale?: number }) {
 const GLYPH = 60;
 
 /** Pictogramme en relief. L'ancien reste jusqu'à l'arrivée du nouveau : jamais vide. */
-function Glyph({ icon: Icon, delay }: { icon: IconComponent; delay: number }) {
+export function Glyph({
+  icon: Icon,
+  delay,
+  size = GLYPH,
+}: {
+  icon: IconComponent;
+  delay: number;
+  size?: number;
+}) {
   return (
     <Animated.View
       entering={ZoomIn.delay(delay).duration(320)}
-      exiting={FadeOut.delay(380).duration(160)}
+      exiting={FadeOut.delay(delay > 0 ? delay - 40 : 0).duration(160)}
       style={{ position: "absolute" }}
     >
       <View style={{ position: "absolute", left: 2, top: 2 }}>
-        <Icon size={GLYPH} color="rgba(0,0,0,0.25)" strokeWidth={1.9} />
+        <Icon size={size} color="rgba(0,0,0,0.25)" strokeWidth={1.9} />
       </View>
-      <Icon size={GLYPH} color="rgba(255,255,255,0.95)" strokeWidth={1.9} />
+      <Icon size={size} color="rgba(255,255,255,0.95)" strokeWidth={1.9} />
     </Animated.View>
   );
 }

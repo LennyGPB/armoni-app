@@ -17,10 +17,9 @@ import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { Button } from "@/ui/button";
 import { GlassSheet } from "@/ui/glass-sheet";
-import { GridIcon, PlusIcon } from "@/ui/icons";
+import { PlusIcon } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
 
-import { ProfileBlock } from "./block";
 import { fmt, useProfileMutation, type ProfilePage } from "./model";
 
 const hasQuestions = (key: ModuleKey) =>
@@ -62,7 +61,21 @@ export function ModulesBlock({ modules }: { modules: ProfilePage["modules"] }) {
   }
 
   return (
-    <ProfileBlock title={t.modules} icon={GridIcon} hint={own.modulesHint}>
+    <View className="gap-5">
+      <View className="flex-row items-baseline justify-between px-1">
+        <Text
+          accessibilityRole="header"
+          className="font-display text-xl tracking-tight text-fg"
+        >
+          {own.modules}
+        </Text>
+        <Text className="text-sm text-muted">
+          {fmt(own.modulesCount, {
+            count: modules.filter((m) => m.enabled).length,
+            total: MODULE_LIST.length,
+          })}
+        </Text>
+      </View>
       <View className="flex-row flex-wrap" style={{ rowGap: 18 }}>
         {MODULE_LIST.map((module) => {
           const enabled =
@@ -79,11 +92,11 @@ export function ModulesBlock({ modules }: { modules: ProfilePage["modules"] }) {
               disabled={toggle.isPending}
               onPress={() => onPress(module.key, enabled)}
               className="items-center gap-1.5 active:opacity-60"
-              style={{ width: "25%" }}
+              style={{ width: "20%" }}
             >
               <View>
                 <View style={{ opacity: enabled ? 1 : 0.32 }}>
-                  <BubbleIcon tone={module.tone} icon={module.icon} size={52} />
+                  <BubbleIcon tone={module.tone} icon={module.icon} size={50} />
                 </View>
                 {enabled ? null : (
                   <View
@@ -100,7 +113,7 @@ export function ModulesBlock({ modules }: { modules: ProfilePage["modules"] }) {
               </View>
               <Text
                 numberOfLines={1}
-                className={`text-center text-xs ${enabled ? "font-medium text-fg" : "text-muted"}`}
+                className={`text-center text-[11px] ${enabled ? "font-medium text-fg" : "text-muted"}`}
               >
                 {name}
               </Text>
@@ -157,6 +170,6 @@ export function ModulesBlock({ modules }: { modules: ProfilePage["modules"] }) {
           </>
         ) : null}
       </GlassSheet>
-    </ProfileBlock>
+    </View>
   );
 }

@@ -2,10 +2,9 @@ import { Linking, Switch, Text, View } from "react-native";
 
 import { useNotificationsT } from "@/i18n/notifications-messages";
 import type { ModuleKey } from "@/onboarding/model";
-import { ProfileBlock } from "@/profile/block";
+import { SheetBlock } from "@/profile/block";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
-import { BellIcon } from "@/ui/icons";
 
 import { REMINDER_KINDS, type ReminderKind } from "./plan";
 import { setReminderPref, useReminderPrefs } from "./prefs";
@@ -27,7 +26,7 @@ export function NotificationsBlock({ modules }: { modules: ModuleKey[] }) {
 
   if (permission !== "granted")
     return (
-      <ProfileBlock title={t.title} icon={BellIcon} hint={t.off}>
+      <SheetBlock title={t.title} hint={t.off}>
         <Button
           variant="secondary"
           label={permission === "ask" ? t.enable : t.open}
@@ -36,11 +35,11 @@ export function NotificationsBlock({ modules }: { modules: ModuleKey[] }) {
             else void request().then(scheduleReminders);
           }}
         />
-      </ProfileBlock>
+      </SheetBlock>
     );
 
   return (
-    <ProfileBlock title={t.title} icon={BellIcon}>
+    <SheetBlock title={t.title}>
       {REMINDER_KINDS.filter((kind) => {
         const module = MODULE_OF[kind];
         return !module || modules.includes(module);
@@ -65,6 +64,6 @@ export function NotificationsBlock({ modules }: { modules: ModuleKey[] }) {
           />
         </View>
       ))}
-    </ProfileBlock>
+    </SheetBlock>
   );
 }

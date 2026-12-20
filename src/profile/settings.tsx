@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { deviceLocale, deviceTimeZone, setLocale, type Locale } from "@/i18n";
@@ -12,9 +12,9 @@ import { useTheme, type ThemeMode } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { CheckIcon, GlobeIcon, PaletteIcon } from "@/ui/icons";
+import { CheckIcon } from "@/ui/icons";
 
-import { ProfileBlock } from "./block";
+import { SheetBlock } from "./block";
 import { fmt, useProfileMutation, type ProfilePage } from "./model";
 
 // ─── Apparence : clair / sombre, accent ──────────────────────
@@ -23,17 +23,12 @@ const MODES: ThemeMode[] = ["system", "light", "dark"];
 
 export function AppearanceBlock({
   accents,
-  serverAccent,
 }: {
   accents: ProfilePage["accents"];
-  serverAccent: AccentKey;
 }) {
   const t = useProfileT();
   const { scheme, mode, setMode, accent, setAccent } = useTheme();
   const [failed, setFailed] = useState(false);
-
-  // L'accent enregistré côté serveur fait foi (autre appareil, version web).
-  useEffect(() => setAccent(serverAccent), [serverAccent, setAccent]);
 
   const saveAccent = useProfileMutation((key: AccentKey) =>
     rpc<{ ok: boolean }>("progress", "setAccentAction", key).then((r) => {
@@ -63,7 +58,7 @@ export function AppearanceBlock({
   }
 
   return (
-    <ProfileBlock title={t.settings.appearance} icon={PaletteIcon}>
+    <SheetBlock title={t.settings.appearance}>
       <ChipGroup
         options={MODES.map((value) => ({
           value,
@@ -135,7 +130,7 @@ export function AppearanceBlock({
           {t.page.saveError}
         </Text>
       ) : null}
-    </ProfileBlock>
+    </SheetBlock>
   );
 }
 
@@ -173,7 +168,7 @@ export function RegionBlock({ timeZone }: { timeZone: string }) {
   }
 
   return (
-    <ProfileBlock title={own.language} icon={GlobeIcon}>
+    <SheetBlock title={own.language}>
       <ChipGroup
         options={LOCALES.map((value) => ({
           value,
@@ -203,6 +198,6 @@ export function RegionBlock({ timeZone }: { timeZone: string }) {
           />
         </View>
       ) : null}
-    </ProfileBlock>
+    </SheetBlock>
   );
 }

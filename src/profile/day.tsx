@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
@@ -13,11 +14,16 @@ import { useProfileOwnT } from "@/i18n/profile-own-messages";
 import { rpcOk } from "@/lib/rpc";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
-import { MoonIcon, SunIcon, TimerIcon, type IconComponent } from "@/ui/icons";
+import { MoonIcon, SunIcon, type IconComponent } from "@/ui/icons";
 import { TimeStepper } from "@/ui/time-stepper";
 
-import { ProfileBlock } from "./block";
-import { shiftTime, useProfileMutation } from "./model";
+import { SheetBlock } from "./block";
+import {
+  PROFILE_KEY,
+  shiftTime,
+  useProfileMutation,
+  type ProfilePage,
+} from "./model";
 
 type Times = { briefTime: string; checkinTime: string };
 
@@ -40,9 +46,15 @@ export function DayBlock({ initial }: { initial: Times }) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const [times, setTimes] = useState(initial);
-  const save = useProfileMutation((next: Times) =>
-    rpcOk("profile", "updateDailyTimes", next),
-  );
+  const client = useQueryClient();
+  const save = useProfileMutation((next: Times) => {
+    // Feuille refermée puis rouverte : la nouvelle heure y est déjà.
+    client.setQueryData<ProfilePage>(
+      PROFILE_KEY,
+      (page) => page && { ...page, ...next },
+    );
+    return rpcOk("profile", "updateDailyTimes", next);
+  });
   const { mutate } = save;
   const unsaved = useRef<Times | null>(null);
 
@@ -70,7 +82,7 @@ export function DayBlock({ initial }: { initial: Times }) {
 
   const span = width - ARC.pad * 2;
   return (
-    <ProfileBlock title={own.day} icon={TimerIcon}>
+    <SheetBlock title={own.day}>
       <View
         style={{ height: ARC.height }}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -117,7 +129,7 @@ export function DayBlock({ initial }: { initial: Times }) {
           {t.error}
         </Text>
       ) : null}
-    </ProfileBlock>
+    </SheetBlock>
   );
 }
 
