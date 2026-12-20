@@ -5,7 +5,7 @@ import { useAnimatedStyle } from "react-native-reanimated";
 
 import { useTheme } from "@/theme/theme";
 
-import { WaveIcon } from "./icons";
+import { Logo } from "./logo";
 import { calm, MotionView, swing, useClock } from "./motion";
 
 const SIZES = { xs: 28, sm: 40, tab: 56, md: 80, lg: 128, xl: 192 } as const;
@@ -13,7 +13,7 @@ const SIZES = { xs: 28, sm: 40, tab: 56, md: 80, lg: 128, xl: 192 } as const;
 /**
  * L'entité Armoni : bulle organique mate (nacre → vert → vert profond) qui ondule et flotte.
  * Tout tourne sur le thread UI (Reanimated) : aucune charge sur le JS.
- * `children` : un pictogramme posé au centre, qui suit la bulle (par défaut, l'onde vocale).
+ * `children` : un pictogramme posé au centre, qui suit la bulle (sans lui, c'est le logo, `logo.tsx`).
  */
 export function Entity({
   size = "md",
@@ -39,17 +39,18 @@ export function Entity({
   const { colors } = useTheme();
   const px = typeof size === "number" ? size : SIZES[size];
 
-  // Jamais vide : sans pictogramme, la voix d'Armoni.
-  const glyph =
-    children === undefined && px >= 24 ? (
-      <WaveIcon
-        size={px * 0.44}
-        color="rgba(255,255,255,0.92)"
-        shadow="rgba(0,0,0,0.25)"
-        strokeWidth={2.2}
-      />
-    ) : (
-      children
+  // Sans pictogramme, l'entité est Armoni elle-même : son logo vivant.
+  if (children === undefined && !gradient)
+    return (
+      <View style={style} pointerEvents="none">
+        {still ? (
+          <Logo size={px} still />
+        ) : (
+          <Floating px={px} lively={lively} fixed={fixed}>
+            <Logo size={px} lively={lively} />
+          </Floating>
+        )}
+      </View>
     );
 
   const inside = (
@@ -71,7 +72,7 @@ export function Entity({
       />
     </>
   );
-  const mark = glyph ? <View style={CENTER}>{glyph}</View> : null;
+  const mark = children ? <View style={CENTER}>{children}</View> : null;
 
   return (
     <View style={style} pointerEvents="none">
@@ -141,6 +142,29 @@ function Living({
       ],
     };
   });
+  return (
+    <Floating px={px} lively={lively} fixed={fixed}>
+      <MotionView style={[{ width: px, height: px, overflow: "hidden" }, body]}>
+        {children}
+      </MotionView>
+      {mark}
+    </Floating>
+  );
+}
+
+/** Le flottement, commun à la bulle et au logo. */
+function Floating({
+  px,
+  lively,
+  fixed,
+  children,
+}: {
+  px: number;
+  lively: boolean;
+  fixed: boolean;
+  children: ReactNode;
+}) {
+  const clock = useClock();
   const lift = useAnimatedStyle(() => {
     const time = px < 90 ? calm(clock.get()) : clock.get();
     return {
@@ -155,10 +179,7 @@ function Living({
   });
   return (
     <MotionView style={[{ width: px, height: px }, lift]}>
-      <MotionView style={[{ width: px, height: px, overflow: "hidden" }, body]}>
-        {children}
-      </MotionView>
-      {mark}
+      {children}
     </MotionView>
   );
 }

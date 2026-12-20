@@ -16,7 +16,7 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 ## Architecture
 - `src/theme` : palette (hex, src/theme/palette.ts) + mêmes couleurs en variables CSS (src/global.css) ; `useTheme()` pour le JS.
 - `src/ui` : composants D.A. (Entity, Button, TextField, Skeleton, Backdrop, Screen/Block, TabBar, icônes SVG).
-- `src/ui/splash.tsx` : ouverture de l'app, au-dessus de la navigation (`src/app/_layout.tsx`), au lancement et après une connexion. Suite exacte du splash natif (`splash-light.png` / `splash-dark.png` = la bulle à l'instant 0, 160 points ; les refaire si `Entity` change) ; les six modules tournent tant que `/me` charge, puis la bulle les avale et s'ouvre sur l'app.
+- `src/ui/splash.tsx` : ouverture de l'app, au-dessus de la navigation (`src/app/_layout.tsx`), au lancement et après une connexion. Suite exacte du splash natif (`splash-light.png` / `splash-dark.png` = le logo à l'instant 0, 160 points ; les refaire si `logo-shape.ts` change) ; les six modules tournent tant que `/me` charge, puis la bulle les avale et s'ouvre sur l'app.
 - Entre deux blocs : du vide (`GAP`, `ui/gap.ts`), jamais d'attache dessinée. Les fils liquides sont réservés aux choix et aux listes.
 - `src/lib/api.ts` : client HTTP (jeton d'accès en mémoire, refresh dans SecureStore, rafraîchissement unique sur 401, timeout).
 - `src/lib/auth.tsx` : session, `useAuth()` ; React Query pour toutes les données serveur.
@@ -52,7 +52,8 @@ Expo SDK 58 (expo-router, routes dans src/app), TypeScript, NativeWind v4 (class
 - Forme d'une question selon son type : quantité ordonnée → `ui/liquid-gauge.tsx` (à gauche = pas de réponse) ; 2 ou 3 réponses illustrées → `ui/big-choice.tsx` ; longue liste → `ChipGroup` (icônes : `src/onboarding/choice-icons.tsx`). Prop `color` = couleur du module. Aiguillage : `src/onboarding/module-questions.tsx` (`SCALES`, `BIG`).
 - Listes : à cocher → `ui/check-chain.tsx` (gouttes reliées quand cochées, les non cochées toujours en haut ; la seule case de l'app, `ui/drop-check.tsx`) ; à lire ou à ouvrir (étapes, jours, historique) → `ui/thread-list.tsx` (gouttes sur un fil, pas de filets) ; une semaine → `ui/week-thread.tsx` (`onPress` : elle devient une navigation, ex. programme de sport). Accueil : `src/home/day-thread.tsx`. Portrait : `src/onboarding/reveal-parts.tsx` (`LinkedBadges`, aussi au Profil).
 - Écran vide ou attente de l'IA : `ui/hero.tsx` (grande bulle du module, titre, action), sans cadre.
-- Un blob n'est jamais vide : `BubbleIcon` avec l'icône et la couleur du module ; `Entity` sans enfant montre l'onde vocale.
+- Logo : `ui/logo.tsx` (`Logo`, vivant ; `still` pour les petits logos répétés), forme dans `ui/logo-shape.ts` (au temps 0 = le logo de référence). Toujours vert, quel que soit l'accent. Il sert à l'ouverture, dans l'en-tête, au bouton vocal, à la connexion et partout où `Entity` n'a pas d'enfant. Images (icône, splash, notification) : `node scripts/logo-assets.mjs <dossier>`, puis conversion en PNG. Sous 90 points, deux dessins fixes qu'on ne fait que transformer : ne pas y redessiner le contour à chaque image (2 fois plus de calcul sur l'accueil).
+- Un blob n'est jamais vide : `BubbleIcon` avec l'icône et la couleur du module ; `Entity` sans enfant est le logo.
 - Clavier : `KeyboardAvoidingView behavior="padding"` aussi sur Android (dans une vraie build, la fenêtre ne rétrécit pas).
 - Écran en feuille du bas (dump, check-in) : `ui/sheet-screen.tsx` en `transparentModal`. Pas de `formSheet` : sur Android, elle monte de toute la hauteur du clavier.
 - Choix : `ChipGroup` (fils liquides au choix ; `linked` pour des onglets). Pas de couleurs calculées (`mix`) dans un style animé : les calculer avant.

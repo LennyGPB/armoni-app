@@ -5,6 +5,7 @@ import Animated, {
   Easing,
   useAnimatedProps,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withDelay,
   withTiming,
@@ -22,9 +23,9 @@ import { Backdrop } from "./backdrop";
 import { bottomSpace } from "./bottom-space";
 import { BubbleIcon } from "./bubble-icon";
 import { Button } from "./button";
-import { Entity } from "./entity";
 import { LiquidButton } from "./liquid-button";
-import { Clock, MotionView, swing, useClock } from "./motion";
+import { Logo, LOGO_RADIUS } from "./logo";
+import { Clock, MotionView, useClock } from "./motion";
 
 /** La bulle : même taille et même place que l'image du splash natif (app.json). */
 const BODY = 128;
@@ -85,7 +86,7 @@ function place(time: number, swallow: number, i: number) {
 /** Matière étirée entre la bulle (au centre) et une goutte : s'affine, puis se rompt. */
 function neck(x: number, y: number, r2: number) {
   "worklet";
-  const r1 = BODY / 2 - 3;
+  const r1 = BODY * LOGO_RADIUS - 2;
   const d = Math.hypot(x, y);
   const reach = r1 + r2 + 24;
   if (d < r1 - r2 + 2 || d > reach) return "M0 0";
@@ -245,9 +246,7 @@ function Scene({
     };
   });
 
-  const voice = useAnimatedStyle(() => ({
-    opacity: 1 - clamp((open.get() - 0.2) / 0.3),
-  }));
+  const sign = useDerivedValue(() => 1 - clamp((open.get() - 0.2) / 0.3));
 
   return (
     <View
@@ -299,11 +298,7 @@ function Scene({
       {/* Devant tout le reste : c'est elle qui avale, puis qui s'ouvre. */}
       <View style={CENTER}>
         <MotionView style={[{ width: BODY, height: BODY }, body]}>
-          <Entity size={BODY} lively>
-            <MotionView style={voice}>
-              <Voice clock={clock} />
-            </MotionView>
-          </Entity>
+          <Logo size={BODY} lively mark={sign} />
         </MotionView>
       </View>
     </View>
@@ -403,62 +398,6 @@ function Letter({
       >
         {letter}
       </Text>
-    </MotionView>
-  );
-}
-
-/** L'onde de `WaveIcon` (mêmes mesures, même relief), dont les barres parlent. */
-const UNIT = (BODY * 0.44) / 24;
-const BARS = [4, 10, 6, 12, 4];
-
-function Voice({ clock }: { clock: SharedValue<number> }) {
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: UNIT * 1.8,
-        transform: [{ translateX: UNIT }],
-      }}
-    >
-      {BARS.map((length, i) => (
-        <Bar key={i} index={i} length={length} clock={clock} />
-      ))}
-    </View>
-  );
-}
-
-function Bar({
-  index,
-  length,
-  clock,
-}: {
-  index: number;
-  length: number;
-  clock: SharedValue<number>;
-}) {
-  const style = useAnimatedStyle(() => ({
-    transform: [
-      { scaleY: 1 - 0.5 * swing(clock.get(), 300 + ((index * 3) % 5) * 55) },
-    ],
-  }));
-  const bar = {
-    width: UNIT * 2.2,
-    height: UNIT * (length + 2.2),
-    borderRadius: UNIT * 1.1,
-  };
-  return (
-    <MotionView style={style}>
-      <View
-        style={{
-          ...bar,
-          position: "absolute",
-          left: 1,
-          top: 1,
-          backgroundColor: "rgba(0,0,0,0.25)",
-        }}
-      />
-      <View style={{ ...bar, backgroundColor: "rgba(255,255,255,0.92)" }} />
     </MotionView>
   );
 }

@@ -15,8 +15,8 @@ import Svg from "react-native-svg";
 import { MODULE_RING } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon, mix } from "@/ui/bubble-icon";
-import { Entity } from "@/ui/entity";
-import { WaveIcon, type IconComponent } from "@/ui/icons";
+import type { IconComponent } from "@/ui/icons";
+import { Logo } from "@/ui/logo";
 import { Thread } from "@/ui/threads";
 
 const W = 320;
@@ -35,8 +35,8 @@ const SPOTS = [
 const BEAT = 2400;
 
 /**
- * Le second cerveau : l'entité au centre, reliée à ses six modules. Tour à tour, un module lui
- * envoie sa matière par le fil, et son pictogramme apparaît dans l'entité. Décoratif.
+ * Le second cerveau : le logo au centre, relié à ses six modules. Tour à tour, un module lui
+ * envoie sa matière par le fil. Décoratif.
  */
 export function BrainScene({ scale = 1 }: { scale?: number }) {
   const { colors } = useTheme();
@@ -129,15 +129,7 @@ export function BrainScene({ scale = 1 }: { scale?: number }) {
           }}
         >
           <Animated.View style={body}>
-            <Entity size={BODY} lively>
-              <View style={{ width: GLYPH, height: GLYPH }}>
-                <Glyph
-                  key={active}
-                  icon={current?.icon ?? WaveIcon}
-                  delay={active < 0 ? 0 : 420}
-                />
-              </View>
-            </Entity>
+            <Logo size={BODY} lively />
           </Animated.View>
         </View>
       </View>

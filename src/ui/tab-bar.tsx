@@ -14,8 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "@/i18n";
 import { useTheme } from "@/theme/theme";
 
-import { mix } from "./bubble-icon";
 import { BrainIcon, ChartIcon, GridIcon, HomeIcon } from "./icons";
+import { Logo } from "./logo";
 import { calm, MotionView, swing, useClock } from "./motion";
 
 type BottomTabBarProps = Parameters<
@@ -34,12 +34,12 @@ type TabName = keyof typeof ICONS;
 const SLOTS = [0, 1, 3, 4] as const;
 const BAR_HEIGHT = 64;
 const BLOB = 60;
-const CAPTURE = 64;
+const CAPTURE = 72;
 
 /**
  * Barre du bas (reprise de fluid-web) : pilule en verre, un blob vert translucide glisse
- * derrière l'onglet actif, et au centre le même blob de verre, un peu surélevé, avec une
- * onde qui bat : il ouvre le dump.
+ * derrière l'onglet actif, et au centre le logo vivant, un peu surélevé : il ouvre
+ * le dump et écoute.
  */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const t = useT();
@@ -163,15 +163,14 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               style={{
                 width: CAPTURE,
                 height: CAPTURE,
+                // Plus grand que la barre, sans l'agrandir.
+                marginVertical: (BAR_HEIGHT - CAPTURE) / 2,
                 alignItems: "center",
                 justifyContent: "center",
                 transform: [{ translateY: -16 }],
               }}
             >
-              <View style={{ position: "absolute", inset: 0 }}>
-                <GlassBlob size={CAPTURE} solid />
-              </View>
-              <Equalizer color={colors.accent} />
+              <Logo size={CAPTURE} lively />
             </Pressable>
           </View>
           {tab(2)}
@@ -186,21 +185,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
  * Blob de verre vert : fond accent translucide, liseré accent, forme qui ondule lentement.
  * `hop` : petit étirement à l'arrivée (changement d'onglet).
  */
-function GlassBlob({
-  size,
-  hop = false,
-  solid = false,
-}: {
-  size: number;
-  hop?: boolean;
-  /** Fond plein (teinte verre mélangée à la surface) : rien ne transparaît dessous. */
-  solid?: boolean;
-}) {
+function GlassBlob({ size, hop = false }: { size: number; hop?: boolean }) {
   const { colors } = useTheme();
-  // Calculé hors du worklet (le thread UI ne peut pas appeler `mix`).
-  const fill = solid
-    ? mix(colors.surface, colors.accent, 0.15)
-    : `${colors.accent}26`;
+  const fill = `${colors.accent}26`;
   const border = `${colors.accent}40`;
   const clock = useClock();
   const squash = useSharedValue(hop ? 1 : 0);
@@ -240,48 +227,6 @@ function GlassBlob({
           borderWidth: 1,
           borderColor: border,
         },
-        style,
-      ]}
-    />
-  );
-}
-
-const EQ_BARS = [
-  { height: 10, delay: 0 },
-  { height: 16, delay: 600 },
-  { height: 20, delay: 300 },
-  { height: 14, delay: 750 },
-  { height: 8, delay: 150 },
-];
-
-/** Onde du bouton central : cinq barres qui battent, décalées. */
-function Equalizer({ color }: { color: string }) {
-  return (
-    <View className="h-5 flex-row items-center" style={{ gap: 3 }}>
-      {EQ_BARS.map((bar) => (
-        <Bar key={bar.delay} color={color} {...bar} />
-      ))}
-    </View>
-  );
-}
-
-function Bar({
-  color,
-  height,
-  delay,
-}: {
-  color: string;
-  height: number;
-  delay: number;
-}) {
-  const clock = useClock();
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scaleY: 1 - 0.65 * swing(calm(clock.get()) - delay, 550) }],
-  }));
-  return (
-    <MotionView
-      style={[
-        { width: 3, height, borderRadius: 2, backgroundColor: color },
         style,
       ]}
     />

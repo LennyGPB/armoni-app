@@ -8,7 +8,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withRepeat,
   withSequence,
   withSpring,
   withTiming,
@@ -17,7 +16,7 @@ import Animated, {
 import { useWelcomeT } from "@/i18n/welcome-messages";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
-import { Entity } from "@/ui/entity";
+import { Logo } from "@/ui/logo";
 import { ListIcon } from "@/ui/icons";
 
 import { AbsorbPill, PILL } from "./absorb-pill";
@@ -154,7 +153,7 @@ function Demo() {
     ],
   }));
 
-  // L'onde ne s'efface que quand la goutte entre, et revient une fois l'icône partie :
+  // Le signe du logo ne s'efface que quand la goutte entre, et revient une fois l'icône partie :
   // l'entité n'est jamais vide.
   const listening = useSharedValue(1);
   useEffect(() => {
@@ -171,10 +170,6 @@ function Demo() {
         ),
       );
   }, [phase, listening]);
-  const wave = useAnimatedStyle(() => ({
-    opacity: Math.min(1, listening.get()),
-    transform: [{ scale: 0.5 + listening.get() * 0.5 }],
-  }));
 
   const example = EXAMPLES[index];
   const text = t[example.key];
@@ -188,11 +183,7 @@ function Demo() {
     >
       <View style={{ alignItems: "center" }}>
         <Animated.View style={body}>
-          <Entity size={ENTITY} lively>
-            <Animated.View style={wave}>
-              <Listening />
-            </Animated.View>
-          </Entity>
+          <Logo size={ENTITY} lively mark={listening} />
         </Animated.View>
       </View>
 
@@ -241,56 +232,3 @@ const SPOT = {
   alignItems: "center",
   justifyContent: "center",
 } as const;
-
-const BARS = [
-  { height: 22, delay: 0 },
-  { height: 40, delay: 420 },
-  { height: 54, delay: 210 },
-  { height: 34, delay: 560 },
-  { height: 18, delay: 120 },
-];
-
-/** Onde en relief : l'entité écoute. */
-function Listening() {
-  return (
-    <View className="flex-row items-center" style={{ gap: 7, height: 64 }}>
-      {BARS.map((bar) => (
-        <ListeningBar key={bar.delay} {...bar} />
-      ))}
-    </View>
-  );
-}
-
-function ListeningBar({ height, delay }: { height: number; delay: number }) {
-  const beat = useSharedValue(1);
-  useEffect(() => {
-    beat.set(
-      withDelay(
-        delay,
-        withRepeat(
-          withTiming(0.4, { duration: 480, easing: Easing.inOut(Easing.sin) }),
-          -1,
-          true,
-        ),
-      ),
-    );
-  }, [beat, delay]);
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scaleY: beat.get() }],
-  }));
-  const bar = { width: 7, height, borderRadius: 4 };
-  return (
-    <Animated.View style={style}>
-      <View
-        style={{
-          ...bar,
-          position: "absolute",
-          left: 2,
-          top: 3,
-          backgroundColor: "rgba(0,0,0,0.22)",
-        }}
-      />
-      <View style={{ ...bar, backgroundColor: "rgba(255,255,255,0.95)" }} />
-    </Animated.View>
-  );
-}

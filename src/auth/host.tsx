@@ -111,23 +111,27 @@ export function AuthHost({
             />
           ))}
       <MotionView style={body}>
-        <Entity size={BODY} lively>
-          <View style={{ width: 48, height: 48 }}>
-            <Animated.View
-              key={state}
-              entering={ZoomIn.duration(260)}
-              exiting={FadeOut.duration(120)}
-              style={{ position: "absolute" }}
-            >
-              <Icon
-                size={48}
-                color="rgba(255,255,255,0.95)"
-                shadow="rgba(0,0,0,0.25)"
-                strokeWidth={2}
-              />
-            </Animated.View>
-          </View>
-        </Entity>
+        {state === "idle" ? (
+          <Entity size={BODY} lively />
+        ) : (
+          <Entity size={BODY} lively>
+            <View style={{ width: 48, height: 48 }}>
+              <Animated.View
+                key={state}
+                entering={ZoomIn.duration(260)}
+                exiting={FadeOut.duration(120)}
+                style={{ position: "absolute" }}
+              >
+                <Icon
+                  size={48}
+                  color="rgba(255,255,255,0.95)"
+                  shadow="rgba(0,0,0,0.25)"
+                  strokeWidth={2}
+                />
+              </Animated.View>
+            </View>
+          </Entity>
+        )}
       </MotionView>
     </View>
   );
