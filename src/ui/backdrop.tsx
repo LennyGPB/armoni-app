@@ -14,12 +14,20 @@ const alpha = (hex: string, a: number) =>
 const HALO = 170;
 
 /**
- * Fond : dégradé vert qui monte du bas de l'écran (30 %, 40 % si `tall`),
+ * Fond uni partout, sauf dans les pages d'un module (à sa couleur) et à l'ouverture de l'app
+ * (`always`) : dégradé qui monte du bas de l'écran (30 %, 40 % si `tall`),
  * et deux halos doux de la matière de l'entité, centrés sous le bas (comme PageBackdrop, web).
  */
-export function Backdrop({ tall = false }: { tall?: boolean }) {
-  const { colors } = useTheme();
+export function Backdrop({
+  tall = false,
+  always = false,
+}: {
+  tall?: boolean;
+  always?: boolean;
+}) {
+  const { colors, tone } = useTheme();
   const { width } = useWindowDimensions();
+  if (!tone && !always) return null;
   return (
     <View
       pointerEvents="none"

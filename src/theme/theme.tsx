@@ -30,6 +30,8 @@ type ThemeValue = {
   colors: Palette;
   mode: ThemeMode;
   accent: AccentKey;
+  /** Dans les pages d'un module : sa couleur. */
+  tone?: ModuleTone;
   setMode: (mode: ThemeMode) => void;
   setAccent: (accent: AccentKey) => void;
 };
@@ -139,6 +141,7 @@ export function ModuleTheme({
       tone
         ? {
             ...parent,
+            tone,
             colors: { ...parent.colors, ...moduleAccent(parent.colors, tone) },
           }
         : parent,

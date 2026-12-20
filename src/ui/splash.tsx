@@ -264,7 +264,7 @@ function Scene({
         ]}
       >
         <MotionView style={[StyleSheet.absoluteFill, backdrop]}>
-          <Backdrop />
+          <Backdrop always />
         </MotionView>
       </MotionView>
 
