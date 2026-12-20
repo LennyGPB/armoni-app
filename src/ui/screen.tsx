@@ -1,19 +1,15 @@
 import { router } from "expo-router";
-import type { ReactNode } from "react";
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { useState, type ReactNode } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useT } from "@/i18n";
 import { useTheme } from "@/theme/theme";
 import { Backdrop } from "./backdrop";
+import { BottomCover } from "./bottom-cover";
 import { Entity } from "./entity";
 import { UserIcon } from "./icons";
+import { usePullToRefresh } from "./pull";
 
 /**
  * Écran d'onglet : fond dégradé, en-tête fixe (petite entité + titre + profil), contenu défilant
@@ -33,8 +29,13 @@ export function Screen({
   const t = useT();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const [screen, setScreen] = useState(0);
+  const pull = usePullToRefresh(refreshing, onRefresh);
   return (
-    <View className="flex-1 bg-bg">
+    <View
+      className="flex-1 bg-bg"
+      onLayout={(e) => setScreen(e.nativeEvent.layout.height)}
+    >
       <Backdrop />
       {/* En-tête fixe (comme la barre du haut du web) : petite entité, titre, profil. */}
       <View
@@ -69,18 +70,12 @@ export function Screen({
           paddingBottom: insets.bottom + 120,
         }}
         contentContainerClassName="gap-6 px-5"
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={colors.accent}
-            />
-          ) : undefined
-        }
+        refreshControl={pull}
       >
         {children}
       </ScrollView>
+      {/* Jusqu'au milieu de la barre d'onglets. */}
+      <BottomCover height={Math.max(insets.bottom, 12) + 32} screen={screen} />
     </View>
   );
 }

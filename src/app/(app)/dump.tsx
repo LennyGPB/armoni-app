@@ -21,9 +21,11 @@ import { api, ApiError } from "@/lib/api";
 import { takeHandOff } from "@/lib/handoff";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
+import { Droplets } from "@/ui/droplets";
 import { Entity } from "@/ui/entity";
 import { CheckIcon } from "@/ui/icons";
 import { LiquidButton } from "@/ui/liquid-button";
+import { useTheme } from "@/theme/theme";
 import { SheetScreen } from "@/ui/sheet-screen";
 import { useDictation, voiceAvailable } from "@/voice/use-dictation";
 import { VoiceDrop } from "@/voice/voice-drop";
@@ -49,6 +51,7 @@ const AI_TIMEOUT = 45_000;
  */
 export default function DumpSheet() {
   const t = useDumpT();
+  const { colors } = useTheme();
   const queryClient = useQueryClient();
   // Depuis le check-in du soir : texte déjà écrit, rangé tout de suite, puis relié au check-in.
   const params = useLocalSearchParams<{
@@ -243,6 +246,13 @@ export default function DumpSheet() {
       ) : phase.kind === "done" ? (
         <Animated.View entering={FadeIn} className="items-center gap-6 py-24">
           <Animated.View entering={ZoomIn.springify().damping(12)}>
+            <Droplets
+              size={128}
+              color={colors.accent}
+              count={14}
+              reach={0.6}
+              delay={180}
+            />
             <Entity size="lg" lively>
               <CheckIcon
                 size={44}

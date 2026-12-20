@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +13,7 @@ import { useBrainT } from "@/i18n/brain-messages";
 import { api } from "@/lib/api";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
+import { Droplets } from "@/ui/droplets";
 import { Entity } from "@/ui/entity";
 import { MoonIcon, SparkIcon, SunIcon } from "@/ui/icons";
 import { Skeleton } from "@/ui/skeleton";
@@ -118,18 +120,29 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
   const { style: popStyle, pop } = usePop();
   const seen = useRef(done);
   const [open, setOpen] = useState(false);
+  const { colors } = useTheme();
+  // Dernière case cochée sous nos yeux (pas une journée déjà finie à l'ouverture) : on fête ça.
+  const all = total > 0 && done === total;
+  const [was, setWas] = useState<{ ready: boolean; all: boolean }>({
+    ready: false,
+    all: false,
+  });
+  const [cheer, setCheer] = useState(0);
+  if (was.ready !== !!home || was.all !== all) {
+    setWas({ ready: !!home, all });
+    if (was.ready && all) setCheer(cheer + 1);
+  }
+  useEffect(() => {
+    if (cheer > 0)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }, [cheer]);
   // L'entité sursaute quand une case se coche.
   useEffect(() => {
     if (done > seen.current) pop();
     seen.current = done;
   }, [done, pop]);
   const hour = new Date().getHours();
-  const icon =
-    total > 0 && done === total
-      ? SparkIcon
-      : hour >= 6 && hour < 18
-        ? SunIcon
-        : MoonIcon;
+  const icon = all ? SparkIcon : hour >= 6 && hour < 18 ? SunIcon : MoonIcon;
 
   const [headline, ...rest] = brief?.sentences ?? [];
   return (
@@ -141,6 +154,16 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
           onPress={() => router.push("/brain")}
           className="z-10 active:opacity-80"
         >
+          {cheer > 0 ? (
+            <Droplets
+              key={cheer}
+              size={84}
+              color={colors.accent}
+              count={14}
+              reach={0.8}
+              delay={250}
+            />
+          ) : null}
           <Animated.View style={popStyle}>
             <Entity size={84} lively>
               <Embossed icon={icon} size={32} />
@@ -148,7 +171,7 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
           </Animated.View>
         </Pressable>
         {total > 0 ? (
-          <DayThread done={done} total={total} />
+          <DayThread done={done} total={total} cheer={cheer} />
         ) : brief?.freeDay ? (
           <>
             <ThoughtDrops />

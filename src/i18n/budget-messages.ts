@@ -124,7 +124,7 @@ export const BUDGET_MESSAGES = {
       },
       checkin: {
         title: "Des dépenses aujourd'hui ?",
-        hint: "Dis-les en vrac, je les range comme dans un dump.",
+        hint: "Dis-les en vrac, je les range.",
         placeholder: "Ex. 12 € de café, 45 € de courses…",
       },
     },
@@ -268,7 +268,7 @@ export const BUDGET_MESSAGES = {
       },
       checkin: {
         title: "Any spending today?",
-        hint: "Say it any way you like, I'll sort it like a dump.",
+        hint: "Say it any way you like, I'll sort it.",
         placeholder: "E.g. $12 coffee, $45 groceries…",
       },
     },

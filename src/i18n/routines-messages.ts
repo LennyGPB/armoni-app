@@ -108,7 +108,7 @@ export const ROUTINES_MESSAGES = {
       linkedTo: "Pour devenir : {aspiration}",
       source: {
         TAP: "D'un tap",
-        DUMP: "Par le dump",
+        DUMP: "Dit à Armoni",
         CHECKIN: "Au check-in",
       },
       undo: "Annuler",
@@ -235,7 +235,7 @@ export const ROUTINES_MESSAGES = {
       linkedTo: "To become: {aspiration}",
       source: {
         TAP: "With a tap",
-        DUMP: "From a dump",
+        DUMP: "Told to Armoni",
         CHECKIN: "At check-in",
       },
       undo: "Undo",

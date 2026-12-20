@@ -32,9 +32,9 @@ export const DUMP_MESSAGES = {
       empty: "Écris quelque chose d'abord.",
       too_long: "Ton message dépasse {max} caractères.",
       quota:
-        "Tu as atteint la limite de 30 dumps par heure. Réessaie un peu plus tard.",
+        "Tu m'as déjà dit 30 choses cette heure-ci. Réessaie un peu plus tard.",
       unauthorized: "Ta session a expiré. Reconnecte-toi.",
-      not_found: "Ce dump n'existe plus ou a déjà été traité.",
+      not_found: "Cette note n'existe plus ou a déjà été rangée.",
       invalid_actions:
         "Certaines actions sont incomplètes : vérifie les champs signalés.",
       timeout:
@@ -269,9 +269,9 @@ export const DUMP_MESSAGES = {
       empty: "Write something first.",
       too_long: "Your message is longer than {max} characters.",
       quota:
-        "You've reached the limit of 30 dumps per hour. Try again a bit later.",
+        "You already told me 30 things this hour. Try again a bit later.",
       unauthorized: "Your session has expired. Please sign in again.",
-      not_found: "This dump no longer exists or was already handled.",
+      not_found: "This note no longer exists or was already handled.",
       invalid_actions:
         "Some actions are incomplete: check the highlighted fields.",
       timeout: "Armoni took too long to answer. Your text is kept, try again.",

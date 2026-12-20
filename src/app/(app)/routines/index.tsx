@@ -32,6 +32,7 @@ import { aspirationLabel } from "@/onboarding/aspiration";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { ArrowRightIcon, LeafIcon, ListIcon, RepeatIcon } from "@/ui/icons";
+import { LoadError } from "@/ui/load-error";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -66,7 +67,7 @@ export default function RoutinesScreen() {
           <SkeletonCard lines={2} />
         </>
       ) : !data ? (
-        <Text className="text-base text-muted">{t.ideas.failed}</Text>
+        <LoadError onRetry={() => void refetch()} />
       ) : habits.length === 0 ? (
         <Ideas />
       ) : (

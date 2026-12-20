@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,11 +11,12 @@ import Animated, {
 
 import { useTheme } from "@/theme/theme";
 
+import { Droplets } from "./droplets";
 import { CheckIcon } from "./icons";
 
 /**
  * Case à cocher en goutte : contour organique, rempli depuis son centre quand `checked` ; il
- * ondule une fois quand on la touche. Immobile sinon : une animation sans fin par ligne rend le
+ * ondule une fois quand on la touche, et éclabousse quand on la coche. Immobile sinon : une animation sans fin par ligne rend le
  * défilement saccadé. Décorative : la ligne porte le libellé et le rôle.
  */
 export function DropCheck({
@@ -34,6 +36,13 @@ export function DropCheck({
   const tone = color ?? colors.accent;
   const ring = checked ? tone : `${colors.fg}40`;
   const bg = colors.bg;
+  // Une éclaboussure neuve à chaque fois qu'on coche.
+  const [was, setWas] = useState(checked);
+  const [bursts, setBursts] = useState(0);
+  if (was !== checked) {
+    setWas(checked);
+    if (checked) setBursts(bursts + 1);
+  }
   const on = useSharedValue(checked ? 1 : 0);
   const morph = useSharedValue(0);
   useEffect(() => {
@@ -88,11 +97,14 @@ export function DropCheck({
   }));
 
   return (
-    <Animated.View style={drop}>
-      <Animated.View style={fill} />
-      <Animated.View style={check}>
-        <CheckIcon size={size / 2} color={bg} strokeWidth={2.8} />
+    <View>
+      {bursts > 0 ? <Droplets key={bursts} size={size} color={tone} /> : null}
+      <Animated.View style={drop}>
+        <Animated.View style={fill} />
+        <Animated.View style={check}>
+          <CheckIcon size={size / 2} color={bg} strokeWidth={2.8} />
+        </Animated.View>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }

@@ -60,7 +60,7 @@ export const HOME_MESSAGES = {
       },
       more: {
         title: "Autre chose ?",
-        hint: "Je le range comme dans un dump, tu valides.",
+        hint: "Je le range, tu valides.",
         placeholder: "Une idée, un truc à ne pas oublier…",
       },
       next: "Suivant",
@@ -94,7 +94,7 @@ export const HOME_MESSAGES = {
     },
     expenses: {
       title: "Des dépenses aujourd'hui ?",
-      hint: "Dis-les en vrac, je les range comme dans un dump.",
+      hint: "Dis-les en vrac, je les range.",
       placeholder: "Ex. 12 € de café, 45 € de courses…",
     },
     meal: {
@@ -165,7 +165,7 @@ export const HOME_MESSAGES = {
       },
       more: {
         title: "Anything else?",
-        hint: "I'll sort it like a dump, you confirm.",
+        hint: "I'll sort it, you confirm.",
         placeholder: "An idea, something not to forget…",
       },
       next: "Next",
@@ -199,7 +199,7 @@ export const HOME_MESSAGES = {
     },
     expenses: {
       title: "Any spending today?",
-      hint: "Say it any way you like, I'll sort it like a dump.",
+      hint: "Say it any way you like, I'll sort it.",
       placeholder: "E.g. $12 coffee, $45 groceries…",
     },
     meal: {

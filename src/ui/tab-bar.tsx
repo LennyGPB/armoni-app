@@ -115,7 +115,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         pointerEvents="box-none"
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       >
-        {/* Verre : flou sur iOS ; surface translucide ailleurs (le flou Android reste transparent). */}
+        {/* Verre : flou sur iOS ; surface pleine ailleurs (le flou Android reste transparent). */}
         <View
           pointerEvents="none"
           className="absolute inset-0 overflow-hidden rounded-full border border-fg/10"
@@ -131,7 +131,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             style={{
               position: "absolute",
               inset: 0,
-              backgroundColor: `${colors.surface}${Platform.OS === "ios" ? "99" : "eb"}`,
+              backgroundColor: `${colors.surface}${Platform.OS === "ios" ? "99" : ""}`,
             }}
           />
         </View>

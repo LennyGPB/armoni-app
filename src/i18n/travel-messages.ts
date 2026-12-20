@@ -111,7 +111,7 @@ export const TRAVEL_MESSAGES = {
       },
     },
     bookings: {
-      empty: "Aucune réservation. Ajoute-les ici ou dis-les dans un dump.",
+      empty: "Aucune réservation. Ajoute-les ici ou dis-les avec le bouton du milieu.",
       add: "Ajouter une réservation",
       title: "Intitulé",
       titlePlaceholder: "Ex. Vol Paris → Kyoto",
@@ -137,7 +137,7 @@ export const TRAVEL_MESSAGES = {
     journal: {
       moments: "Moments forts",
       noMoments:
-        "Aucun moment noté. Dis-les dans un dump pendant le voyage, ou ajoute-les ici.",
+        "Aucun moment noté. Raconte-les pendant le voyage, ou ajoute-les ici.",
       add: "Ajouter un moment",
       placeholder: "Ex. le temple ce matin était incroyable",
       generate: "Écrire mon carnet",
@@ -259,7 +259,7 @@ export const TRAVEL_MESSAGES = {
       },
     },
     bookings: {
-      empty: "No bookings. Add them here or say them in a dump.",
+      empty: "No bookings. Add them here or say them with the middle button.",
       add: "Add a booking",
       title: "Title",
       titlePlaceholder: "E.g. Flight London → Kyoto",
@@ -285,7 +285,7 @@ export const TRAVEL_MESSAGES = {
     journal: {
       moments: "Highlights",
       noMoments:
-        "No highlights yet. Say them in a dump during the trip, or add them here.",
+        "No highlights yet. Tell me during the trip, or add them here.",
       add: "Add a highlight",
       placeholder: "E.g. the temple this morning was amazing",
       generate: "Write my journal",

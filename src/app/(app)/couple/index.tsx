@@ -293,7 +293,7 @@ function Wishes({
           label: fmt(t.doneWish, { text: wish.text }),
           onToggle: () => done.mutate({ id: wish.id, done: !wish.done }),
           content: (
-            <View>
+            <View className="flex-1">
               <Text
                 numberOfLines={2}
                 className={`font-medium text-base ${wish.done ? "text-muted line-through" : "text-fg"}`}

@@ -79,7 +79,7 @@ export function CheckChain({
               accessibilityState={{ checked: row.done }}
               accessibilityLabel={row.label}
               onPress={() => {
-                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                feel(!row.done);
                 row.onToggle();
               }}
               style={{ paddingVertical: ROW_PAD }}
@@ -92,7 +92,9 @@ export function CheckChain({
                 phase={phase}
               />
               {row.content ? (
-                <View className="min-w-0 flex-1">{row.content}</View>
+                <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                  {row.content}
+                </View>
               ) : (
                 <Text
                   numberOfLines={2}
@@ -108,6 +110,21 @@ export function CheckChain({
       })}
     </View>
   );
+}
+
+/** Cochées coup sur coup, la vibration monte : on sent la série. */
+const STEPS = [
+  Haptics.ImpactFeedbackStyle.Light,
+  Haptics.ImpactFeedbackStyle.Medium,
+  Haptics.ImpactFeedbackStyle.Heavy,
+];
+const combo = { at: 0, step: 0 };
+function feel(checking: boolean) {
+  const now = Date.now();
+  combo.step =
+    checking && now - combo.at < 4000 ? Math.min(2, combo.step + 1) : 0;
+  combo.at = checking ? now : 0;
+  void Haptics.impactAsync(STEPS[combo.step]);
 }
 
 type Row = { y: number; h: number };

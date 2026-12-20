@@ -8,7 +8,7 @@ export const BRAIN_MESSAGES = {
     "brain": {
       "title": "Mon cerveau",
       "description": "Tout ce que tu as confié à Armoni, rangé et retrouvable.",
-      "history": "Historique des dumps",
+      "history": "Tout ce que tu m'as dit",
       "askTitle": "Demande à ton cerveau",
       "placeholder": "Pose ta question…",
       "inputLabel": "Ta question",
@@ -57,7 +57,7 @@ export const BRAIN_MESSAGES = {
       },
       "retry": "Réessayer",
       "kinds": {
-        "dump": "Dump",
+        "dump": "Note",
         "note": "Note",
         "quote": "Citation",
         "thought": "Pensée",
@@ -97,7 +97,7 @@ export const BRAIN_MESSAGES = {
       "searchNone": "Rien trouvé. Envoie pour demander à Armoni.",
       "searchAsk": "Envoie pour une vraie réponse",
       "memoryCounts": {
-        "dumps": "{count, plural, one {# dump} other {# dumps}}",
+        "dumps": "{count, plural, one {# note} other {# notes}}",
         "notes": "{count, plural, one {# note} other {# notes}}",
         "quotes": "{count, plural, one {# citation} other {# citations}}"
       }
@@ -105,7 +105,7 @@ export const BRAIN_MESSAGES = {
     "dumps": {
       "title": "Historique",
       "description": "Tout ce que tu as confié à Armoni, et ce qui a été rangé.",
-      "empty": "Aucun dump pour l'instant. Appuie sur le bouton central pour commencer.",
+      "empty": "Rien pour l'instant. Appuie sur le bouton central et parle.",
       "status": {
         "PENDING": "En attente",
         "CONFIRMED": "Rangé",
@@ -120,7 +120,7 @@ export const BRAIN_MESSAGES = {
     "brain": {
       "title": "My brain",
       "description": "Everything you gave Armoni, organized and easy to find.",
-      "history": "Dump history",
+      "history": "Everything you told me",
       "askTitle": "Ask your brain",
       "placeholder": "Ask a question…",
       "inputLabel": "Your question",
@@ -169,7 +169,7 @@ export const BRAIN_MESSAGES = {
       },
       "retry": "Try again",
       "kinds": {
-        "dump": "Dump",
+        "dump": "Note",
         "note": "Note",
         "quote": "Quote",
         "thought": "Thought",
@@ -209,7 +209,7 @@ export const BRAIN_MESSAGES = {
       "searchNone": "Nothing found. Send to ask Armoni.",
       "searchAsk": "Send for a real answer",
       "memoryCounts": {
-        "dumps": "{count, plural, one {# dump} other {# dumps}}",
+        "dumps": "{count, plural, one {# note} other {# notes}}",
         "notes": "{count, plural, one {# note} other {# notes}}",
         "quotes": "{count, plural, one {# quote} other {# quotes}}"
       }
@@ -217,7 +217,7 @@ export const BRAIN_MESSAGES = {
     "dumps": {
       "title": "History",
       "description": "Everything you told Armoni, and what got sorted.",
-      "empty": "No dumps yet. Tap the center button to start.",
+      "empty": "Nothing yet. Tap the center button and talk.",
       "status": {
         "PENDING": "Pending",
         "CONFIRMED": "Sorted",

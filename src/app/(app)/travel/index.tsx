@@ -25,6 +25,7 @@ import {
   PlusIcon,
   SunIcon,
 } from "@/ui/icons";
+import { LoadError } from "@/ui/load-error";
 import { Page } from "@/ui/page";
 import { SkeletonCard } from "@/ui/skeleton";
 import { ToneBlock } from "@/ui/tone-block";
@@ -79,7 +80,7 @@ export default function TravelScreen() {
           <SkeletonCard lines={2} />
         </>
       ) : !data ? (
-        <Text className="text-base text-muted">{t.assistant.failed}</Text>
+        <LoadError onRetry={() => void refetch()} />
       ) : (
         <Animated.View entering={FadeInDown.duration(300)} className="gap-8">
           {data.next ? (

@@ -225,7 +225,7 @@ function PetView({
                 onToggle: () =>
                   careDone.mutate({ id: care.id, done: !care.done }),
                 content: (
-                  <View>
+                  <View className="flex-1">
                     <Text
                       numberOfLines={1}
                       className={`font-medium text-base ${care.done ? "text-muted line-through" : "text-fg"}`}

@@ -65,7 +65,7 @@ function DumpCard({ dump }: { dump: DumpEntry }) {
   return (
     <View className="gap-3 border border-fg/8 bg-surface p-4" style={BUBBLE_SM}>
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="flex-1 text-xs capitalize text-muted">
+        <Text className="flex-1 text-xs text-muted">
           {when().format(new Date(dump.createdAt))}
         </Text>
         <Chip label={t.status[dump.status]} tone={STATUS_TONE[dump.status]} />

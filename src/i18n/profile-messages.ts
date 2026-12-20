@@ -31,7 +31,7 @@ export const PROFILE_MESSAGES = {
       lastModule: "Garde au moins un module actif.",
       suggestions: "Suggestions d'Armoni",
       suggestionsHint:
-        "Des mises à jour proposées à partir de tes dumps. Rien ne change sans ton accord.",
+        "Des mises à jour proposées à partir de ce que tu me dis. Rien ne change sans ton accord.",
       accept: "Accepter",
       dismiss: "Ignorer",
       preferences: "Préférences",
@@ -124,7 +124,7 @@ export const PROFILE_MESSAGES = {
       lastModule: "Keep at least one module on.",
       suggestions: "Suggestions from Armoni",
       suggestionsHint:
-        "Updates suggested from your dumps. Nothing changes without your OK.",
+        "Updates suggested from what you tell me. Nothing changes without your OK.",
       accept: "Accept",
       dismiss: "Dismiss",
       preferences: "Preferences",

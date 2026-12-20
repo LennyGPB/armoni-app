@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withSequence,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
@@ -48,9 +49,18 @@ function wave(width: number, beads: number) {
 
 /**
  * La journée en un fil : une perle par chose à faire. À chaque case cochée, le liquide sort
- * de l'entité et gagne la perle suivante.
+ * de l'entité et gagne la perle suivante. Tout est fait : les perles sautent l'une après l'autre.
  */
-export function DayThread({ done, total }: { done: number; total: number }) {
+export function DayThread({
+  done,
+  total,
+  cheer,
+}: {
+  done: number;
+  total: number;
+  /** Change à chaque journée bouclée : relance la ola. */
+  cheer: number;
+}) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const beads = Math.min(total, MAX_BEADS);
@@ -111,7 +121,7 @@ export function DayThread({ done, total }: { done: number; total: number }) {
                 top: stop.y - BEAD / 2,
               }}
             >
-              <Bead on={i < filled} />
+              <Bead on={i < filled} cheer={cheer} index={i} />
             </View>
           ))}
         </>
@@ -120,7 +130,15 @@ export function DayThread({ done, total }: { done: number; total: number }) {
   );
 }
 
-function Bead({ on }: { on: boolean }) {
+function Bead({
+  on,
+  cheer,
+  index,
+}: {
+  on: boolean;
+  cheer: number;
+  index: number;
+}) {
   const { colors } = useTheme();
   const full = useSharedValue(0);
   useEffect(() => {
@@ -131,6 +149,19 @@ function Bead({ on }: { on: boolean }) {
         : withTiming(0, { duration: 180 }),
     );
   }, [full, on]);
+  const hop = useSharedValue(0);
+  useEffect(() => {
+    if (cheer === 0) return;
+    hop.set(
+      withDelay(
+        700 + index * 80,
+        withSequence(
+          withTiming(1, { duration: 170, easing: Easing.out(Easing.quad) }),
+          withSpring(0, { damping: 7, stiffness: 220 }),
+        ),
+      ),
+    );
+  }, [hop, cheer, index]);
   const accent = colors.accent;
   const fill = useAnimatedStyle(() => ({
     width: BEAD,
@@ -138,7 +169,10 @@ function Bead({ on }: { on: boolean }) {
     borderRadius: BEAD / 2,
     backgroundColor: accent,
     opacity: full.get() > 0.02 ? 1 : 0,
-    transform: [{ scale: Math.max(0, full.get()) }],
+    transform: [
+      { translateY: -16 * hop.get() },
+      { scale: Math.max(0, full.get()) },
+    ],
   }));
   return (
     <View

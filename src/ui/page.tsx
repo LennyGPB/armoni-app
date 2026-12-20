@@ -1,21 +1,17 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/theme/theme";
 
 import { Backdrop } from "./backdrop";
+import { BottomCover } from "./bottom-cover";
 import { Entity } from "./entity";
 import { ArrowLeftIcon } from "./icons";
+import { usePullToRefresh } from "./pull";
 import { bottomSpace } from "@/ui/bottom-space";
 
 /**
@@ -46,10 +42,15 @@ export function Page({
   const insets = useSafeAreaInsets();
   /** Hauteur du pied, marge du bas comprise : le contenu défile jusqu'au-dessus. */
   const [footerHeight, setFooterHeight] = useState(insets.bottom + 112);
+  const [screen, setScreen] = useState(0);
+  const pull = usePullToRefresh(refreshing, onRefresh);
   /** Contenu passé sous l'heure et la batterie : un voile les garde lisibles. */
   const [under, setUnder] = useState(false);
   return (
-    <View className="flex-1 bg-bg">
+    <View
+      className="flex-1 bg-bg"
+      onLayout={(e) => setScreen(e.nativeEvent.layout.height)}
+    >
       <Backdrop />
       <ScrollView
         scrollEventThrottle={64}
@@ -60,15 +61,7 @@ export function Page({
         }}
         contentContainerClassName="gap-6 px-5"
         keyboardShouldPersistTaps="handled"
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={colors.accent}
-            />
-          ) : undefined
-        }
+        refreshControl={pull}
       >
         {ambient}
         {/* Comme le web : goutte verte (retour) et titre sur la même ligne. */}
@@ -122,6 +115,9 @@ export function Page({
             style={{ height: insets.top + 14 }}
           />
         </Animated.View>
+      ) : null}
+      {footer ? (
+        <BottomCover height={footerHeight - 28} screen={screen} />
       ) : null}
       {footer ? (
         <View
