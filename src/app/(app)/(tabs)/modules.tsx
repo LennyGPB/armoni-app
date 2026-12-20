@@ -30,10 +30,7 @@ export default function ModulesTab() {
     >
       <View className="gap-4">
         {home.data && cards.data ? (
-          <ModulesHeader
-            active={cards.data.cards.map((card) => card.key)}
-            others={others}
-          />
+          <ModulesHeader active={enabled.size} total={MODULE_KEYS.length} />
         ) : (
           <Skeleton width={120} height={40} />
         )}

@@ -14,11 +14,10 @@ import { api } from "@/lib/api";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { Droplets } from "@/ui/droplets";
-import { Entity } from "@/ui/entity";
-import { MoonIcon, SparkIcon, SunIcon } from "@/ui/icons";
+import { SunIcon } from "@/ui/icons";
 import { Skeleton } from "@/ui/skeleton";
 
-import { Embossed, usePop } from "./blob";
+import { usePop } from "./blob";
 import { DayThread } from "./day-thread";
 import {
   dayCount,
@@ -27,6 +26,7 @@ import {
   type BriefSegment,
   type HomeData,
 } from "./model";
+import { Sky, SKY_SIZE, SKY_TOP } from "./sky";
 
 function Segments({
   segments,
@@ -100,8 +100,7 @@ function FreeDayBubble({ label }: { label: string }) {
 }
 
 /**
- * Tête de l'accueil : l'entité (soleil, lune, étincelle quand tout est fait ; un tap ouvre
- * « Mon cerveau ») d'où part le fil de la journée, puis le brief : un titre et une phrase, le
+ * Tête de l'accueil : le logo et son astre (`sky.tsx` ; un tap ouvre « Mon cerveau ») d'où part le fil de la journée, puis le brief : un titre et une phrase, le
  * reste au tap. Marqué comme lu dès qu'il s'affiche.
  */
 export function BriefCard({ home }: { home: HomeData | undefined }) {
@@ -141,13 +140,14 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
     if (done > seen.current) pop();
     seen.current = done;
   }, [done, pop]);
-  const hour = new Date().getHours();
-  const icon = all ? SparkIcon : hour >= 6 && hour < 18 ? SunIcon : MoonIcon;
 
   const [headline, ...rest] = brief?.sentences ?? [];
   return (
     <View className="gap-5" accessibilityLabel={t.brief.label}>
-      <View style={{ height: 88 }} className="flex-row items-center">
+      <View
+        style={{ height: 88, marginTop: SKY_TOP }}
+        className="flex-row items-center"
+      >
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={tb.brain.askTitle}
@@ -157,7 +157,7 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
           {cheer > 0 ? (
             <Droplets
               key={cheer}
-              size={84}
+              size={SKY_SIZE}
               color={colors.accent}
               count={14}
               reach={0.8}
@@ -165,9 +165,7 @@ export function BriefCard({ home }: { home: HomeData | undefined }) {
             />
           ) : null}
           <Animated.View style={popStyle}>
-            <Entity size={84} lively>
-              <Embossed icon={icon} size={32} />
-            </Entity>
+            <Sky all={all} />
           </Animated.View>
         </Pressable>
         {total > 0 ? (
