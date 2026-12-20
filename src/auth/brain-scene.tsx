@@ -12,7 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg from "react-native-svg";
 
-import { MODULE_LIST } from "@/onboarding/model";
+import { MODULE_RING } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon, mix } from "@/ui/bubble-icon";
 import { Entity } from "@/ui/entity";
@@ -43,7 +43,7 @@ export function BrainScene({ scale = 1 }: { scale?: number }) {
   const [active, setActive] = useState(-1);
   useEffect(() => {
     const timer = setInterval(
-      () => setActive((i) => (i + 1) % MODULE_LIST.length),
+      () => setActive((i) => (i + 1) % MODULE_RING.length),
       BEAT,
     );
     return () => clearInterval(timer);
@@ -66,7 +66,7 @@ export function BrainScene({ scale = 1 }: { scale?: number }) {
   }));
 
   const rest = mix(colors.bg, colors.accent, 0.28);
-  const current = MODULE_LIST[active];
+  const current = MODULE_RING[active];
   const spot = SPOTS[active];
 
   return (
@@ -111,7 +111,7 @@ export function BrainScene({ scale = 1 }: { scale?: number }) {
           ) : null}
         </Svg>
 
-        {MODULE_LIST.map((module, i) => (
+        {MODULE_RING.map((module, i) => (
           <Drop key={module.key} index={i} active={i === active}>
             <BubbleIcon
               tone={module.tone}

@@ -1,13 +1,19 @@
 import { deviceLocale } from "@/i18n";
 import {
   ONBOARDING_MESSAGES,
-  type OnboardingMessages,
+  type OnboardingMessages as WebMessages,
 } from "@/i18n/onboarding-messages";
+import { extend } from "@/i18n/extend";
+import { LIFE_MESSAGES } from "@/i18n/life-messages";
 import type { ModuleTone } from "@/theme/palette";
 import {
   BookIcon,
+  CoupleIcon,
   DumbbellIcon,
   FoodIcon,
+  LotusIcon,
+  MoonIcon,
+  PawIcon,
   PlaneIcon,
   RepeatIcon,
   WalletIcon,
@@ -107,6 +113,10 @@ export const MODULE_KEYS = [
   "SPORT",
   "ROUTINES",
   "BUDGET",
+  "MENTAL",
+  "SLEEP",
+  "PETS",
+  "COUPLE",
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
@@ -273,9 +283,71 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     ],
     screens: [["currency", "watch"], ["savingsGoal"]],
   },
+  MENTAL: {
+    key: "MENTAL",
+    tone: "mental",
+    icon: LotusIcon,
+    questions: [
+      {
+        id: "goal",
+        kind: "multi",
+        options: ["lessStress", "betterMood", "moreEnergy", "stepBack"],
+      },
+    ],
+    screens: [["goal"]],
+  },
+  SLEEP: {
+    key: "SLEEP",
+    tone: "sleep",
+    icon: MoonIcon,
+    questions: [
+      { id: "hours", kind: "number", min: 5, max: 10 },
+      {
+        id: "disturbs",
+        kind: "multi",
+        options: ["screens", "coffee", "stress", "lateMeal", "alcohol"],
+      },
+    ],
+    screens: [["hours", "disturbs"]],
+  },
+  PETS: {
+    key: "PETS",
+    tone: "pets",
+    icon: PawIcon,
+    questions: [
+      {
+        id: "species",
+        kind: "single",
+        options: ["dog", "cat", "rabbit", "bird", "fish", "other"],
+      },
+      { id: "petName", kind: "text", maxLength: 40 },
+    ],
+    screens: [["species", "petName"]],
+  },
+  COUPLE: {
+    key: "COUPLE",
+    tone: "couple",
+    icon: CoupleIcon,
+    questions: [
+      { id: "partner", kind: "text", maxLength: 40 },
+      {
+        id: "likes",
+        kind: "multi",
+        options: ["restaurant", "nature", "culture", "games", "cosy", "sport"],
+      },
+      {
+        id: "outingBudget",
+        kind: "single",
+        options: ["free", "lt30", "30to80", "gt80"],
+      },
+    ],
+    screens: [["partner", "likes"], ["outingBudget"]],
+  },
 };
 
 export const MODULE_LIST = MODULE_KEYS.map((key) => MODULES[key]);
+/** Les six gouttes autour de la bulle (ouverture, connexion) : pas une de plus. */
+export const MODULE_RING = MODULE_LIST.slice(0, 6);
 
 export function screenQuestions(
   key: ModuleKey,
@@ -376,9 +448,16 @@ export type OnboardingState = {
 
 // ─── Textes ──────────────────────────────────────────────────
 
+const withLife = (locale: "fr" | "en") =>
+  extend(ONBOARDING_MESSAGES[locale] as WebMessages, {
+    registry: LIFE_MESSAGES[locale].registry,
+  });
+const TEXTS = { fr: withLife("fr"), en: withLife("en") };
+export type OnboardingMessages = (typeof TEXTS)["fr"];
+
 /** Textes de l'onboarding dans la langue de l'appareil. */
 export function useOnboardingT(): OnboardingMessages {
-  return ONBOARDING_MESSAGES[deviceLocale] as OnboardingMessages;
+  return TEXTS[deviceLocale];
 }
 
 /** Texte à un chemin pointé (« registry.FOOD.questions.diet.label »), ou undefined. */

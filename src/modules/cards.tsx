@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { deviceLocale } from "@/i18n";
+import { LIFE_MESSAGES } from "@/i18n/life-messages";
 import { useModuleCardsT } from "@/i18n/module-cards-messages";
 import { api } from "@/lib/api";
 import { formatIcu } from "@/lib/icu";
@@ -15,6 +16,8 @@ import { Liquid } from "@/ui/liquid";
 import { LoadError } from "@/ui/load-error";
 import { GAP } from "@/ui/gap";
 import { Skeleton, SkeletonCard } from "@/ui/skeleton";
+
+import { formatMinutes } from "./life";
 
 /** Données renvoyées par GET /views/cards (une entrée par module actif). */
 type CardData = {
@@ -61,6 +64,33 @@ type CardData = {
       preparation: number;
     } | null;
   };
+  MENTAL: {
+    mood: 1 | 2 | 3 | 4 | 5 | null;
+    busy: boolean;
+    breathed: boolean;
+    gratitudes: number;
+  };
+  SLEEP: {
+    last: { durationMin: number | null; quality: number | null } | null;
+    averageMin: number | null;
+    goalMin: number;
+  };
+  PETS: {
+    names: string[];
+    mealsLeft: number;
+    next: {
+      pet: string;
+      kind: keyof (typeof LIFE_MESSAGES)["fr"]["care"];
+      title: string | null;
+      inDays: number;
+    } | null;
+  };
+  COUPLE: {
+    partner: string | null;
+    date: { title: string; inDays: number } | null;
+    outing: { text: string; inDays: number } | null;
+    wishes: number;
+  };
 };
 type Card = {
   [K in ModuleKey]: { key: K; data: CardData[K] | null };
@@ -82,10 +112,21 @@ export const MODULE_ROUTES: Record<ModuleKey, Href> = {
   SPORT: "/sport" as Href,
   FOOD: "/food" as Href,
   TRAVEL: "/travel" as Href,
+  MENTAL: "/mental" as Href,
+  SLEEP: "/sleep" as Href,
+  PETS: "/pets" as Href,
+  COUPLE: "/couple" as Href,
 };
 
 const fmt = (template: string, values: Record<string, string | number> = {}) =>
   formatIcu(template, values, deviceLocale);
+
+/** « demain », « dans 12 jours », « en retard ». */
+export function whenIn(days: number) {
+  const t = LIFE_MESSAGES[deviceLocale].cards;
+  if (days < 0) return t.late;
+  return days === 0 ? t.today : fmt(t.inDays, { count: days });
+}
 
 export function money(minor: number, currency: string) {
   return new Intl.NumberFormat(deviceLocale, {
@@ -257,6 +298,90 @@ function describe(
         fill: d.trip.preparation,
       };
     }
+    case "MENTAL": {
+      const d = card.data;
+      const life = LIFE_MESSAGES[deviceLocale];
+      return {
+        label: life.registry.MENTAL.name,
+        href,
+        title: d.mood
+          ? life.cards.mood[`${d.mood}`]
+          : d.busy && !d.breathed
+            ? life.cards.busy
+            : life.cards.askMood,
+        detail: fmt(life.cards.gratitudes, { count: d.gratitudes }),
+        fill: d.mood ? d.mood * 20 : undefined,
+      };
+    }
+    case "SLEEP": {
+      const d = card.data;
+      const life = LIFE_MESSAGES[deviceLocale];
+      const slept = d.last?.durationMin ?? null;
+      return {
+        label: life.registry.SLEEP.name,
+        href,
+        title: slept
+          ? fmt(life.cards.night, { time: formatMinutes(slept) })
+          : life.cards.askNight,
+        detail: d.averageMin
+          ? fmt(life.cards.average, { time: formatMinutes(d.averageMin) })
+          : undefined,
+        fill: slept
+          ? Math.min(100, Math.round((slept / d.goalMin) * 100))
+          : undefined,
+      };
+    }
+    case "PETS": {
+      const d = card.data;
+      const life = LIFE_MESSAGES[deviceLocale];
+      const base = { label: life.registry.PETS.name, href };
+      if (d.names.length === 0)
+        return {
+          ...base,
+          title: life.cards.noPet,
+          detail: life.cards.noPetDetail,
+          muted: true,
+        };
+      const care = d.next
+        ? fmt(life.cards.care, {
+            title: d.next.title ?? life.care[d.next.kind],
+            when: whenIn(d.next.inDays),
+          })
+        : undefined;
+      // Un soin proche passe devant les repas.
+      const urgent = d.next !== null && d.next.inDays <= 7;
+      const meals =
+        d.mealsLeft > 0
+          ? fmt(life.cards.meals, { count: d.mealsLeft })
+          : life.cards.fed;
+      return {
+        ...base,
+        title: urgent && care ? care : meals,
+        detail: urgent ? `${d.next?.pet} · ${meals}` : (care ?? undefined),
+      };
+    }
+    case "COUPLE": {
+      const d = card.data;
+      const life = LIFE_MESSAGES[deviceLocale];
+      const next = [
+        d.date && { title: d.date.title, inDays: d.date.inDays },
+        d.outing && { title: d.outing.text, inDays: d.outing.inDays },
+      ]
+        .filter((x) => x !== null)
+        .sort((a, b) => a.inDays - b.inDays)[0];
+      const base = {
+        label: life.registry.COUPLE.name,
+        href,
+        detail: next
+          ? whenIn(next.inDays)
+          : d.wishes > 0
+            ? fmt(life.cards.wishes, { count: d.wishes })
+            : life.cards.noDateDetail,
+      };
+      return next
+        ? { ...base, title: next.title }
+        : { ...base, title: life.cards.noDate, muted: true };
+    }
   }
 }
 
@@ -388,7 +513,9 @@ function useCardViews() {
   const { data, isPending, refetch } = useCards();
   const cards = (data?.cards ?? [])
     .map((card) => ({ key: card.key, view: describe(card, t) }))
-    .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null);
+    .filter((c): c is { key: ModuleKey; view: CardView } => c.view !== null)
+    // Ce qui a quelque chose à dire passe devant ce qui attend d'être rempli.
+    .sort((x, y) => Number(x.view.muted ?? 0) - Number(y.view.muted ?? 0));
   return { cards, isPending, failed: !isPending && !data, refetch };
 }
 

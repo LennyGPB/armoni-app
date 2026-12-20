@@ -167,6 +167,34 @@ function Field({
           {error ? <Text className="text-sm text-danger">{error}</Text> : null}
         </View>
       );
+    case "scale":
+    case "multi": {
+      const multi = field.kind === "multi";
+      const picked = multi
+        ? Array.isArray(value)
+          ? value.map(String)
+          : []
+        : typeof value === "number"
+          ? [String(value)]
+          : [];
+      return (
+        <View className="gap-1.5">
+          <Text className="font-medium text-sm text-soft">{label}</Text>
+          <ChipGroup
+            multiple={multi}
+            options={optionsFor(t, field.options!)}
+            value={picked}
+            onChange={(next) => {
+              if (multi) return onChange({ [field.key]: next });
+              const one = next.find((v) => v !== picked[0]);
+              if (one) onChange({ [field.key]: Number(one) });
+              else if (field.nullable) onChange({ [field.key]: null });
+            }}
+          />
+          {error ? <Text className="text-sm text-danger">{error}</Text> : null}
+        </View>
+      );
+    }
     case "date":
       return (
         <DateStepper

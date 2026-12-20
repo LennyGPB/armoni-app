@@ -6,6 +6,11 @@ const NOTIFICATIONS_MESSAGES = {
     channel: "Ta journée",
     morning: "Ta journée",
     free: "Rien de prévu, la journée est à toi.",
+    care: "Un rendez-vous santé à ne pas oublier.",
+    coupleDate: {
+      today: "Une date importante aujourd'hui.",
+      soon: "Une date importante dans 3 jours.",
+    },
     at: {
       MORNING: "{title} ce matin",
       AFTERNOON: "{title} cet après-midi",
@@ -58,6 +63,11 @@ const NOTIFICATIONS_MESSAGES = {
     channel: "Your day",
     morning: "Your day",
     free: "Nothing planned, the day is yours.",
+    care: "A health appointment to remember.",
+    coupleDate: {
+      today: "An important date today.",
+      soon: "An important date in 3 days.",
+    },
     at: {
       MORNING: "{title} this morning",
       AFTERNOON: "{title} this afternoon",

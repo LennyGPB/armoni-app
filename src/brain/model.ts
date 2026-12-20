@@ -145,6 +145,10 @@ const ROUTES = [
   "/food",
   "/sport",
   "/travel",
+  "/mental",
+  "/sleep",
+  "/pets",
+  "/couple",
   "/dumps",
 ];
 

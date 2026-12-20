@@ -4,13 +4,23 @@ import { Circle, Path, Rect } from "react-native-svg";
 import {
   Base,
   BoltIcon,
+  BirdIcon,
   BookIcon,
+  CatIcon,
+  CupIcon,
   DumbbellIcon,
+  FishIcon,
+  FoodIcon,
+  GlassIcon,
   LeafIcon,
+  PawIcon,
+  PhoneIcon,
+  RabbitIcon,
   RepeatIcon,
   SmileIcon,
   SunIcon,
   UserIcon,
+  WindIcon,
   type IconComponent,
 } from "@/ui/icons";
 
@@ -57,7 +67,6 @@ const Cart = icon(
     <Circle cx="16" cy="18.8" r="1.2" />
   </>,
 );
-const Glass = icon(<Path d="M5 5h14l-7 8zM12 13v6.5M8.5 19.5h7" />);
 const Car = icon(
   <>
     <Path d="M4 16.5v-4l2-5.5h12l2 5.5v4zM4.5 12h15" />
@@ -100,11 +109,32 @@ const ICONS: Record<string, IconComponent> = {
   "SPORT.equipment.dumbbells": DumbbellIcon,
   "SPORT.equipment.gym": Building,
   "BUDGET.watch.groceries": Cart,
-  "BUDGET.watch.outings": Glass,
+  "BUDGET.watch.outings": GlassIcon,
   "BUDGET.watch.subscriptions": RepeatIcon,
   "BUDGET.watch.transport": Car,
   "BUDGET.watch.shopping": Bag,
   "BUDGET.watch.other": Dots,
+  "MENTAL.goal.lessStress": WindIcon,
+  "MENTAL.goal.betterMood": SmileIcon,
+  "MENTAL.goal.moreEnergy": BoltIcon,
+  "MENTAL.goal.stepBack": Mountain,
+  "SLEEP.disturbs.screens": PhoneIcon,
+  "SLEEP.disturbs.coffee": CupIcon,
+  "SLEEP.disturbs.stress": BoltIcon,
+  "SLEEP.disturbs.lateMeal": FoodIcon,
+  "SLEEP.disturbs.alcohol": GlassIcon,
+  "PETS.species.dog": PawIcon,
+  "PETS.species.cat": CatIcon,
+  "PETS.species.rabbit": RabbitIcon,
+  "PETS.species.bird": BirdIcon,
+  "PETS.species.fish": FishIcon,
+  "PETS.species.other": Dots,
+  "COUPLE.likes.restaurant": FoodIcon,
+  "COUPLE.likes.nature": LeafIcon,
+  "COUPLE.likes.culture": Columns,
+  "COUPLE.likes.games": SmileIcon,
+  "COUPLE.likes.cosy": CupIcon,
+  "COUPLE.likes.sport": DumbbellIcon,
 };
 
 export const choiceIcon = (

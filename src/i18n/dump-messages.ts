@@ -1,4 +1,7 @@
 /** Textes du dump (repris de fluid-web, messages/*.json → dump ; FLUID → Armoni). Format ICU. */
+import { extend } from "./extend";
+import { LIFE_MESSAGES } from "./life-messages";
+
 export const DUMP_MESSAGES = {
   fr: {
     title: "Dis-moi tout",
@@ -474,4 +477,8 @@ export const DUMP_MESSAGES = {
   },
 } as const;
 
-export type DumpMessages = (typeof DUMP_MESSAGES)["fr"];
+export const DUMP_TEXTS = {
+  fr: extend(DUMP_MESSAGES.fr, LIFE_MESSAGES.fr.dump),
+  en: extend(DUMP_MESSAGES.en, LIFE_MESSAGES.en.dump),
+};
+export type DumpMessages = (typeof DUMP_TEXTS)["fr"];

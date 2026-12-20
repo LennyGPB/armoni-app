@@ -13,7 +13,9 @@ export type QuestMetric =
   | "TASKS_DONE"
   | "CHECKINS"
   | "ACTIVE_DAYS"
-  | "NO_SPEND_WEEKEND";
+  | "NO_SPEND_WEEKEND"
+  | "CALM_DAYS"
+  | "NIGHTS";
 
 export type Figure = {
   key:
@@ -64,8 +66,19 @@ export type ReviewFacts = {
     badges: string[];
   } | null;
   lingering: {
-    tasks: { id: string; title: string; day: string; overdueDays: number; postponed: number }[];
-    habits: { id: string; name: string; regularityPercent: number; adjustment: Adjustment }[];
+    tasks: {
+      id: string;
+      title: string;
+      day: string;
+      overdueDays: number;
+      postponed: number;
+    }[];
+    habits: {
+      id: string;
+      name: string;
+      regularityPercent: number;
+      adjustment: Adjustment;
+    }[];
   };
   observations: Observation[];
   nextWeek: {
@@ -77,7 +90,11 @@ export type ReviewFacts = {
   };
 };
 
-export type IntentionDraft = { metric: QuestMetric; target: number; title: string };
+export type IntentionDraft = {
+  metric: QuestMetric;
+  target: number;
+  title: string;
+};
 
 export type ReviewView = {
   id: string;
@@ -90,7 +107,12 @@ export type ReviewView = {
 
 export type ReviewPayload =
   | { available: false; review: null }
-  | { available: true; today: string; weekEnd: string | null; review: ReviewView | null };
+  | {
+      available: true;
+      today: string;
+      weekEnd: string | null;
+      review: ReviewView | null;
+    };
 
 export const REVIEW_KEY = ["review"] as const;
 
@@ -103,8 +125,10 @@ export function useReview() {
   });
 }
 
-export const fmt = (template: string, values: Record<string, string | number> = {}) =>
-  formatIcu(template, values, deviceLocale);
+export const fmt = (
+  template: string,
+  values: Record<string, string | number> = {},
+) => formatIcu(template, values, deviceLocale);
 
 export function dayLabel(day: string, weekday = true) {
   return new Intl.DateTimeFormat(deviceLocale, {

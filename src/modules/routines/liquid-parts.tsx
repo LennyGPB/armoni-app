@@ -38,7 +38,7 @@ export function Drop({
         borderTopLeftRadius: r,
         borderBottomLeftRadius: r,
         borderBottomRightRadius: r,
-        transform: [{ rotate: "45deg" }],
+        transform: [{ rotate: "-45deg" }],
       }}
     />
   );

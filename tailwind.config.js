@@ -2,6 +2,7 @@
 const names = [
   'bg', 'surface', 'fg', 'soft', 'muted', 'accent', 'on-accent', 'danger',
   'read', 'food', 'trip', 'sport', 'routine', 'budget',
+  'mental', 'sleep', 'pets', 'couple',
   'entity-pearl', 'entity-tint', 'entity-deep',
 ];
 

@@ -35,12 +35,15 @@ export function RangeCalendar({
   onChange,
   today,
   labels,
+  single = false,
 }: {
   value: DayRange;
   onChange: (value: DayRange) => void;
   /** Jour local (AAAA-MM-JJ). */
   today: string;
   labels: { previous: string; next: string };
+  /** Un seul jour (rendez-vous, sortie) : `start`. */
+  single?: boolean;
 }) {
   const { colors } = useTheme();
   const { start, end } = value;
@@ -68,7 +71,8 @@ export function RangeCalendar({
 
   const pick = (key: string) => {
     void Haptics.selectionAsync();
-    if (!start || end || key < start) onChange({ start: key, end: null });
+    if (single || !start || end || key < start)
+      onChange({ start: key, end: null });
     else onChange({ start, end: key });
   };
 

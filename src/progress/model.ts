@@ -9,11 +9,14 @@ import type { ModuleTone } from "@/theme/palette";
 import {
   BoltIcon,
   BookIcon,
+  CoupleIcon,
   DumbbellIcon,
   FoodIcon,
   LeafIcon,
   ListIcon,
+  LotusIcon,
   MoonIcon,
+  PawIcon,
   PlaneIcon,
   RepeatIcon,
   SmileIcon,
@@ -47,7 +50,11 @@ export type BadgeIconKey =
   | "star"
   | "smile"
   | "spark"
-  | "list";
+  | "list"
+  | "breath"
+  | "moon"
+  | "paw"
+  | "heart";
 
 export type BadgeView = {
   key: keyof ProgressMessages["badges"]["items"];
@@ -142,6 +149,10 @@ export const BADGE_ICONS = {
   smile: SmileIcon,
   spark: SparkIcon,
   list: ListIcon,
+  breath: LotusIcon,
+  moon: MoonIcon,
+  paw: PawIcon,
+  heart: CoupleIcon,
 } as const;
 
 export const badgeTone = (tone: BadgeView["tone"]): ModuleTone | "entity" =>
@@ -160,4 +171,6 @@ export const QUEST_LOOK: Record<
   CHECKINS: { tone: "entity", icon: MoonIcon },
   ACTIVE_DAYS: { tone: "entity", icon: BoltIcon },
   NO_SPEND_WEEKEND: { tone: "budget", icon: WalletIcon },
+  CALM_DAYS: { tone: "mental", icon: LotusIcon },
+  NIGHTS: { tone: "sleep", icon: MoonIcon },
 };

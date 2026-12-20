@@ -65,10 +65,14 @@ const SCALES = new Set([
   "TRAVEL.budget",
   "TRAVEL.frequency",
   "SPORT.level",
+  "COUPLE.outingBudget",
 ]);
 /** Options rangées de la plus grande à la plus petite dans le registre. */
 const REVERSED = new Set(["READING.pace"]);
 const BIG = new Set(["READING.format", "SPORT.equipment"]);
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 const asStrings = (value: unknown): string[] =>
   typeof value === "string" && value
@@ -104,10 +108,10 @@ function QuestionField({
     const unit = text("unit");
     const steps =
       question.kind === "number"
-        ? Array.from({ length: question.max }, (_, i) => ({
-            value: String(i + 1),
+        ? range(Math.max(1, question.min), question.max).map((n) => ({
+            value: String(n),
             // « 1 séance », « 4 séances ».
-            label: [i + 1, i === 0 ? unit?.replace(/s$/, "") : unit]
+            label: [n, n === 1 ? unit?.replace(/s$/, "") : unit]
               .filter(Boolean)
               .join(" "),
           }))

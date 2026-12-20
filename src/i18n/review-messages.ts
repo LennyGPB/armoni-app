@@ -1,5 +1,7 @@
-/** Textes repris de fluid-web (messages/*.json : review=review, metric=progress.quests.metric, categories=dump.categories). Format ICU. Généré : ne pas modifier à la main. */
+/** Textes repris de fluid-web (messages/*.json : review=review, metric=progress.quests.metric, categories=dump.categories). Format ICU. Généré : ne pas modifier à la main (sauf la fin : textes ajoutés par `extend`). */
+import { extend } from "./extend";
 import { deviceLocale } from "./index";
+import { LIFE_MESSAGES } from "./life-messages";
 
 export const REVIEW_MESSAGES = {
   "fr": {
@@ -358,8 +360,16 @@ export const REVIEW_MESSAGES = {
   }
 };
 
-export type ReviewMessages = (typeof REVIEW_MESSAGES)["fr"];
+const TEXTS = {
+  fr: extend(REVIEW_MESSAGES.fr, {
+    metric: LIFE_MESSAGES.fr.progress.quests.metric,
+  }),
+  en: extend(REVIEW_MESSAGES.en, {
+    metric: LIFE_MESSAGES.en.progress.quests.metric,
+  }),
+};
+export type ReviewMessages = (typeof TEXTS)["fr"];
 
 export function useReviewT(): ReviewMessages {
-  return REVIEW_MESSAGES[deviceLocale] as ReviewMessages;
+  return TEXTS[deviceLocale] as ReviewMessages;
 }

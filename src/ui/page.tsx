@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import {
@@ -7,6 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/theme/theme";
@@ -44,10 +46,14 @@ export function Page({
   const insets = useSafeAreaInsets();
   /** Hauteur du pied, marge du bas comprise : le contenu défile jusqu'au-dessus. */
   const [footerHeight, setFooterHeight] = useState(insets.bottom + 112);
+  /** Contenu passé sous l'heure et la batterie : un voile les garde lisibles. */
+  const [under, setUnder] = useState(false);
   return (
     <View className="flex-1 bg-bg">
       <Backdrop />
       <ScrollView
+        scrollEventThrottle={64}
+        onScroll={(e) => setUnder(e.nativeEvent.contentOffset.y > 12)}
         contentContainerStyle={{
           paddingTop: insets.top + 12,
           paddingBottom: footer ? footerHeight + 24 : insets.bottom + 40,
@@ -103,6 +109,20 @@ export function Page({
         </View>
         {children}
       </ScrollView>
+      {under ? (
+        <Animated.View
+          entering={FadeIn.duration(160)}
+          exiting={FadeOut.duration(160)}
+          pointerEvents="none"
+          className="absolute inset-x-0 top-0"
+        >
+          <LinearGradient
+            colors={[colors.bg, `${colors.bg}e6`, `${colors.bg}00`]}
+            locations={[0, 0.7, 1]}
+            style={{ height: insets.top + 14 }}
+          />
+        </Animated.View>
+      ) : null}
       {footer ? (
         <View
           pointerEvents="box-none"

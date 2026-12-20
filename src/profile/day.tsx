@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -13,14 +13,8 @@ import { useProfileOwnT } from "@/i18n/profile-own-messages";
 import { rpcOk } from "@/lib/rpc";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
-import {
-  MinusIcon,
-  MoonIcon,
-  PlusIcon,
-  SunIcon,
-  TimerIcon,
-  type IconComponent,
-} from "@/ui/icons";
+import { MoonIcon, SunIcon, TimerIcon, type IconComponent } from "@/ui/icons";
+import { TimeStepper } from "@/ui/time-stepper";
 
 import { ProfileBlock } from "./block";
 import { shiftTime, useProfileMutation } from "./model";
@@ -107,12 +101,12 @@ export function DayBlock({ initial }: { initial: Times }) {
         ) : null}
       </View>
       <View className="flex-row gap-3">
-        <Stepper
+        <TimeStepper
           label={t.brief}
           value={times.briefTime}
           onShift={(m) => shift("briefTime", m)}
         />
-        <Stepper
+        <TimeStepper
           label={t.checkin}
           value={times.checkinTime}
           onShift={(m) => shift("checkinTime", m)}
@@ -158,46 +152,6 @@ function OnArc({
       <Animated.View style={style}>
         <BubbleIcon tone="entity" icon={icon} size={ARC.drop} />
       </Animated.View>
-    </View>
-  );
-}
-
-function Stepper({
-  label,
-  value,
-  onShift,
-}: {
-  label: string;
-  value: string;
-  onShift: (minutes: number) => void;
-}) {
-  const { colors } = useTheme();
-  const step = (minutes: number, Icon: IconComponent) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label} ${minutes > 0 ? "+" : ""}${minutes} min`}
-      hitSlop={6}
-      onPress={() => onShift(minutes)}
-      className="size-10 items-center justify-center rounded-full bg-accent/10 active:opacity-60"
-    >
-      <Icon size={17} color={colors.accent} strokeWidth={2.4} />
-    </Pressable>
-  );
-  return (
-    <View className="flex-1 items-center gap-2">
-      <Text numberOfLines={1} className="text-xs text-muted">
-        {label}
-      </Text>
-      <View className="w-full flex-row items-center justify-between">
-        {step(-15, MinusIcon)}
-        <Text
-          accessibilityLabel={`${label} ${value}`}
-          className="font-display text-xl leading-7 text-fg"
-        >
-          {value}
-        </Text>
-        {step(15, PlusIcon)}
-      </View>
     </View>
   );
 }

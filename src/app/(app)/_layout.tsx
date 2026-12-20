@@ -36,6 +36,11 @@ const GUARDED = [
   "travel/new",
   "travel/edit",
   "travel/[tripId]",
+  "mental/index",
+  "mental/breathe",
+  "sleep/index",
+  "pets/index",
+  "couple/index",
 ] as const;
 
 /** Dossier d'un module → sa couleur. */
@@ -46,6 +51,10 @@ const TONES: Record<string, ModuleTone> = {
   sport: "sport",
   food: "food",
   travel: "trip",
+  mental: "mental",
+  sleep: "sleep",
+  pets: "pets",
+  couple: "couple",
 };
 
 function toneOf(route: { name: string; params?: object }) {

@@ -15,7 +15,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { useT } from "@/i18n";
 import { useProfileT } from "@/i18n/profile-messages";
-import { MODULE_LIST } from "@/onboarding/model";
+import { MODULE_RING } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 
 import { Backdrop } from "./backdrop";
@@ -272,7 +272,7 @@ function Scene({
       <View style={CENTER}>
         <View style={{ width: BOX, height: BOX }}>
           <Svg width={BOX} height={BOX} style={{ position: "absolute" }}>
-            {MODULE_LIST.map((module, i) => (
+            {MODULE_RING.map((module, i) => (
               <Neck
                 key={module.key}
                 index={i}
@@ -282,7 +282,7 @@ function Scene({
               />
             ))}
           </Svg>
-          {MODULE_LIST.map((module, i) => (
+          {MODULE_RING.map((module, i) => (
             <Drop key={module.key} index={i} clock={clock} swallow={swallow}>
               <BubbleIcon tone={module.tone} icon={module.icon} size={DROP} />
             </Drop>

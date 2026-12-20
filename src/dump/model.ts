@@ -1,5 +1,5 @@
 import { deviceLocale } from "@/i18n";
-import { DUMP_MESSAGES, type DumpMessages } from "@/i18n/dump-messages";
+import { DUMP_TEXTS, type DumpMessages } from "@/i18n/dump-messages";
 import { formatIcu } from "@/lib/icu";
 import type { ModuleKey } from "@/onboarding/model";
 
@@ -34,7 +34,7 @@ export type CheckResult =
   { ok: true; action: DumpAction } | { ok: false; fields: string[] };
 
 export function useDumpT(): DumpMessages {
-  return DUMP_MESSAGES[deviceLocale] as DumpMessages;
+  return DUMP_TEXTS[deviceLocale] as DumpMessages;
 }
 
 /** Texte ICU (pluriels, choix) dans la langue de l'appareil. */
@@ -63,7 +63,14 @@ export type OptionSet =
   | "sportEquipment"
   | "expenseKinds"
   | "foodDiets"
-  | "bookingKinds";
+  | "bookingKinds"
+  | "moods"
+  | "moodTags"
+  | "qualities"
+  | "sleepFactors"
+  | "careKinds"
+  | "wishKinds"
+  | "dateKinds";
 
 export type FieldDef = {
   key: string;
@@ -74,6 +81,10 @@ export type FieldDef = {
     | "date"
     | "time"
     | "select"
+    /** Choix dont la valeur est un nombre (humeur de 1 à 5). */
+    | "scale"
+    /** Plusieurs choix (liste, peut être vide). */
+    | "multi"
     | "tags"
     | "habit";
   /** Libellé, si différent de la clé. */
@@ -193,6 +204,47 @@ export const FIELDS: Record<
     { key: "destination", kind: "text" },
     { key: "period", kind: "text", nullable: true },
     { key: "notes", kind: "textarea", nullable: true },
+  ],
+  logMood: [
+    { key: "mood", kind: "scale", options: "moods" },
+    {
+      key: "tags",
+      kind: "multi",
+      options: "moodTags",
+      labelKey: "moodTags",
+    },
+    { key: "note", kind: "textarea", nullable: true },
+  ],
+  addGratitude: [{ key: "text", kind: "textarea", labelKey: "gratitude" }],
+  logSleep: [
+    { key: "bedTime", kind: "time", nullable: true },
+    { key: "wakeTime", kind: "time", nullable: true },
+    { key: "quality", kind: "scale", options: "qualities", nullable: true },
+    { key: "factors", kind: "multi", options: "sleepFactors" },
+    { key: "date", kind: "date" },
+  ],
+  addPetCare: [
+    { key: "pet", kind: "text" },
+    { key: "kind", kind: "select", options: "careKinds" },
+    { key: "title", kind: "text", nullable: true, labelKey: "detail" },
+    { key: "date", kind: "date" },
+    { key: "time", kind: "time", nullable: true },
+    { key: "repeatMonths", kind: "number", nullable: true },
+  ],
+  logPetWeight: [
+    { key: "pet", kind: "text" },
+    { key: "kg", kind: "number" },
+  ],
+  saveCoupleWish: [
+    { key: "text", kind: "text", labelKey: "wish" },
+    { key: "kind", kind: "select", options: "wishKinds" },
+    { key: "detail", kind: "text", nullable: true },
+    { key: "plannedOn", kind: "date", nullable: true },
+  ],
+  addImportantDate: [
+    { key: "title", kind: "text" },
+    { key: "kind", kind: "select", options: "dateKinds" },
+    { key: "date", kind: "date" },
   ],
 };
 

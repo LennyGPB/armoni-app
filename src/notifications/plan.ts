@@ -12,6 +12,10 @@ export type ReminderDay = {
     durationMin: number;
   } | null;
   dinner: string | null;
+  /** Un soin de l'animal est prévu ce jour-là. */
+  care: boolean;
+  /** Date importante du couple : ce jour-là, ou dans trois jours. */
+  coupleDate: "today" | "soon" | null;
 };
 export type ReminderPage = {
   today: string;
@@ -70,9 +74,19 @@ function at(day: string, time: string): Date {
   return new Date(y, m - 1, d, h, min);
 }
 
+/** Ce qui ne doit pas s'oublier, sans rien révéler sur l'écran verrouillé. */
+export function careLine(
+  day: Pick<ReminderDay, "care" | "coupleDate">,
+  t: NotificationTexts,
+): string {
+  return [day.care && t.care, day.coupleDate && t.coupleDate[day.coupleDate]]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /** « Cardio facile ce matin, 3 habitudes, soupe ce soir. » (trois choses au plus) */
 export function dayLine(
-  day: Omit<ReminderDay, "day">,
+  day: Omit<ReminderDay, "day" | "care" | "coupleDate">,
   t: NotificationTexts,
   locale: string,
 ): string {
@@ -131,7 +145,8 @@ export function planReminders(
     const regular = MORNING_DAYS.includes(i);
     const workout = on.workout && regular ? day.workout : null;
     const trip = tripOn(day.day);
-    const line = dayLine(day, t, locale);
+    const care = careLine(day, t);
+    const line = [care, dayLine(day, t, locale)].filter(Boolean).join(" ");
 
     if (trip) {
       push("day", day.day, page.briefTime, {
@@ -142,7 +157,9 @@ export function planReminders(
       });
     } else if (workout && (workout.moment !== "MORNING" || !on.morning)) {
       const rest = on.morning
-        ? dayLine({ ...day, workout: null }, t, locale)
+        ? [care, dayLine({ ...day, workout: null }, t, locale)]
+            .filter(Boolean)
+            .join(" ")
         : "";
       const time =
         workout.moment === "MORNING"
@@ -157,7 +174,7 @@ export function planReminders(
         body: [t.workoutNow, rest].filter(Boolean).join(" "),
         url: "/sport",
       });
-    } else if (on.morning && regular) {
+    } else if (on.morning && (regular || care)) {
       push("day", day.day, page.briefTime, {
         title: t.morning,
         body: line || t.free,

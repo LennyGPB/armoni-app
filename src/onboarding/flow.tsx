@@ -728,6 +728,10 @@ const TONE_TEXT = {
   sport: "text-sport",
   routine: "text-routine",
   budget: "text-budget",
+  mental: "text-mental",
+  sleep: "text-sleep",
+  pets: "text-pets",
+  couple: "text-couple",
 } as const;
 
 /** Une réponse de chaque thème à tour de rôle. */

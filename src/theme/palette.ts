@@ -21,6 +21,10 @@ const hex = {
     sport: "#a8434f",
     routine: "#23707a",
     budget: "#8c6200",
+    mental: "#82468f",
+    sleep: "#3a4d9c",
+    pets: "#5c6b1e",
+    couple: "#ad3b78",
     entityPearl: "#e3eee7",
     entityTint: "#9dd3b2",
     entityDeep: "#3f6a5a",
@@ -40,6 +44,10 @@ const hex = {
     sport: "#de9aa2",
     routine: "#83c6cf",
     budget: "#edc766",
+    mental: "#d6a5e3",
+    sleep: "#96a9f2",
+    pets: "#c2d07a",
+    couple: "#f0a0c6",
     entityPearl: "#eef6f1",
     entityTint: "#9dd3b2",
     entityDeep: "#4f7d6c",
@@ -53,7 +61,16 @@ export const PALETTE: Record<Scheme, Palette> = hex;
 
 /** Les modules et leur couleur. */
 export type ModuleTone =
-  "read" | "food" | "trip" | "sport" | "routine" | "budget";
+  | "read"
+  | "food"
+  | "trip"
+  | "sport"
+  | "routine"
+  | "budget"
+  | "mental"
+  | "sleep"
+  | "pets"
+  | "couple";
 
 /**
  * Thèmes d'accent débloqués par niveau (miroir de fluid-web : src/lib/progress/themes.ts et

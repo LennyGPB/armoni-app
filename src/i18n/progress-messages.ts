@@ -1,5 +1,7 @@
-/** Textes repris de fluid-web (messages/*.json : progress). Format ICU. Généré : ne pas modifier à la main. */
+/** Textes repris de fluid-web (messages/*.json : progress). Format ICU. Généré : ne pas modifier à la main (sauf la fin : textes ajoutés par `extend`). */
+import { extend } from "./extend";
 import { deviceLocale } from "./index";
+import { LIFE_MESSAGES } from "./life-messages";
 
 export const PROGRESS_MESSAGES = {
   "fr": {
@@ -484,8 +486,12 @@ export const PROGRESS_MESSAGES = {
   }
 };
 
-export type ProgressMessages = (typeof PROGRESS_MESSAGES)["fr"];
+const TEXTS = {
+  fr: extend(PROGRESS_MESSAGES.fr, LIFE_MESSAGES.fr.progress),
+  en: extend(PROGRESS_MESSAGES.en, LIFE_MESSAGES.en.progress),
+};
+export type ProgressMessages = (typeof TEXTS)["fr"];
 
 export function useProgressT(): ProgressMessages {
-  return PROGRESS_MESSAGES[deviceLocale] as ProgressMessages;
+  return TEXTS[deviceLocale] as ProgressMessages;
 }

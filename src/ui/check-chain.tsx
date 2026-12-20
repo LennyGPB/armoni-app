@@ -91,7 +91,9 @@ export function CheckChain({
                 color={tone}
                 phase={phase}
               />
-              {row.content ?? (
+              {row.content ? (
+                <View className="min-w-0 flex-1">{row.content}</View>
+              ) : (
                 <Text
                   numberOfLines={2}
                   className={`flex-1 text-base leading-snug ${row.done ? "text-muted line-through" : "text-fg"}`}

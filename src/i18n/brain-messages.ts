@@ -1,5 +1,7 @@
-/** Textes repris de fluid-web (messages/*.json : brain=brain, dumps=dumps). Format ICU. Généré : ne pas modifier à la main. */
+/** Textes repris de fluid-web (messages/*.json : brain=brain, dumps=dumps). Format ICU. Généré : ne pas modifier à la main (sauf la fin : textes ajoutés par `extend`). */
+import { extend } from "./extend";
 import { deviceLocale } from "./index";
+import { LIFE_MESSAGES } from "./life-messages";
 
 export const BRAIN_MESSAGES = {
   "fr": {
@@ -228,8 +230,16 @@ export const BRAIN_MESSAGES = {
   }
 };
 
-export type BrainMessages = (typeof BRAIN_MESSAGES)["fr"];
+const TEXTS = {
+  fr: extend(BRAIN_MESSAGES.fr, {
+    brain: { kinds: LIFE_MESSAGES.fr.kinds },
+  }),
+  en: extend(BRAIN_MESSAGES.en, {
+    brain: { kinds: LIFE_MESSAGES.en.kinds },
+  }),
+};
+export type BrainMessages = (typeof TEXTS)["fr"];
 
 export function useBrainT(): BrainMessages {
-  return BRAIN_MESSAGES[deviceLocale] as BrainMessages;
+  return TEXTS[deviceLocale] as BrainMessages;
 }

@@ -15,6 +15,10 @@ const TITLE: Record<ModuleTone | "entity", string> = {
   sport: "text-sport",
   routine: "text-routine",
   budget: "text-budget",
+  mental: "text-mental",
+  sleep: "text-sleep",
+  pets: "text-pets",
+  couple: "text-couple",
 };
 
 /** Bloc au contour fin, avec la petite bulle 3D du module et un titre (D.A. des modules). */
