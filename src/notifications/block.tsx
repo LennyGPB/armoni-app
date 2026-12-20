@@ -5,6 +5,7 @@ import type { ModuleKey } from "@/onboarding/model";
 import { ProfileBlock } from "@/profile/block";
 import { useTheme } from "@/theme/theme";
 import { Button } from "@/ui/button";
+import { BellIcon } from "@/ui/icons";
 
 import { REMINDER_KINDS, type ReminderKind } from "./plan";
 import { setReminderPref, useReminderPrefs } from "./prefs";
@@ -26,7 +27,7 @@ export function NotificationsBlock({ modules }: { modules: ModuleKey[] }) {
 
   if (permission !== "granted")
     return (
-      <ProfileBlock title={t.title} hint={t.off}>
+      <ProfileBlock title={t.title} icon={BellIcon} hint={t.off}>
         <Button
           variant="secondary"
           label={permission === "ask" ? t.enable : t.open}
@@ -39,7 +40,7 @@ export function NotificationsBlock({ modules }: { modules: ModuleKey[] }) {
     );
 
   return (
-    <ProfileBlock title={t.title}>
+    <ProfileBlock title={t.title} icon={BellIcon}>
       {REMINDER_KINDS.filter((kind) => {
         const module = MODULE_OF[kind];
         return !module || modules.includes(module);

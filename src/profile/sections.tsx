@@ -1,9 +1,8 @@
-import { LinkedBadges } from "@/onboarding/reveal-parts";
-import { keywords } from "@/onboarding/keywords";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useProfileT } from "@/i18n/profile-messages";
+import { useProfileOwnT } from "@/i18n/profile-own-messages";
 import { api } from "@/lib/api";
 import { rpcOk } from "@/lib/rpc";
 import {
@@ -15,13 +14,24 @@ import {
 import { ToneField } from "@/onboarding/tone-field";
 import { useOnboardingT } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
+import { BubbleIcon } from "@/ui/bubble-icon";
 import { Button } from "@/ui/button";
 import { BareInput } from "@/ui/chips";
 import { GlassSheet } from "@/ui/glass-sheet";
 import { HighlightedText } from "@/ui/highlighted-text";
-import { PencilIcon, SparkIcon } from "@/ui/icons";
+import {
+  HeartIcon,
+  PencilIcon,
+  SmileIcon,
+  SparkIcon,
+  SunIcon,
+  TargetIcon,
+  UserIcon,
+  WaveIcon,
+  type IconComponent,
+} from "@/ui/icons";
 
-import { Card, ProfileBlock } from "./block";
+import { ProfileBlock } from "./block";
 
 import {
   fmt,
@@ -48,57 +58,51 @@ function useLabels() {
 
 // ─── Portrait ────────────────────────────────────────────────
 
+/** Ce qu'Armoni sait : l'essentiel, le texte entier au tap. */
 export function PortraitBlock({ aiSummary }: { aiSummary: string | null }) {
   const t = useProfileT().page;
+  const own = useProfileOwnT();
   const { colors } = useTheme();
   const regenerate = useProfileMutation(() =>
     api("/onboarding/generate", { method: "POST", timeout: 60_000 }),
   );
   const [open, setOpen] = useState(false);
-  const words = aiSummary ? keywords(aiSummary) : [];
   return (
-    <View className="gap-6">
-      {words.length > 0 ? <LinkedBadges words={words} delay={150} /> : null}
-      <Card>
-        {/* L'essentiel est dans les gouttes : le texte entier au tap. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setOpen((v) => !v)}
-          className="gap-2 active:opacity-80"
+    <ProfileBlock title={own.about} icon={SparkIcon}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        disabled={!aiSummary}
+        onPress={() => setOpen((v) => !v)}
+        className="gap-2 active:opacity-80"
+      >
+        <Text
+          numberOfLines={open ? undefined : 3}
+          className={`text-base leading-relaxed ${aiSummary ? "text-fg" : "text-muted"}`}
         >
-          <View className="flex-row items-center justify-between">
-            <Text className="font-display text-lg tracking-tight text-fg">
-              {t.portrait}
-            </Text>
-            <Text className="font-semibold text-accent">
-              {open ? "–" : "•••"}
-            </Text>
-          </View>
-          <Text
-            numberOfLines={open ? undefined : 3}
-            className={`text-base leading-relaxed ${aiSummary ? "text-fg" : "text-muted"}`}
-          >
-            {aiSummary ? <HighlightedText text={aiSummary} /> : t.noPortrait}
-          </Text>
-        </Pressable>
-        {regenerate.isError ? (
-          <Text accessibilityRole="alert" className="text-sm text-danger">
-            {t.regenerateError}
+          {aiSummary ? <HighlightedText text={aiSummary} /> : t.noPortrait}
+        </Text>
+        {aiSummary ? (
+          <Text className="font-medium text-sm text-accent">
+            {open ? own.less : own.more}
           </Text>
         ) : null}
-        {open || !aiSummary ? (
-          <Button
-            label={t.regenerate}
-            variant="secondary"
-            icon={<SparkIcon size={20} color={colors.fg} />}
-            loading={regenerate.isPending}
-            onPress={() => regenerate.mutate(undefined)}
-            className="self-start"
-          />
-        ) : null}
-      </Card>
-    </View>
+      </Pressable>
+      {regenerate.isError ? (
+        <Text accessibilityRole="alert" className="text-sm text-danger">
+          {t.regenerateError}
+        </Text>
+      ) : null}
+      {open || !aiSummary ? (
+        <Button
+          label={t.regenerate}
+          variant="secondary"
+          icon={<SparkIcon size={20} color={colors.fg} />}
+          loading={regenerate.isPending}
+          onPress={() => regenerate.mutate(undefined)}
+        />
+      ) : null}
+    </ProfileBlock>
   );
 }
 
@@ -116,7 +120,11 @@ export function SuggestionsBlock({
       rpcOk("profile", "resolveSuggestion", id, accept),
   );
   return (
-    <ProfileBlock title={t.page.suggestions} hint={t.page.suggestionsHint} bare>
+    <ProfileBlock
+      title={t.page.suggestions}
+      icon={WaveIcon}
+      hint={t.page.suggestionsHint}
+    >
       {suggestions.map((s) => (
         <View
           key={s.id}
@@ -156,12 +164,12 @@ export function SuggestionsBlock({
 
 // ─── Sections modifiables ────────────────────────────────────
 
-const SECTIONS: ProfileSection[] = [
-  "identity",
-  "aspirations",
-  "interests",
-  "rhythm",
-  "tone",
+const SECTIONS: { key: ProfileSection; icon: IconComponent }[] = [
+  { key: "identity", icon: UserIcon },
+  { key: "aspirations", icon: TargetIcon },
+  { key: "interests", icon: HeartIcon },
+  { key: "rhythm", icon: SunIcon },
+  { key: "tone", icon: SmileIcon },
 ];
 
 export function SectionsBlock({ initial }: { initial: ProfileSections }) {
@@ -175,26 +183,22 @@ export function SectionsBlock({ initial }: { initial: ProfileSections }) {
     saveSection(section, draft),
   );
 
-  const join = (values: string[]) =>
-    values.length ? values.join(" · ") : t.empty;
-  const content: Record<ProfileSection, string> = {
-    identity: join([
+  const content: Record<ProfileSection, string[]> = {
+    identity: [
       ...initial.identity.identityTags.map(label.identity),
       ...(initial.identity.identity ? [initial.identity.identity] : []),
-    ]),
-    aspirations: join(initial.aspirations.map(label.aspiration)),
-    interests: join(initial.interests.map(label.interest)),
-    rhythm: join(
-      [
-        initial.rhythm.chronotype
-          ? label.chronotype(initial.rhythm.chronotype)
-          : null,
-        initial.rhythm.dailyTime
-          ? label.dailyTime(initial.rhythm.dailyTime)
-          : null,
-      ].filter((v): v is string => v !== null),
-    ),
-    tone: label.tone(initial.tone),
+    ],
+    aspirations: initial.aspirations.map(label.aspiration),
+    interests: initial.interests.map(label.interest),
+    rhythm: [
+      initial.rhythm.chronotype
+        ? label.chronotype(initial.rhythm.chronotype)
+        : null,
+      initial.rhythm.dailyTime
+        ? label.dailyTime(initial.rhythm.dailyTime)
+        : null,
+    ].filter((v): v is string => v !== null),
+    tone: [label.tone(initial.tone)],
   };
 
   function open(section: ProfileSection) {
@@ -205,27 +209,41 @@ export function SectionsBlock({ initial }: { initial: ProfileSections }) {
 
   return (
     <View>
-      <Card padded={false}>
-        {SECTIONS.map((section, i) => (
+      <View className="rounded-4xl border border-fg/12 px-5 py-1">
+        {SECTIONS.map(({ key, icon }, i) => (
           <Pressable
-            key={section}
+            key={key}
             accessibilityRole="button"
-            accessibilityLabel={fmt(t.editSection, { section: t[section] })}
-            onPress={() => open(section)}
-            className={`flex-row items-start gap-3 py-4 pl-6 pr-3 active:bg-fg/6 ${i > 0 ? "border-t border-fg/8" : ""}`}
+            accessibilityLabel={fmt(t.editSection, { section: t[key] })}
+            onPress={() => open(key)}
+            className={`flex-row gap-3 py-4 active:opacity-60 ${i > 0 ? "border-t border-fg/8" : ""}`}
           >
-            <View className="flex-1 gap-1">
-              <Text className="font-medium text-sm text-muted">
-                {t[section]}
-              </Text>
-              <Text className="text-base text-fg">{content[section]}</Text>
-            </View>
-            <View className="size-11 items-center justify-center">
-              <PencilIcon size={20} color={colors.soft} />
+            <BubbleIcon tone="entity" icon={icon} size={36} />
+            <View className="flex-1 gap-2.5 pt-2">
+              <View className="flex-row items-center gap-3">
+                <Text className="flex-1 font-semibold text-sm text-accent">
+                  {t[key]}
+                </Text>
+                <PencilIcon size={16} color={colors.muted} />
+              </View>
+              {content[key].length > 0 ? (
+                <View className="flex-row flex-wrap gap-2">
+                  {content[key].map((value) => (
+                    <View
+                      key={value}
+                      className="max-w-full rounded-[18px] bg-accent/10 px-3.5 py-1.5"
+                    >
+                      <Text className="text-[15px] text-fg">{value}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text className="text-[15px] text-muted">{t.empty}</Text>
+              )}
             </View>
           </Pressable>
         ))}
-      </Card>
+      </View>
 
       <GlassSheet open={editing !== null} onClose={() => setEditing(null)}>
         <ScrollView

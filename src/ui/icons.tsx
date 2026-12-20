@@ -260,3 +260,26 @@ export const SparkIcon = (p: IconProps) => (
     <Path d="M12 4.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6zM18.5 16.5c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z" />
   </Base>
 );
+export const BellIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4" />
+  </Base>
+);
+export const GlobeIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Circle cx="12" cy="12" r="8" />
+    <Path d="M4 12h16M12 4c2.4 2.3 3.5 5 3.5 8s-1.100 5.700-3.500 8c-2.400-2.300-3.500-5-3.500-8s1.100-5.700 3.500-8z" />
+  </Base>
+);
+export const PaletteIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Path d="M12 4a8 8 0 1 0 0 16c1.500 0 2-1 1.500-2.200-.5-1.300.3-2.300 1.700-2.300H17a3 3 0 0 0 3-3C20 7.700 16.400 4 12 4z" />
+    <Path d="M8 12v.01M10 8.200v.01M14.500 8.200v.01" />
+  </Base>
+);
+export const TargetIcon = (p: IconProps) => (
+  <Base {...p}>
+    <Circle cx="12" cy="12" r="8" />
+    <Circle cx="12" cy="12" r="3.500" />
+  </Base>
+);

@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { deviceLocale, deviceTimeZone, setLocale, type Locale } from "@/i18n";
 import { useProfileT } from "@/i18n/profile-messages";
+import { useProfileOwnT } from "@/i18n/profile-own-messages";
 import { api } from "@/lib/api";
 import { rpc, rpcOk } from "@/lib/rpc";
 import { ACCENT_PALETTE, type AccentKey } from "@/theme/palette";
@@ -11,90 +12,10 @@ import { useTheme, type ThemeMode } from "@/theme/theme";
 import { Button } from "@/ui/button";
 import { ChipGroup } from "@/ui/chips";
 import { Entity } from "@/ui/entity";
-import { CheckIcon, MinusIcon, PlusIcon } from "@/ui/icons";
+import { CheckIcon, GlobeIcon, PaletteIcon } from "@/ui/icons";
 
 import { ProfileBlock } from "./block";
-import { fmt, shiftTime, useProfileMutation, type ProfilePage } from "./model";
-
-// ─── Brief du matin / check-in du soir ───────────────────────
-
-type Times = { briefTime: string; checkinTime: string };
-
-/** Deux heures réglées par pas de 15 min ; enregistrées peu après le dernier changement. */
-export function DailyTimesBlock({ initial }: { initial: Times }) {
-  const t = useProfileT().times;
-  const [times, setTimes] = useState(initial);
-  const save = useProfileMutation((next: Times) =>
-    rpcOk("profile", "updateDailyTimes", next),
-  );
-  const { mutate } = save;
-  const changed = useRef(false);
-
-  useEffect(() => {
-    if (!changed.current) return;
-    const timer = setTimeout(() => mutate(times), 700);
-    return () => clearTimeout(timer);
-  }, [times, mutate]);
-
-  function shift(key: keyof Times, minutes: number) {
-    changed.current = true;
-    setTimes((prev) => ({ ...prev, [key]: shiftTime(prev[key], minutes) }));
-  }
-
-  return (
-    <ProfileBlock title={t.title} hint={t.hint}>
-      {(["briefTime", "checkinTime"] as const).map((key) => (
-        <TimeStepper
-          key={key}
-          label={key === "briefTime" ? t.brief : t.checkin}
-          value={times[key]}
-          onShift={(minutes) => shift(key, minutes)}
-        />
-      ))}
-      {save.isError ? (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
-          {t.error}
-        </Text>
-      ) : null}
-    </ProfileBlock>
-  );
-}
-
-function TimeStepper({
-  label,
-  value,
-  onShift,
-}: {
-  label: string;
-  value: string;
-  onShift: (minutes: number) => void;
-}) {
-  const { colors } = useTheme();
-  const step = (minutes: number, icon: React.ReactNode, hint: string) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label} ${hint}`}
-      hitSlop={6}
-      onPress={() => onShift(minutes)}
-      className="size-10 items-center justify-center rounded-full bg-fg/6"
-    >
-      {icon}
-    </Pressable>
-  );
-  return (
-    <View
-      className="flex-row items-center gap-3 py-1"
-      accessibilityLabel={`${label} ${value}`}
-    >
-      <Text className="flex-1 text-base text-fg">{label}</Text>
-      {step(-15, <MinusIcon size={18} color={colors.fg} />, "-15 min")}
-      <Text className="w-16 text-center font-display text-xl text-fg">
-        {value}
-      </Text>
-      {step(15, <PlusIcon size={18} color={colors.fg} />, "+15 min")}
-    </View>
-  );
-}
+import { fmt, useProfileMutation, type ProfilePage } from "./model";
 
 // ─── Apparence : clair / sombre, accent ──────────────────────
 
@@ -142,7 +63,7 @@ export function AppearanceBlock({
   }
 
   return (
-    <ProfileBlock title={t.settings.appearance}>
+    <ProfileBlock title={t.settings.appearance} icon={PaletteIcon}>
       <ChipGroup
         options={MODES.map((value) => ({
           value,
@@ -228,6 +149,7 @@ const LOCALES: Locale[] = ["fr", "en"];
  */
 export function RegionBlock({ timeZone }: { timeZone: string }) {
   const t = useProfileT();
+  const own = useProfileOwnT();
   const client = useQueryClient();
   const [switching, setSwitching] = useState(false);
   const saveZone = useProfileMutation((zone: string) =>
@@ -251,7 +173,7 @@ export function RegionBlock({ timeZone }: { timeZone: string }) {
   }
 
   return (
-    <ProfileBlock title={t.settings.language.label}>
+    <ProfileBlock title={own.language} icon={GlobeIcon}>
       <ChipGroup
         options={LOCALES.map((value) => ({
           value,

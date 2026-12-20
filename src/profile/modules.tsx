@@ -1,8 +1,12 @@
+import * as Haptics from "expo-haptics";
 import { router, type Href } from "expo-router";
-import { Pressable, Switch, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
 
 import { useProfileT } from "@/i18n/profile-messages";
+import { useProfileOwnT } from "@/i18n/profile-own-messages";
 import { rpcOk } from "@/lib/rpc";
+import { MODULE_ROUTES } from "@/modules/cards";
 import {
   lookup,
   MODULE_LIST,
@@ -11,7 +15,10 @@ import {
 } from "@/onboarding/model";
 import { useTheme } from "@/theme/theme";
 import { BubbleIcon } from "@/ui/bubble-icon";
-import { ArrowRightIcon } from "@/ui/icons";
+import { Button } from "@/ui/button";
+import { GlassSheet } from "@/ui/glass-sheet";
+import { GridIcon, PlusIcon } from "@/ui/icons";
+import { LiquidButton } from "@/ui/liquid-button";
 
 import { ProfileBlock } from "./block";
 import { fmt, useProfileMutation, type ProfilePage } from "./model";
@@ -23,78 +30,133 @@ export const moduleSettingsHref = (key: ModuleKey) =>
   `/profile-module/${key}` as Href;
 
 /**
- * Modules : un interrupteur par module ; toucher un module actif ouvre ses réponses.
- * Première activation d'un module à questions : ses questions d'abord (comme le web).
+ * Les modules en gouttes : pleines quand ils sont actifs. Toucher un module éteint l'allume
+ * (ses questions d'abord, la première fois) ; un module actif ouvre sa feuille.
  */
 export function ModulesBlock({ modules }: { modules: ProfilePage["modules"] }) {
   const t = useProfileT().page;
+  const own = useProfileOwnT();
   const registry = useOnboardingT().registry;
   const { colors } = useTheme();
+  const [picked, setPicked] = useState<ModuleKey | null>(null);
   const toggle = useProfileMutation(
     ({ key, enabled }: { key: ModuleKey; enabled: boolean }) =>
       rpcOk("profile", "toggleModule", key, enabled),
   );
+  const nameOf = (key: ModuleKey) => lookup(registry, `${key}.name`) ?? key;
+  const active = MODULE_LIST.find((m) => m.key === picked);
 
-  function onToggle(key: ModuleKey, enabled: boolean) {
-    const state = modules.find((m) => m.key === key);
-    if (
-      enabled &&
-      hasQuestions(key) &&
-      Object.keys(state?.answers ?? {}).length === 0
-    ) {
-      router.push(moduleSettingsHref(key));
-      return;
-    }
-    toggle.mutate({ key, enabled });
+  function onPress(key: ModuleKey, enabled: boolean) {
+    void Haptics.selectionAsync();
+    toggle.reset();
+    if (enabled) return setPicked(key);
+    const answers = modules.find((m) => m.key === key)?.answers ?? {};
+    if (hasQuestions(key) && Object.keys(answers).length === 0)
+      return router.push(moduleSettingsHref(key));
+    toggle.mutate({ key, enabled: true });
+  }
+
+  function leave(href: Href) {
+    setPicked(null);
+    router.push(href);
   }
 
   return (
-    <ProfileBlock title={t.modules} hint={t.modulesHint}>
-      {toggle.error?.message === "last_module" ? (
-        <Text accessibilityRole="alert" className="text-sm text-danger">
-          {t.lastModule}
-        </Text>
-      ) : null}
-      {MODULE_LIST.map((module) => {
-        const enabled =
-          modules.find((m) => m.key === module.key)?.enabled ?? false;
-        const name = lookup(registry, `${module.key}.name`) ?? module.key;
-        const editable = enabled && hasQuestions(module.key);
-        return (
-          <View key={module.key} className="flex-row items-center gap-3 py-1">
+    <ProfileBlock title={t.modules} icon={GridIcon} hint={own.modulesHint}>
+      <View className="flex-row flex-wrap" style={{ rowGap: 18 }}>
+        {MODULE_LIST.map((module) => {
+          const enabled =
+            modules.find((m) => m.key === module.key)?.enabled ?? false;
+          const name = nameOf(module.key);
+          return (
             <Pressable
+              key={module.key}
               accessibilityRole="button"
+              accessibilityState={{ selected: enabled }}
               accessibilityLabel={
-                editable ? `${name} · ${t.editAnswers}` : name
+                enabled ? name : fmt(t.toggleModule, { name })
               }
-              disabled={!editable}
-              onPress={() => router.push(moduleSettingsHref(module.key))}
-              className="flex-1 flex-row items-center gap-3"
+              disabled={toggle.isPending}
+              onPress={() => onPress(module.key, enabled)}
+              className="items-center gap-1.5 active:opacity-60"
+              style={{ width: "25%" }}
             >
-              <BubbleIcon tone={module.tone} icon={module.icon} size={34} />
+              <View>
+                <View style={{ opacity: enabled ? 1 : 0.32 }}>
+                  <BubbleIcon tone={module.tone} icon={module.icon} size={52} />
+                </View>
+                {enabled ? null : (
+                  <View
+                    className="absolute items-center justify-center rounded-full border border-fg/12 bg-bg"
+                    style={{ width: 22, height: 22, right: -5, bottom: -3 }}
+                  >
+                    <PlusIcon
+                      size={12}
+                      color={colors[module.tone]}
+                      strokeWidth={3}
+                    />
+                  </View>
+                )}
+              </View>
               <Text
-                className={`text-base ${enabled ? "text-fg" : "text-muted"}`}
+                numberOfLines={1}
+                className={`text-center text-xs ${enabled ? "font-medium text-fg" : "text-muted"}`}
               >
                 {name}
               </Text>
-              {editable ? (
-                <ArrowRightIcon size={16} color={colors.muted} />
-              ) : null}
             </Pressable>
-            <Switch
-              accessibilityLabel={fmt(t.toggleModule, { name })}
-              value={enabled}
-              disabled={toggle.isPending}
-              onValueChange={(next) => onToggle(module.key, next)}
-              trackColor={{ true: colors.accent, false: colors.muted }}
-              thumbColor="#ffffff"
-              ios_backgroundColor={colors.muted}
-              // Propriété web (react-native-web) : sinon curseur turquoise par défaut.
-              {...{ activeThumbColor: "#ffffff" }}
-            />
-          </View>
-        );
-      })}
+          );
+        })}
+      </View>
+
+      <GlassSheet open={picked !== null} onClose={() => setPicked(null)}>
+        {active ? (
+          <>
+            <View className="flex-row items-center gap-4">
+              <BubbleIcon tone={active.tone} icon={active.icon} size={56} />
+              <View className="flex-1">
+                <Text className="font-display text-2xl text-fg">
+                  {nameOf(active.key)}
+                </Text>
+                <Text className="text-sm text-soft">
+                  {lookup(registry, `${active.key}.description`)}
+                </Text>
+              </View>
+            </View>
+            {toggle.error ? (
+              <Text accessibilityRole="alert" className="text-sm text-danger">
+                {toggle.error.message === "last_module"
+                  ? t.lastModule
+                  : t.saveError}
+              </Text>
+            ) : null}
+            <View className="gap-3">
+              <Button
+                variant="ghost"
+                label={own.turnOff}
+                loading={toggle.isPending}
+                onPress={() =>
+                  toggle.mutate(
+                    { key: active.key, enabled: false },
+                    { onSuccess: () => setPicked(null) },
+                  )
+                }
+              />
+              {hasQuestions(active.key) ? (
+                <Button
+                  variant="secondary"
+                  label={own.answers}
+                  onPress={() => leave(moduleSettingsHref(active.key))}
+                />
+              ) : null}
+              <LiquidButton
+                label={own.open}
+                onPress={() => leave(MODULE_ROUTES[active.key])}
+              />
+            </View>
+          </>
+        ) : null}
+      </GlassSheet>
     </ProfileBlock>
   );
 }

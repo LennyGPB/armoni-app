@@ -1,51 +1,38 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
-/**
- * Bloc du profil (miroir de ProfileBlock + Card, fluid-web) : titre de section et aide au-dessus,
- * puis une carte bulle sur fond surface. `bare` : contenu posé sans carte.
- */
+import { BubbleIcon } from "@/ui/bubble-icon";
+import type { IconComponent } from "@/ui/icons";
+
+/** Bloc du profil : contour fin, sa petite bulle et son nom (même D.A. que l'accueil). */
 export function ProfileBlock({
   title,
+  icon,
   hint,
-  bare = false,
+  aside,
   children,
 }: {
-  title?: string;
+  title: string;
+  icon: IconComponent;
   hint?: string;
-  bare?: boolean;
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <View className="gap-4">
-      {title ? (
-        <View className="gap-1">
+    <View className="gap-4 rounded-4xl border border-fg/12 px-5 pb-5 pt-4">
+      <View className="gap-1.5">
+        <View className="flex-row items-center gap-2.5">
+          <BubbleIcon tone="entity" icon={icon} size={36} />
           <Text
             accessibilityRole="header"
-            className="font-display text-xl tracking-tight text-fg"
+            className="flex-1 font-semibold text-sm text-accent"
           >
             {title}
           </Text>
-          {hint ? <Text className="text-sm text-soft">{hint}</Text> : null}
+          {aside}
         </View>
-      ) : null}
-      {bare ? children : <Card>{children}</Card>}
-    </View>
-  );
-}
-
-/** Carte bulle (Card, fluid-web) : fond surface, filet discret. */
-export function Card({
-  padded = true,
-  children,
-}: {
-  padded?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <View
-      className={`rounded-4xl border border-fg/8 bg-surface ${padded ? "gap-4 p-6" : "overflow-hidden"}`}
-    >
+        {hint ? <Text className="text-sm text-muted">{hint}</Text> : null}
+      </View>
       {children}
     </View>
   );
