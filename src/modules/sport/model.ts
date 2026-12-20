@@ -48,6 +48,8 @@ export type SportPage = {
   hasPlan: boolean;
   session: TodaySession | null;
   todayDone: boolean;
+  /** Séance du programme faite aujourd'hui (aussi un rattrapage). */
+  doneToday: PlanSession | null;
   week: {
     days: {
       day: string;
@@ -100,22 +102,6 @@ export type HistoryEntry = {
 export type PlanResult =
   | { ok: true }
   | { ok: false; error: "unauthorized" | "invalid" | "rate_limited" | "ai" };
-
-export type WorkoutRecap = {
-  id: string;
-  setsDone: number;
-  records: {
-    exerciseKey: string;
-    exerciseName: string;
-    kind: "weight" | "reps" | "duration";
-    value: number;
-  }[];
-  progressed: string[];
-};
-
-export type SaveWorkoutResult =
-  | ({ ok: true } & WorkoutRecap)
-  | { ok: false; error: "unauthorized" | "invalid" };
 
 export const SPORT_KEY = ["sport"] as const;
 

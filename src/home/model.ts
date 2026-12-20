@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deviceLocale, deviceTimeZone } from "@/i18n";
 import { HOME_MESSAGES, type HomeMessages } from "@/i18n/home-messages";
 import { api } from "@/lib/api";
+import { rpcOk } from "@/lib/rpc";
 import { formatIcu } from "@/lib/icu";
 import type { ModuleKey } from "@/onboarding/model";
 
@@ -44,6 +45,7 @@ export type HomeData = {
   /** moment : null = n'importe quand (l'API renvoie null, pas "ANYTIME"). */
   habits: { id: string; name: string; moment: Moment | null; done: boolean }[];
   workout: {
+    id: string;
     title: string;
     moment: Moment | null;
     durationMin: number | null;
@@ -115,10 +117,13 @@ function useHomeMutation<V>(
   patch: (data: HomeData, vars: V) => HomeData,
   /** Autres données à recharger (clés des modules). */
   touched: readonly string[] = [],
+  /** Même file : deux taps de suite partent dans l'ordre. */
+  queue?: string,
 ) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: request,
+    scope: queue ? { id: queue } : undefined,
     onMutate: async (vars) => {
       await client.cancelQueries({ queryKey: HOME_KEY, exact: true });
       const previous = client.getQueryData<HomeData>(HOME_KEY);
@@ -164,5 +169,20 @@ export function useHabitToggle() {
       ),
     }),
     ["routines", "cards"],
+  );
+}
+
+/** Séance du programme faite aujourd'hui, ou décochée. */
+export function useWorkoutDone() {
+  return useHomeMutation(
+    ({ id, done }: { id: string; done: boolean }) =>
+      rpcOk("sport", "setSessionDoneAction", id, done),
+    (data, { id, done }) => ({
+      ...data,
+      workout:
+        data.workout?.id === id ? { ...data.workout, done } : data.workout,
+    }),
+    ["sport", "routines", "cards"],
+    "sport-done",
   );
 }

@@ -14,7 +14,7 @@ const alpha = (hex: string, a: number) =>
 const HALO = 170;
 
 /**
- * Fond : dégradé vert qui monte du bas de l'écran (42 %, 52 % si `tall`),
+ * Fond : dégradé vert qui monte du bas de l'écran (30 %, 40 % si `tall`),
  * et deux halos doux de la matière de l'entité, centrés sous le bas (comme PageBackdrop, web).
  */
 export function Backdrop({ tall = false }: { tall?: boolean }) {
@@ -44,7 +44,7 @@ export function Backdrop({ tall = false }: { tall?: boolean }) {
           left: 0,
           right: 0,
           bottom: 0,
-          height: tall ? "52%" : "42%",
+          height: tall ? "40%" : "30%",
         }}
       />
       {tall ? null : (

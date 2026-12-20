@@ -1,7 +1,5 @@
 import { BubbleIcon } from "@/ui/bubble-icon";
 import { WeekThread, type WeekDay } from "@/ui/week-thread";
-import { ThreadList } from "@/ui/thread-list";
-import { LiquidButton } from "@/ui/liquid-button";
 import { router, type Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -17,6 +15,8 @@ import {
   type SportPage,
   type WeekDayStatus,
 } from "@/modules/sport/model";
+import { ExerciseList } from "@/modules/sport/exercise-list";
+import { SessionDone } from "@/modules/sport/session-done";
 import { usePlanStarter } from "@/modules/sport/plan-starter";
 import { ProgressChart } from "@/modules/sport/progress-chart";
 import {
@@ -100,7 +100,8 @@ function Today({ data }: { data: SportPage }) {
   const own = useSportSessionT();
   const moments = useRoutinesT().moments;
   const { colors } = useTheme();
-  const session = data.session;
+  const done = data.doneToday;
+  const session = done ?? data.session;
 
   if (!session) {
     const next = data.week.days.find(
@@ -140,7 +141,7 @@ function Today({ data }: { data: SportPage }) {
   return (
     <ToneBlock tone="sport" icon={DumbbellIcon} title={t.today.label}>
       <View className="gap-5 pt-1">
-        {session.moved ? (
+        {!done && data.session?.moved ? (
           <View className="flex-row">
             <TonePill label={t.today.catchUp} color={colors.sport} />
           </View>
@@ -159,33 +160,21 @@ function Today({ data }: { data: SportPage }) {
               .join(" · ")}
           </Text>
         </View>
-        {session.light ? (
+        {!done && data.session?.light ? (
           <Text className="rounded-2xl bg-accent/10 px-4 py-3 text-sm text-soft">
             {t.today.light}
           </Text>
         ) : null}
-        {/* Le parcours de la séance, exercice après exercice. */}
-        <ThreadList
-          color={colors.sport}
-          items={session.exercises.map((exercise, i) => ({
-            key: `${i}-${exercise.key}`,
-            content: (
-              <Text className="text-base text-fg" numberOfLines={1}>
-                {exercise.name}
-              </Text>
-            ),
-          }))}
-        />
+        <ExerciseList exercises={session.exercises} />
         <View className="gap-2">
-          <LiquidButton
-            label={t.today.start}
-            onPress={() => router.push("/sport/session" as Href)}
-          />
-          <Button
-            label={own.other}
-            variant="ghost"
-            onPress={() => router.push("/sport/program" as Href)}
-          />
+          <SessionDone id={session.id} done={done !== null} />
+          {done ? null : (
+            <Button
+              label={own.other}
+              variant="ghost"
+              onPress={() => router.push("/sport/program" as Href)}
+            />
+          )}
         </View>
       </View>
     </ToneBlock>
@@ -226,7 +215,11 @@ function Week({ data }: { data: SportPage }) {
           key: day.day,
           letter: formatDay(day.day, { weekday: "narrow" }),
           accessibilityLabel: `${formatDay(day.day, { weekday: "long" })} : ${t.week.status[day.status]}`,
-          state: WEEK_STATE[day.status],
+          state:
+            // Un rattrapage fait aujourd'hui compte aussi.
+            day.day === data.today && data.doneToday
+              ? "done"
+              : WEEK_STATE[day.status],
           today: day.day === data.today,
         }))}
       />

@@ -1,36 +1,30 @@
 import { CheckChain } from "@/ui/check-chain";
 import { useTheme } from "@/theme/theme";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
 
 import { deviceLocale, useT } from "@/i18n";
+import { useSportSessionT } from "@/i18n/sport-session-messages";
 import {
+  ArrowRightIcon,
   DumbbellIcon,
   ListIcon,
   PlusIcon,
   RepeatIcon,
-  type IconComponent,
 } from "@/ui/icons";
 
-import { BlobAction, BlobCheck, HomeBlock, LinkedBlocks } from "./blob";
+import { BlobAction, HomeBlock, LinkedBlocks } from "./blob";
 import {
   fmt,
   useHabitToggle,
   useHomeT,
   useTaskStatus,
+  useWorkoutDone,
   type HomeData,
   type HomeTask,
   type Moment,
 } from "./model";
-
-/** Lecture (plein) : le pictogramme de la séance à lancer. */
-const PlayIcon: IconComponent = ({ size = 22, color }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24">
-    <Path d="M9 5.5v13l11-6.5z" fill={color} />
-  </Svg>
-);
 
 /** Titre (2 lignes max), puis les détails en petit gris dessous. */
 function ItemText({
@@ -83,6 +77,8 @@ export function DayProgram({ data }: { data: HomeData }) {
   const { colors } = useTheme();
   const taskStatus = useTaskStatus();
   const habitToggle = useHabitToggle();
+  const workoutDone = useWorkoutDone();
+  const sport = useSportSessionT();
 
   const visible = data.tasks.filter((task) => task.status !== "SKIPPED");
   const habitsDone = data.habits.filter((habit) => habit.done).length;
@@ -185,30 +181,58 @@ export function DayProgram({ data }: { data: HomeData }) {
               tone="sport"
               icon={DumbbellIcon}
               title={t.sport.label}
+              aside={
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`${sport.see} : ${workout.title}`}
+                  hitSlop={12}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/sport/session",
+                      params: { id: workout.id },
+                    } as Href)
+                  }
+                  className="flex-row items-center gap-1.5 active:opacity-60"
+                >
+                  <Text className="font-medium text-sm text-sport">
+                    {sport.see}
+                  </Text>
+                  <ArrowRightIcon size={14} color={colors.sport} />
+                </Pressable>
+              }
             >
-              <Pressable
-                accessibilityRole="link"
-                onPress={() =>
-                  router.push(workout.done ? "/sport" : "/sport/session")
-                }
-                className="flex-row items-center gap-3 py-1 active:opacity-70"
-              >
-                <ItemText
-                  title={workout.title}
-                  done={workout.done}
-                  detail={[
-                    momentLabel(workout.moment),
-                    workout.durationMin
-                      ? fmt(t.sport.minutes, { count: workout.durationMin })
-                      : null,
-                  ]}
-                />
-                {workout.done ? (
-                  <BlobCheck tone="sport" done />
-                ) : (
-                  <BlobAction tone="sport" icon={PlayIcon} />
-                )}
-              </Pressable>
+              <CheckChain
+                color={colors.sport}
+                rows={[
+                  {
+                    key: workout.id,
+                    done: workout.done,
+                    label: fmt(
+                      workout.done ? t.brief.markTodo : t.brief.markDone,
+                      { title: workout.title },
+                    ),
+                    onToggle: () =>
+                      workoutDone.mutate({
+                        id: workout.id,
+                        done: !workout.done,
+                      }),
+                    content: (
+                      <ItemText
+                        title={workout.title}
+                        done={workout.done}
+                        detail={[
+                          momentLabel(workout.moment),
+                          workout.durationMin
+                            ? fmt(t.sport.minutes, {
+                                count: workout.durationMin,
+                              })
+                            : null,
+                        ]}
+                      />
+                    ),
+                  },
+                ]}
+              />
             </HomeBlock>
           ) : null,
 

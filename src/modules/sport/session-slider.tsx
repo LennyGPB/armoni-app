@@ -7,21 +7,19 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
 
 import { useRoutinesT } from "@/i18n/routines-messages";
-import { useSportT } from "@/i18n/sport-messages";
 import { useSportSessionT } from "@/i18n/sport-session-messages";
 import { TonePill } from "@/modules/routines/liquid-parts";
 import { useTheme } from "@/theme/theme";
-import { ChevronDownIcon, DumbbellIcon, PencilIcon } from "@/ui/icons";
-import { LiquidButton } from "@/ui/liquid-button";
+import { DumbbellIcon, PencilIcon } from "@/ui/icons";
 import { GAP } from "@/ui/gap";
-import { ThreadList } from "@/ui/thread-list";
 import { ToneBlock } from "@/ui/tone-block";
 import { WeekThread } from "@/ui/week-thread";
 
-import { fmt, target, weekdayName, type PlanSession } from "./model";
+import { ExerciseList } from "./exercise-list";
+import { fmt, useSport, weekdayName, type PlanSession } from "./model";
+import { SessionDone } from "./session-done";
 
 /** Marge de l'écran (`Page`), et bout de la carte suivante qui dépasse. */
 const MARGIN = 20;
@@ -38,11 +36,11 @@ function firstIndex(sessions: PlanSession[]): number {
 
 /**
  * La semaine type : sept jours qui se touchent (une séance, ou « + » un jour libre), la séance
- * du jour choisi, et un seul bouton pour la lancer. On glisse d'une séance à l'autre.
+ * du jour choisi, et un seul bouton pour dire qu'elle est faite. On glisse d'une séance à l'autre.
  */
 export function SessionSlider({ sessions }: { sessions: PlanSession[] }) {
-  const t = useSportT();
   const own = useSportSessionT();
+  const today = useSport();
   const { colors } = useTheme();
   const { width: screen } = useWindowDimensions();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -121,26 +119,19 @@ export function SessionSlider({ sessions }: { sessions: PlanSession[] }) {
           </View>
         ))}
       </ScrollView>
-      <LiquidButton
-        label={t.today.start}
-        onPress={() =>
-          router.push({
-            pathname: "/sport/session",
-            params: { id: current.id },
-          } as Href)
-        }
+      <SessionDone
+        key={current.id}
+        id={current.id}
+        done={today.data?.doneToday?.id === current.id}
       />
     </View>
   );
 }
 
 function SessionCard({ session: s }: { session: PlanSession }) {
-  const t = useSportT();
   const own = useSportSessionT();
   const moments = useRoutinesT().moments;
   const { colors } = useTheme();
-  /** Exercice déplié (exécution, repos) : un seul à la fois. */
-  const [open, setOpen] = useState<number | null>(null);
   return (
     <ToneBlock
       grow
@@ -176,45 +167,7 @@ function SessionCard({ session: s }: { session: PlanSession }) {
           <PencilIcon size={18} color={colors.fg} />
         </Pressable>
       </View>
-      <ThreadList
-        color={colors.sport}
-        items={s.exercises.map((e, i) => ({
-          key: `${i}-${e.key}`,
-          accessibilityLabel: fmt(own.details, { name: e.name }),
-          onPress: () => setOpen(open === i ? null : i),
-          content: (
-            <View className="gap-1">
-              <View className="flex-row items-center gap-2">
-                <Text className="flex-1 font-medium text-base text-fg">
-                  {e.name}
-                </Text>
-                <Text className="font-display text-sm text-sport">
-                  {target(e)}
-                </Text>
-                <View
-                  style={{
-                    transform: [{ rotate: open === i ? "180deg" : "0deg" }],
-                  }}
-                >
-                  <ChevronDownIcon size={14} color={colors.muted} />
-                </View>
-              </View>
-              {open === i ? (
-                <Animated.View entering={FadeIn.duration(200)}>
-                  <Text className="text-sm leading-5 text-muted">
-                    {[
-                      e.description,
-                      fmt(t.program.rest, { seconds: e.restSec }),
-                    ]
-                      .filter(Boolean)
-                      .join("\n")}
-                  </Text>
-                </Animated.View>
-              ) : null}
-            </View>
-          ),
-        }))}
-      />
+      <ExerciseList exercises={s.exercises} />
     </ToneBlock>
   );
 }
